@@ -9,6 +9,7 @@
 <style>
 :root{--cream:#fcf8f2;--pink:#db006a;--pink-dark:#a90051;--pink-soft:#fce8ef;--yellow:#fff1cc;--ink:#292020;--muted:#6c605c;--line:#eee5de;--paper:#fffdf9;--green:#1f8a5b;--green-soft:#e3f5ec;--amber:#b86e00;--amber-soft:#fff1cc;--red:#c0392b;--red-soft:#fde8e5;--blue:#2f6fb5;--blue-soft:#e6f0fa;--serif:"Playfair Display",Georgia,serif}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -116,7 +117,8 @@ td small{display:block;color:var(--muted);font-size:12px}
  .sidebar{position:static;height:auto;flex-direction:column;padding:12px}
  .brand{padding-bottom:10px}
  nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:6px}
- .side-bottom{display:none}
+ .side-bottom{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:6px}
+ .side-bottom .btn{width:auto}
  main{padding:20px 16px}
  .form{grid-template-columns:1fr}
  .cal .day{min-height:56px}.cal .chip{font-size:0;height:6px;padding:0}
@@ -131,13 +133,23 @@ td small{display:block;color:var(--muted);font-size:12px}
     <div class="side-bottom">
       <button class="btn sm" data-act="export">⬇ Salvează backup</button>
       <button class="btn sm" data-act="import">⬆ Încarcă backup</button>
-      <button class="btn sm danger" data-act="reset">↺ Reset date demo</button>
+      <button class="btn sm danger" data-act="reset" id="resetBtn">↺ Reset date demo</button>
+      <button class="btn sm" data-act="logout" id="logoutBtn" hidden>⎋ Ieșire</button>
       <input type="file" id="file" accept="application/json" hidden>
     </div>
   </aside>
   <main id="app"></main>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+/* ============ conexiune Supabase ============
+   Lasă ambele goale = mod demo (datele stau doar în acest browser).
+   Completează-le = datele stau în baza de date, cu login.
+   Le găsești în Supabase → Project Settings → API (sau butonul „Connect”).
+   Cheia publishable e publică prin natura ei; datele sunt protejate de login + RLS. */
+const SUPABASE_URL='';  // ex. https://abcdefgh.supabase.co
+const SUPABASE_KEY='';  // ex. sb_publishable_...
+
 /* ============ utilitare ============ */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -207,17 +219,85 @@ function seed(){
  const content={};
  MODULES.forEach(m=>m.themes.forEach((t,ti)=>TYPES.forEach((ty,k)=>{if((ti*7+k*3)%5<(m.id==='m2'?3:2))content[m.id+'|'+ti+'|'+k]=1})));
  const programs=PROGRAMS_BASE.map(p=>({id:p.id,guide:p.id==='stima'}));
- return {members,payments:pay,sessions,bookings,interest,campaigns,content,programs,activity:[{t:Date.now(),text:'Date demo încărcate'}]};
+ return {members,payments:pay,sessions,bookings,interest,campaigns,content,programs,activity:[{id:uid(),t:Date.now(),text:'Date demo încărcate'}]};
 }
 /* ============ stare ============ */
 const KEY='romina_crm_v1';
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!S||!S.members)S=seed();
+const CLOUD=!!(SUPABASE_URL&&SUPABASE_KEY);
+let S=null;
+// completează câmpurile lipsă (backup-uri vechi sau incomplete)
+function normalize(o){
+ if(!o||!Array.isArray(o.members))return null;
+ const arr=k=>Array.isArray(o[k])?o[k]:[];
+ const n={members:o.members,payments:arr('payments'),sessions:arr('sessions'),bookings:arr('bookings'),interest:arr('interest'),
+  campaigns:arr('campaigns').map(c=>({...c,donations:Array.isArray(c.donations)?c.donations:[]})),
+  content:o.content&&typeof o.content==='object'?o.content:{},
+  programs:PROGRAMS_BASE.map(p=>arr('programs').find(x=>x.id===p.id)||{id:p.id,guide:false}),
+  activity:arr('activity').map(a=>({id:a.id||uid(),t:a.t,text:a.text}))};
+ [n.members,n.payments,n.sessions,n.bookings,n.interest,n.campaigns].forEach(l=>l.forEach(x=>{x.id||=uid()}));
+ n.campaigns.forEach(c=>c.donations.forEach(d=>{d.id||=uid()}));
+ return n}
 let view='dashboard';
-const ui={q:'',status:'toate',group:'toate',bk:'toate',month:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:iso(new Date()),module:'m1',payq:''};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
-function log(text){S.activity.unshift({t:Date.now(),text});S.activity=S.activity.slice(0,50)}
+const ui={q:'',status:'toate',group:'toate',prog:'',bk:'toate',month:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:iso(new Date()),module:'m1',payq:''};
+function save(){if(CLOUD){cloudSync();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function log(text){S.activity.unshift({id:uid(),t:Date.now(),text});S.activity=S.activity.slice(0,50)}
+
+/* ============ sincronizare cu baza de date ============
+   Aplicația lucrează pe obiectul S; după fiecare modificare, cloudSync() compară S
+   cu ultima stare salvată și trimite doar rândurile adăugate, schimbate sau șterse. */
+const sb=CLOUD&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+// [nume colecție, coloane, tabel]; o coloană = 'nume' sau [cheie JS, coloană DB, tip]
+const TABLES=[
+ ['members',['id','parent','email','phone','child','age',['group','group_no'],'plan',['expires','expires','date'],'program','source','notes',['created','created','date']]],
+ ['payments',['id',['memberId','member_id'],'amount',['date','date','date'],'plan','method']],
+ ['sessions',['id','title',['start','start_at'],['group','group_no','grp'],'type','zoom','reminded']],
+ ['bookings',['id','parent','contact','child','age','slot','status',['created','created','date']]],
+ ['interest',['id','name','email','note',['date','created','date']],'mastermind_interest'],
+ ['campaigns',['id','child','story','goal','closed']],
+ ['donations',['id',['campaignId','campaign_id'],'donor','amount',['date','date','date']]],
+ ['content',['id'],'content_items'],
+ ['programs',['id','guide']],
+ ['activity',['id','t','text']]];
+const colSpec=c=>typeof c==='string'?[c,c,'']:[c[0],c[1],c[2]||''];
+const NUMS=['age','amount','goal','t'],BOOLS=['reminded','closed','guide'];
+function toRow(cols,o){const r={};cols.map(colSpec).forEach(([j,d,k])=>{let v=o[j];
+ if(k==='date')v=v||null;else if(k==='grp')v=String(v??'toate');
+ else if(NUMS.includes(j))v=v===''||v==null?null:+v;else if(BOOLS.includes(j))v=!!v;else v=v??'';
+ r[d]=v});return r}
+function fromRow(cols,r){const o={};cols.map(colSpec).forEach(([j,d,k])=>{let v=r[d];
+ if(k==='grp')v=v==='toate'?'toate':+v;else if(NUMS.includes(j)&&v!=null)v=+v;
+ o[j]=v??''});return o}
+function collect(name){
+ if(name==='donations')return S.campaigns.flatMap(c=>c.donations.map(d=>({...d,campaignId:c.id})));
+ if(name==='content')return Object.keys(S.content).map(id=>({id}));
+ return S[name]}
+let last={},syncChain=Promise.resolve(),pending=0;
+function snapshot(){last={};TABLES.forEach(([n,cols])=>last[n]=new Map(collect(n).map(o=>[o.id,JSON.stringify(toRow(cols,o))])))}
+async function cloudLoad(){
+ const res=await Promise.all(TABLES.map(([n,,tb])=>sb.from(tb||n).select('*')));
+ const bad=res.find(r=>r.error);if(bad)throw bad.error;
+ const D={};TABLES.forEach(([n,cols],i)=>D[n]=res[i].data.map(r=>fromRow(cols,r)));
+ const byDate=(a,b)=>String(a.date).localeCompare(String(b.date));
+ S=normalize({...D,
+  interest:D.interest.sort(byDate),
+  campaigns:D.campaigns.map(c=>({...c,donations:D.donations.filter(d=>d.campaignId===c.id).sort(byDate).map(({campaignId,...d})=>d)})),
+  content:Object.fromEntries(D.content.map(r=>[r.id,1])),
+  activity:D.activity.sort((a,b)=>b.t-a.t)});
+ snapshot()}
+async function doSync(){
+ for(const [n,cols,tb] of TABLES){
+  const prev=last[n]||new Map(),cur=new Map(collect(n).map(o=>[o.id,toRow(cols,o)]));
+  const up=[...cur].filter(([id,r])=>prev.get(id)!==JSON.stringify(r)).map(([,r])=>r);
+  const del=[...prev.keys()].filter(id=>!cur.has(id));
+  if(up.length){const {error}=await sb.from(tb||n).upsert(up);if(error)throw error}
+  if(del.length){const {error}=await sb.from(tb||n).delete().in('id',del);if(error)throw error}
+  last[n]=new Map([...cur].map(([id,r])=>[id,JSON.stringify(r)]))}}
+function cloudSync(){
+ pending++;
+ syncChain=syncChain.then(doSync).catch(e=>{console.error(e);toast('⚠ Nu s-a salvat în baza de date: '+(e.message||e))}).finally(()=>pending--);
+ return syncChain}
+// avertizează dacă pagina se închide înainte să se termine salvarea
+window.addEventListener('beforeunload',e=>{if(pending)e.preventDefault()});
 function commit(msg){if(msg)log(msg);save();render()}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)}
 async function copy(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok||'Copiat în clipboard')}catch{prompt('Copiază manual:',txt)}}
@@ -315,11 +395,12 @@ pages.members=()=>{
  <div class="pill-row"><button class="btn" data-act="csv">⬇ Export CSV</button><button class="btn primary" data-act="addMember">+ Adaugă membru</button></div></div>
  <div class="tools"><input type="search" id="q" placeholder="Caută părinte, copil, email…" value="${esc(ui.q)}">
   <select id="fs">${sts.map(s=>`<option ${ui.status===s?'selected':''}>${s}</option>`).join('')}</select>
-  <select id="fg"><option value="toate">Toate grupele</option>${[1,2,3].map(g=>`<option value="${g}" ${ui.group==g?'selected':''}>${GROUPS[g]}</option>`).join('')}</select></div>
+  <select id="fg"><option value="toate">Toate grupele</option>${[1,2,3].map(g=>`<option value="${g}" ${ui.group==g?'selected':''}>${GROUPS[g]}</option>`).join('')}</select>
+  <select id="fp"><option value="">Toate programele</option>${PROGRAMS_BASE.map(p=>`<option value="${p.id}" ${ui.prog===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
  <div class="tbl-wrap"><table><thead><tr><th>Părinte</th><th>Copil</th><th>Grupă</th><th>Abonament</th><th>Acces până la</th><th>Stare</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>`};
 function memberRows(){
  const q=ui.q.toLowerCase();
- const rows=S.members.filter(m=>(!q||[m.parent,m.child,m.email,m.phone].join(' ').toLowerCase().includes(q))&&(ui.status==='toate'||(ui.status==='cu acces'?isLive(m):status(m)===ui.status))&&(ui.group==='toate'||m.group==ui.group)).sort((a,b)=>a.parent.localeCompare(b.parent,'ro'));
+ const rows=S.members.filter(m=>(!q||[m.parent,m.child,m.email,m.phone].join(' ').toLowerCase().includes(q))&&(ui.status==='toate'||(ui.status==='cu acces'?isLive(m):status(m)===ui.status))&&(ui.group==='toate'||m.group==ui.group)&&(!ui.prog||m.program===ui.prog)).sort((a,b)=>a.parent.localeCompare(b.parent,'ro'));
  return rows.map(m=>{const st=status(m);return `<tr><td><b>${esc(m.parent)}</b><small>${esc(m.email)}${m.phone?' · '+esc(m.phone):''}</small></td><td>${esc(m.child)}<small>${m.age} ani</small></td><td>${gShort[m.group]}</td><td>${PLANS[m.plan]}${m.program?`<small>${esc(programName(m.program))}</small>`:''}</td><td>${fmt(m.expires)}</td><td>${badge(st,STATUS_B[st])}</td><td><div class="row-actions"><button class="btn sm" data-act="pay" data-id="${m.id}">+ Plată</button><button class="btn sm" data-act="editMember" data-id="${m.id}">Editează</button><button class="btn sm danger" data-act="delMember" data-id="${m.id}">✕</button></div></td></tr>`}).join('')||`<tr><td colspan="7" class="empty">Niciun membru găsit.</td></tr>`}
 function memberForm(m={}){
  const progOpts=[['','— fără —'],...PROGRAMS_BASE.map(p=>[p.id,p.name])];
@@ -337,13 +418,15 @@ function memberForm(m={}){
   if(m.id){Object.assign(m,o);commit('Actualizat: '+o.parent)}
   else{S.members.push({id:uid(),created:iso(new Date()),...o});commit('Membru nou: '+o.parent)}})}
 function payForm(memberId){
+ const cur=S.members.find(x=>x.id===memberId);
+ const defPlan=['materiale','live','program'].includes(cur?.plan)?cur.plan:'live';
  modal('Încasare nouă',[
   {k:'memberId',label:'Membru',type:'select',opts:S.members.map(m=>[m.id,`${m.parent} (${m.child})`]),full:1},
   {k:'amount',label:'Sumă (RON)',type:'number',min:1,step:1,req:1},{k:'date',label:'Data încasării',type:'date',req:1},
   {k:'plan',label:'Abonament achiziționat',type:'select',opts:Object.entries(PLANS).filter(([k])=>k!=='none'&&k!=='trial')},
   {k:'months',label:'Prelungește accesul cu',type:'select',opts:[['0','nu modifica accesul'],['1','1 lună'],['3','3 luni'],['6','6 luni'],['12','12 luni']]},
   {k:'method',label:'Metodă',type:'select',opts:['Card site','Transfer','Numerar'].map(x=>[x,x])}],
-  {memberId:memberId||S.members[0]?.id,date:iso(new Date()),months:'1',plan:'live'},o=>{
+  {memberId:memberId||S.members[0]?.id,date:iso(new Date()),months:'1',plan:defPlan},o=>{
   if(!S.members.length){toast('Adaugă mai întâi un membru');return false}
   o.amount=+o.amount;const m=S.members.find(x=>x.id===o.memberId);
   S.payments.push({id:uid(),memberId:o.memberId,amount:o.amount,date:o.date,plan:o.plan,method:o.method});
@@ -453,9 +536,10 @@ $app.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;$('r
 $app.addEventListener('change',e=>{
  if(e.target.id==='fs'){ui.status=e.target.value;$('rows').innerHTML=memberRows()}
  if(e.target.id==='fg'){ui.group=e.target.value;$('rows').innerHTML=memberRows()}
+ if(e.target.id==='fp'){ui.prog=e.target.value;$('rows').innerHTML=memberRows()}
  if(e.target.dataset.act==='guide'){S.programs.find(p=>p.id===e.target.dataset.id).guide=e.target.checked;commit('Ghid '+programName(e.target.dataset.id)+(e.target.checked?' trimis':' netrimis'))}});
 const A={
- go:(d)=>{view=d.v;if(d.prog){ui.q='';ui.status='toate'}render();window.scrollTo(0,0)},
+ go:(d)=>{view=d.v;if(d.prog){ui.q='';ui.status='toate';ui.group='toate';ui.prog=d.prog}render();window.scrollTo(0,0)},
  addMember:()=>memberForm(),
  editMember:d=>memberForm(S.members.find(m=>m.id===d.id)),
  delMember:d=>{const m=S.members.find(x=>x.id===d.id);confirmBox(`Ștergi membrul ${m.parent}? Acțiunea nu poate fi anulată.`,()=>{S.members=S.members.filter(x=>x.id!==m.id);commit('Membru șters: '+m.parent)})},
@@ -466,8 +550,8 @@ const A={
   const csv='﻿'+[h,...S.members.map(m=>[m.parent,m.email,m.phone,m.child,m.age,gShort[m.group],PLANS[m.plan],m.expires,status(m),m.source,m.notes])].map(r=>r.map(q).join(',')).join('\n');
   dl('membri-'+iso(new Date())+'.csv',csv,'text/csv;charset=utf-8')},
  kpi:d=>{const v=d.v;
-  if(v==='access'){view='members';ui.status='cu acces';ui.group='toate';ui.q=''}
-  else if(v==='expiring'){view='members';ui.status='expiră curând';ui.group='toate';ui.q=''}
+  if(v==='access'){view='members';ui.status='cu acces';ui.group='toate';ui.prog='';ui.q=''}
+  else if(v==='expiring'){view='members';ui.status='expiră curând';ui.group='toate';ui.prog='';ui.q=''}
   else if(v==='bookings'){view='bookings';ui.bk='nou'}
   else view=v;
   render();window.scrollTo(0,0)},
@@ -489,7 +573,7 @@ const A={
  addInterest:()=>modal('Părinte interesat de mastermind',[{k:'name',label:'Nume',req:1},{k:'email',label:'Email',type:'email',req:1},{k:'note',label:'Notă',full:1}],{},o=>{S.interest.push({id:uid(),...o,date:iso(new Date())});commit('Interes mastermind: '+o.name)}),
  delInterest:d=>{S.interest=S.interest.filter(i=>i.id!==d.id);commit('Interes eliminat')},
  mmCopy:()=>copy(S.interest.map(i=>i.email).join(', '),'Emailuri copiate'),
- mmStart:()=>{copy(S.interest.map(i=>i.email).join(', '),'Emailuri copiate – anunță startul mastermind-ului!');log('Mastermind pornit cu '+S.interest.length+' părinți')},
+ mmStart:()=>{copy(S.interest.map(i=>i.email).join(', '),'Emailuri copiate – anunță startul mastermind-ului!');commit('Mastermind pornit cu '+S.interest.length+' părinți')},
  mod:d=>{ui.module=d.v;render()},
  cell:d=>{if(S.content[d.k])delete S.content[d.k];else S.content[d.k]=1;save();render()},
  addCamp:()=>modal('Campanie nouă',[{k:'child',label:'Prenume și vârstă (ex. Daria, 8 ani)',req:1,full:1},{k:'story',label:'Povestea (scurtă, fără date personale)',type:'textarea',full:1},{k:'goal',label:'Suma țintă (max 1000 RON)',type:'number',min:50,max:1000,step:10,req:1}],{goal:1000},o=>{
@@ -501,11 +585,54 @@ const A={
  delCamp:d=>confirmBox('Ștergi campania și donațiile ei?',()=>{S.campaigns=S.campaigns.filter(c=>c.id!==d.id);commit('Campanie ștearsă')}),
  export:()=>dl('crm-romina-backup-'+iso(new Date())+'.json',JSON.stringify(S,null,1),'application/json'),
  import:()=>$('file').click(),
- reset:()=>confirmBox('Resetezi tot și încarci datele demo? Datele curente se pierd.',()=>{S=seed();commit()})};
+ reset:()=>{if(CLOUD)return;confirmBox('Resetezi tot și încarci datele demo? Datele curente se pierd.',()=>{S=seed();commit()})},
+ logout:async()=>{if(pending&&!confirm('Încă se salvează. Ieși oricum?'))return;await sb.auth.signOut();location.reload()}};
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT')return;A[t.dataset.act]?.(t.dataset)});
-$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.members)throw 0;S=j;commit('Backup încărcat');toast('Backup încărcat')}catch{toast('Fișier invalid')}e.target.value=''});
-render();
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ let j;try{j=normalize(JSON.parse(await f.text()))}catch{}
+ if(!j){toast('Fișier invalid');return}
+ if(CLOUD&&!confirm('Înlocuiești TOATE datele din baza de date cu cele din backup? Ce nu e în backup se șterge.'))return;
+ S=j;commit('Backup încărcat');toast('Backup încărcat')});
+
+/* ============ pornire ============ */
+function showMessage(html){$nav.innerHTML='';$app.innerHTML=`<div class="card" style="max-width:440px;margin:8vh auto">${html}</div>`}
+function showLogin(err){
+ showMessage(`<h2 style="margin-bottom:6px">Intră în CRM</h2><p style="margin-bottom:16px">Contul tău de administrator.</p>
+  <form id="login" class="form" style="grid-template-columns:1fr">
+   <label>Email<input name="email" type="email" required autocomplete="username"></label>
+   <label>Parolă<input name="password" type="password" required autocomplete="current-password"></label>
+   ${err?`<div class="note" style="background:var(--red-soft);color:var(--red)">${esc(err)}</div>`:''}
+   <button class="btn primary">Intră</button>
+   <button type="button" class="btn sm" id="forgot">Am uitat parola</button></form>`);
+ const f=$('login');
+ f.addEventListener('submit',async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(f));
+  f.querySelector('.primary').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:o.email.trim(),password:o.password});
+  if(error)showLogin(error.message==='Invalid login credentials'?'Email sau parolă greșită.':error.message);else boot()});
+ $('forgot').addEventListener('click',async()=>{const email=f.email.value.trim();if(!email){toast('Scrie întâi emailul');return}
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  toast(error?error.message:'Ți-am trimis pe email un link pentru parolă nouă')})}
+async function boot(){
+ showMessage('<p>Se încarcă datele…</p>');
+ try{
+  const {data:ok,error}=await sb.rpc('is_crm_admin');if(error)throw error;
+  if(!ok){showMessage(`<h2 style="margin-bottom:8px">Fără acces</h2><p style="margin-bottom:14px">Contul acesta nu e în lista de administratori ai CRM-ului.</p><button class="btn" data-act="logout">Ieșire</button>`);return}
+  await cloudLoad();render()}
+ catch(e){console.error(e);showMessage(`<h2 style="margin-bottom:8px">Nu am putut încărca datele</h2><p style="margin-bottom:14px">${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">Încearcă din nou</button>`)}}
+async function start(){
+ if(!CLOUD){
+  try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch{}
+  if(!S)S=seed();
+  render();return}
+ $('resetBtn').hidden=true;$('logoutBtn').hidden=false;
+ if(!sb){showMessage('<h2 style="margin-bottom:8px">Fără conexiune</h2><p>Nu s-a putut încărca biblioteca Supabase. Verifică internetul și reîncarcă pagina.</p>');return}
+ sb.auth.onAuthStateChange(async ev=>{if(ev==='PASSWORD_RECOVERY'){
+  const p=prompt('Alege o parolă nouă (minim 8 caractere):');
+  if(p){const {error}=await sb.auth.updateUser({password:p});toast(error?error.message:'Parola a fost schimbată')}}});
+ const {data:{session}}=await sb.auth.getSession();
+ if(session)boot();else showLogin()}
+start();
 </script>
 </body>
 </html>
