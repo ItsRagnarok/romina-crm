@@ -18,7 +18,7 @@ Totul e un singur fișier static, `index.html`, fără build.
 1. Pe [supabase.com](https://supabase.com) creezi un proiect nou (ex. `romina-crm`, regiunea
    Frankfurt / eu-central-1).
 2. **Tabelele.** *SQL Editor* → *New query* → lipești tot conținutul din
-   `supabase/migrations/20261130120000_init.sql` → *Run*.
+   `supabase/migrations/20261130120000_init.sql` → *Run*. Apoi, la fel și în ordine, celelalte fișiere din `supabase/migrations/` (ultimul, `20261210090000_plans_children_products.sql`, aduce abonamentele STANDARD/FAMILY, mai mulți copii pe familie și vânzările de ebook-uri).
 3. **Contul Rominei.**
    - *Authentication* → *Users* → *Add user* → *Create new user*: emailul și parola ei
      (bifează *Auto Confirm User*).
