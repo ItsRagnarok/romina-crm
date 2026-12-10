@@ -281,7 +281,7 @@ $$;
 
 -- Cursurile mele: secțiunile programului (doar cu acces la program).
 create or replace function public.portal_sections()
-returns table (id text, program_id text, program_name text, title text, position int)
+returns table (id text, program_id text, program_name text, title text, "position" int)
 language sql
 stable
 security definer
@@ -298,7 +298,7 @@ create or replace function public.portal_lessons()
 returns table (
   id           text,
   section_id   text,
-  position     int,
+  "position"   int,
   kind         text,
   title        text,
   image_url    text,
@@ -326,7 +326,7 @@ returns table (
   id            text,
   section_id    text,
   section_title text,
-  position      int,
+  "position"    int,
   kind          text,
   title         text,
   html          text,
