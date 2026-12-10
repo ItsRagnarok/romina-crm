@@ -25,6 +25,51 @@
 --                     familii, vezi my_buyer_email()); un ebook cumpărat rămâne al familiei
 --                     și după ce expiră abonamentul.
 
+-- ---------- gardă: migrarea nu are voie să lase CRM-ul fără administrator ----------
+-- is_crm_admin() întărit (mai jos) cere ca emailul contului din auth.users să fie CONFIRMAT și contul să nu fie de portal.
+-- Un admin care azi intră în CRM cu un cont neconfirmat și-ar pierde accesul imediat după migrare.
+--   * dacă NICIUN admin care are azi cont n-ar mai trece de regula nouă → migrarea se oprește AICI, înainte de orice
+--     schimbare (eroare), ca CRM-ul să nu rămână fără admin;
+--   * dacă doar unii și-ar pierde accesul → migrarea continuă, cu câte un WARNING pentru fiecare cont.
+-- „Admin azi” = regula veche (init): emailul contului, cu litere mici, e în crm_admins.
+-- Un email din crm_admins fără cont în auth.users nu era admin nici înainte, deci nu blochează migrarea (instalare nouă).
+-- Rezolvare: Authentication → Users → contul adminului → confirmă emailul (sau creează-l din nou cu „Auto Confirm User”),
+-- apoi rulează migrarea din nou. Verificare (doar citire):
+--   select a.email, u.email_confirmed_at, u.raw_app_meta_data ->> 'portal' as portal
+--     from public.crm_admins a left join auth.users u on lower(trim(u.email)) = a.email;
+do $$
+declare
+  v_azi   int;   -- conturi care sunt admin după regula veche
+  v_dupa  int;   -- conturi care rămân admin după regula nouă
+  r       record;
+begin
+  select count(*) into v_azi
+    from auth.users u join public.crm_admins a on a.email = lower(u.email);
+  select count(*) into v_dupa
+    from auth.users u join public.crm_admins a on a.email = lower(trim(u.email))
+   where u.email_confirmed_at is not null
+     and coalesce(u.raw_app_meta_data ->> 'portal', '') <> 'parinte';
+
+  for r in
+    select u.email,
+           case when u.email_confirmed_at is null then 'emailul contului nu e confirmat'
+                else 'contul e marcat ca cont de portal (app_metadata.portal = parinte)' end as motiv
+      from auth.users u join public.crm_admins a on a.email = lower(u.email)
+     where u.email_confirmed_at is null
+        or coalesce(u.raw_app_meta_data ->> 'portal', '') = 'parinte'
+     order by u.email
+  loop
+    raise warning 'Contul de admin % își pierde accesul la CRM după această migrare: %.', r.email, r.motiv;
+  end loop;
+
+  if v_azi > 0 and v_dupa = 0 then
+    raise exception 'Migrarea portalului s-a oprit înainte de orice schimbare: niciun administrator din crm_admins nu ar mai avea acces la CRM (cont cu email neconfirmat sau marcat ca portal).'
+      using errcode = 'P0001',
+            hint = 'Confirmă emailul contului de admin în Authentication → Users, apoi rulează migrarea din nou. Verificare: select a.email, u.email_confirmed_at from public.crm_admins a left join auth.users u on lower(trim(u.email)) = a.email;';
+  end if;
+end
+$$;
+
 -- ---------- fișierele din wix-media: de ce drept țin ----------
 -- Un fișier fără una dintre aceste legături NU apare în portal (și nu primește link semnat).
 alter table public.media_files add column if not exists portal_plan text;  -- 'materiale' | 'program' | null

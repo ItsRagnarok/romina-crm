@@ -1476,6 +1476,11 @@ body:has(.drawer.fisa) .modal-bg { z-index: 100; }
 .drawer.fisa .fs { padding: 18px 0; border-top: 1px solid var(--line); }
 .drawer.fisa .quick + .fs { margin-top: 14px; }
 .drawer.fisa .fs:last-child { padding-bottom: 4px; }
+.fisa .acc-note { margin-top: 12px; font-size: 13.5px; padding: 10px 12px; }
+.fisa .acc-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.fisa .acc-res { margin-top: 14px; }
+.fisa .acc-pwd { display: inline-block; font: 700 16px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .05em; padding: 4px 10px; border-radius: 8px; background: var(--beige-pal); border: 1px solid var(--line); user-select: all; overflow-wrap: anywhere; }
+.fisa .acc-msg { margin: 6px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--beige-pal); border: 1px solid var(--line); font: 13px/1.55 var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere; }
 .fs-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .fs-h h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15.5px; }
 .fs-h h4 .ic, .fs-h h4 .pc-icon { color: var(--terra); width: 18px; height: 18px; }
@@ -2078,7 +2083,7 @@ body:has(.drawer.fisa) .modal-bg { z-index: 100; }
 </div>
 <div id="auth" hidden></div>
 <input type="file" id="file" accept="application/json" hidden>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>
 /* ============ conexiune Supabase ============
    Lasă ambele goale = mod demo (datele stau doar în acest browser).
@@ -2865,6 +2870,47 @@ function refreshMembers(){
   return `<button type="button" class="chip${ui.status===k?' active':''}" aria-pressed="${ui.status===k}" data-act="mst" data-v="${esc(k)}">${l} <span class="count-pill">${n}</span></button>`}).join('');
  const shown=base.filter(m=>ui.status==='toate'||(ui.status==='cu acces'?isLive(m):status(m)===ui.status)).length;
  $('mcount').textContent=shown===S.members.length?`${nr(shown,'familie','familii')}`:`${nr(shown,'familie găsită','familii găsite')} din ${S.members.length}`}
+/* ============ acces portal (secțiunea din fișa familiei) ============
+   Contul părintelui îl creează adminul prin funcția parent-access (nu se trimit emailuri). Parola temporară vine o singură dată și
+   stă doar aici, în memorie (ACCESS): nu intră în S / TABLES / doSync, în localStorage, în activitate sau în loguri.
+   Se șterge când se închide fișa. */
+const PORTAL_FN_MSG='Funcția pentru conturile de portal nu e disponibilă încă. Încearcă mai târziu.';
+let ACCESS={};
+const portalUrl=()=>{try{return new URL('portal.html',location.href).href}catch{return 'portal.html'}};
+const mailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||'').trim());
+// întoarce {ok,email,password,message,sessions_revoked?} sau {error,soft?}; nu aruncă niciodată
+async function portalAccess(memberId,action){
+ if(!CLOUD||!sb)return {error:'În modul demo nu se pot crea conturi de portal. Conturile se creează din panoul conectat la baza de date.',soft:true};
+ try{
+  const {data,error}=await sb.functions.invoke('parent-access',{body:{member_id:memberId,action}});
+  if(!error){if(data&&data.ok&&typeof data.password==='string')return data;return {error:(data&&typeof data.error==='string')?data.error:PORTAL_FN_MSG,soft:!(data&&data.error)}}
+  let msg='',soft=true;
+  try{const j=await error.context?.json?.();if(j&&typeof j.error==='string'){msg=j.error;soft=false}}catch{}
+  return {error:msg||PORTAL_FN_MSG,soft}}
+ catch(e){return {error:PORTAL_FN_MSG,soft:true}}}
+function accessText(r){
+ return [r.action==='reset'?'Bună! Ți-am resetat parola pentru portalul „Părinți și copii de 10”.':'Bună! Contul tău în portalul „Părinți și copii de 10” e gata.',
+  'Adresa: '+portalUrl(),'Email: '+r.email,'Parola temporară: '+r.password,'După prima intrare, schimbă parola din „Contul meu”.'].join('\n')}
+function accessSection(m){
+ const a=ACCESS[m.id]||{},email=String(m.email||'').trim(),busy=a.busy||'';
+ const dup=!!email&&S.members.some(x=>x.id!==m.id&&String(x.email||'').trim().toLowerCase()===email.toLowerCase());
+ const note=(cls,ico,html,role)=>`<div class="notice ${cls} acc-note"${role?` role="${role}"`:''}>${icon(ico)}<div>${html}</div></div>`;
+ let body;
+ if(!email)body=note('mustard','alert-triangle','Familia nu are email, deci nu se poate crea un cont de portal. Adaugă emailul cu „Editează familia”, apoi revino aici.');
+ else if(!mailOk(email))body=note('mustard','alert-triangle',`Emailul <b>${esc(email)}</b> nu pare valid. Corectează-l cu „Editează familia”, apoi revino aici.`);
+ else if(dup)body=note('mustard','alert-triangle','Același email apare la altă familie, așa că nu se poate crea contul. Corectează întâi emailul în fișe.');
+ else body=`<p class="small muted">Părintele intră în portal cu emailul <b>${esc(email)}</b> și o parolă temporară pe care i-o trimiți tu. Nu se trimite niciun email din CRM.</p>
+  <div class="acc-btns"><button type="button" class="btn btn-soft sm" data-act="accRun" data-id="${m.id}" data-v="create"${busy?' disabled':''}>${icon('user-plus')}${busy==='create'?'Se creează…':'Creează cont'}</button><button type="button" class="btn btn-soft sm" data-act="accRun" data-id="${m.id}" data-v="reset"${busy?' disabled':''}>${icon('key')}${busy==='reset'?'Se resetează…':'Resetează parola'}</button></div>
+  <p class="xs muted mt-2">„Creează cont” la prima intrare. „Resetează parola” dacă părintele a uitat-o; sesiunile deschise cu parola veche se închid.</p>`;
+ if(!CLOUD)body+=`<p class="xs muted mt-2">Mod demo: aici conturile nu se creează de-adevăratelea.</p>`;
+ if(a.err)body+=note(a.soft?'mustard':'danger',a.soft?'info':'alert-circle',esc(a.err),'alert');
+ const r=a.res;
+ if(r)body+=`<div class="acc-res" role="status">${note('sage','check-circle',`<b>${r.action==='reset'?'Parola a fost resetată':'Contul a fost creat'}</b> pentru ${esc(r.email)}.${r.sessions_revoked===false&&r.message?' '+esc(r.message):''}`)}
+  <dl class="fdls mt-3"><div class="fdl"><dt>Email</dt><dd>${esc(r.email)}</dd></div><div class="fdl"><dt>Parola</dt><dd><code class="acc-pwd" id="accPwd">${esc(r.password)}</code></dd></div></dl>
+  <p class="xs muted mt-2">Parola se vede o singură dată: nu se păstrează nicăieri. Copiaz-o acum și trimite-o părintelui.</p>
+  <span class="lbl mt-3" style="display:block">Text pentru părinte</span><pre class="acc-msg" id="accMsg">${esc(accessText(r))}</pre>
+  <div class="acc-btns"><button type="button" class="btn primary sm" data-act="accCopyText" data-id="${m.id}">${icon('copy')}Copiază textul</button><button type="button" class="btn btn-soft sm" data-act="accCopyPwd" data-id="${m.id}">${icon('copy')}Copiază parola</button><button type="button" class="btn sm" data-act="accHide" data-id="${m.id}">${icon('eye-off')}Ascunde parola</button></div></div>`;
+ return `<section class="fs" id="accSec"><div class="fs-h"><h4>${icon('key')}Acces portal</h4></div>${body}</section>`}
 // fișa familiei: sertar lateral cu datele reale; editarea trece prin același memberForm
 function fisaParts(m){
  const st=status(m),k=kids(m),err=planRuleErr(m.plan,k.length),d=m.expires?daysTo(m.expires):null,pays=S.payments.filter(p=>p.memberId===m.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -2881,6 +2927,7 @@ function fisaParts(m){
   <section class="fs"><div class="fs-h"><h4>${icon('award')}Plan și acces</h4></div>
    <dl class="fdls">${dl('Plan',planBadge(m.plan))}${dl('Preț listă',PAID_PLANS.includes(m.plan)?(lp==null?'fără preț':ron(lp)+' / lună'):planPriceTxt(m.plan)||'—')}${dl('Preț special',sp!=null?`<b>${ron(sp)} / lună</b>${lp!=null?` <span class="muted">(în loc de ${ron(lp)})</span>`:''}`:'')}${dl('Acces până la',m.expires?fmt(m.expires):'')}</dl>
    ${err?`<div class="notice mustard plan-note">${icon('alert-triangle')}<div>${esc(err)} Folosește „Editează” ca să corectezi planul.</div></div>`:''}${days}</section>
+  ${accessSection(m)}
   <section class="fs"><div class="fs-h"><h4>${icon('receipt')}Istoric plăți</h4>${pays.length?`<button class="link-btn" type="button" data-act="famPays" data-id="${m.id}">Toate plățile${icon('arrow-right')}</button>`:''}</div>${pays.length?`<ul class="list pay-list">${pays.slice(0,5).map(p=>{const [ic_,th]=payIcon(p);return `<li class="list-item"><span class="thumb thumb-sm ${th}">${icon(ic_)}</span><div class="li-body"><div class="li-title">${esc(payWhat(p))}</div><div class="li-meta">${fmt(p.date)}${p.method?' · '+esc(p.method):''}${p.discount>0||p.couponCode?' · '+esc(p.couponCode?p.couponCode+' ':'')+'−'+ron(p.discount||0):''}</div></div><div class="pay-amt"><b>${ron(p.amount)}</b></div></li>`}).join('')}</ul>${pays.length>5?`<p class="xs muted mt-3">Se afișează ultimele 5 din ${pays.length}.</p>`:''}`:'<p class="small muted">Nicio plată înregistrată încă.</p>'}</section>`;
  const foot=`<button class="btn danger sm fisa-del" type="button" data-act="delMember" data-id="${m.id}" aria-label="Șterge ${esc(m.parent)}">${icon('trash')}Șterge</button><button class="btn primary" type="button" data-act="editMember" data-id="${m.id}">${icon('edit')}Editează familia</button>`;
  return {title:m.parent,sub:badges,body,foot}}
@@ -2888,7 +2935,7 @@ const dockOK=()=>window.matchMedia('(min-width:1600px)').matches;
 function openFisa(id,auto){
  const m=S.members.find(x=>x.id===id);if(!m)return;
  const f=fisaParts(m);ui.fisa=id;ui.fisaOff=false;
- const d=drawer(f.title,f.body,{sub:f.sub,foot:f.foot,dock:view==='members'&&dockOK(),onUserClose:()=>{ui.fisaOff=true},onClose:()=>{if(ui.fisa===id)ui.fisa=null}});
+ const d=drawer(f.title,f.body,{sub:f.sub,foot:f.foot,dock:view==='members'&&dockOK(),onUserClose:()=>{ui.fisaOff=true},onClose:()=>{if(ui.fisa===id)ui.fisa=null;ACCESS={}}});
  d.classList.add('fisa')}
 function refreshFisa(){
  const d=document.querySelector('.drawer.fisa');if(!d)return;
@@ -4030,6 +4077,19 @@ const A={
  addMember:()=>memberForm(),
  editMember:d=>memberForm(S.members.find(m=>m.id===d.id)),
  delMember:d=>{const m=S.members.find(x=>x.id===d.id);confirmBox(`Ștergi membrul ${m.parent}? Acțiunea nu poate fi anulată.`,()=>{S.members=S.members.filter(x=>x.id!==m.id);commit('Membru șters: '+m.parent)})},
+ accRun:async d=>{const m=S.members.find(x=>x.id===d.id);if(!m)return;const act=d.v==='reset'?'reset':'create';
+  const a=ACCESS[m.id]||(ACCESS[m.id]={});if(a.busy)return;
+  if(act==='reset'&&!confirm(`Resetezi parola pentru ${m.parent}? Parola veche nu va mai merge, iar părintele va fi deconectat.`))return;
+  a.busy=act;a.err='';a.soft=false;a.res=null;refreshFisa();
+  const r=await portalAccess(m.id,act),cur=ACCESS[m.id];
+  if(cur!==a){if(r&&r.ok)toast('⚠ Fișa s-a închis înainte să apară parola. Folosește „Resetează parola” ca să primești una nouă.');return}
+  a.busy='';
+  if(r.ok){a.res={action:act,email:r.email||m.email,password:r.password,message:r.message||'',sessions_revoked:r.sessions_revoked}}
+  else{a.err=r.error;a.soft=!!r.soft}
+  refreshFisa()},
+ accCopyPwd:d=>{const r=(ACCESS[d.id]||{}).res;if(r)copy(r.password,'Parola a fost copiată.')},
+ accCopyText:d=>{const r=(ACCESS[d.id]||{}).res;if(r)copy(accessText(r),'Textul pentru părinte a fost copiat.')},
+ accHide:d=>{const a=ACCESS[d.id];if(a){a.res=null;refreshFisa()}},
  fisa:d=>openFisa(d.id),
  mst:d=>{ui.status=d.v;refreshMembers()},
  famPays:d=>{const m=S.members.find(x=>x.id===d.id);closeDrawer();goTo('payments','incasari');ui.payq=m?m.parent:'';ui.payType='toate';ui.payMeth='toate';ui.payLimit=PAY_PAGE;render();window.scrollTo(0,0)},
@@ -4179,7 +4239,11 @@ async function boot(){
  showMessage(`<h2>Se încarcă datele…</h2><p>Un moment, aducem familiile, sesiunile și plățile.</p>`);
  try{
   const {data:ok,error}=await sb.rpc('is_crm_admin');if(error)throw error;
-  if(!ok){showMessage(`<h2>Fără acces</h2><p>Contul acesta nu e în lista de administratori ai CRM-ului.</p><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button>`);return}
+  if(!ok){
+   // un părinte (cont creat din CRM, cu app_metadata.portal = 'parinte') nu are ce căuta aici: îl ducem în portal
+   let isParent=false;try{const {data:ss}=await sb.auth.getSession();isParent=ss?.session?.user?.app_metadata?.portal==='parinte'}catch{}
+   if(isParent){showMessage(`<h2>Te ducem în portal…</h2><p>Contul tău e de părinte, nu de administrator. Dacă nu se deschide singur, apasă butonul.</p><div class="pill-row"><a class="btn primary" href="portal.html">${icon('arrow-right')}Deschide portalul</a><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button></div>`);location.replace('portal.html');return}
+   showMessage(`<h2>Fără acces</h2><p>Contul acesta nu e în lista de administratori ai CRM-ului.</p><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button>`);return}
   try{const {data}=await sb.auth.getSession();ADMIN_EMAIL=data?.session?.user?.email||''}catch{}
   await cloudLoad();render();
   // conținutul importat (doar citire) vine separat; paginile care îl folosesc se redesenează când sosește
