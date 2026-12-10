@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Părinți și copii de 10 · Clubul de Poveste</title>
 <meta name="description" content="Clubul de Poveste: educație emoțională pentru copii de 4–7, 8–11 și 12+ ani, prin povești și joc. Ședințe săptămânale live pe Zoom cu Romina Smeu. Prima ședință este gratuită.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:site_name" content="Părinți și copii de 10">
+<meta property="og:title" content="Părinți și copii de 10 · Clubul de Poveste">
+<meta property="og:description" content="Clubul de Poveste: educație emoțională pentru copii de 4–7, 8–11 și 12+ ani, prin povești și joc. Ședințe săptămânale live pe Zoom cu Romina Smeu. Prima ședință este gratuită.">
+<meta name="theme-color" content="#3A2A21">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B0592B'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23FFFFFF'%3E10%3C/text%3E%3C/svg%3E">
 <script>
   /* Clasele de animație se pun doar din JS: fără JS, tot conținutul e vizibil. */
   (function () {
@@ -110,6 +117,14 @@ button { font: inherit; }
 .brand-txt { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
 .brand-name { font-family: var(--serif); font-weight: 600; font-size: 20px; }
 .brand-sub { font-size: 12px; font-weight: 600; opacity: .85; }
+.top { position: relative; }
+.login { position: absolute; top: 16px; right: var(--gutter); display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .4); color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
+.login:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .7); }
+.login svg { flex: none; }
+@media (max-width: 720px) {
+  /* pe telefon: în flux, aliniat la dreapta, deasupra logo-ului (nu se suprapune peste el) */
+  .login { position: static; align-self: flex-end; margin: -14px 0 -10px; }
+}
 .hq { margin: 0; max-width: 840px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .qmark { font-family: var(--serif); font-size: 72px; line-height: .7; height: 34px; color: var(--terra-light); }
 .hq blockquote { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(23px, 3.8vw, 40px); line-height: 1.25; text-wrap: balance; }
@@ -139,7 +154,16 @@ button { font: inherit; }
 .err { font-size: 13px; font-weight: 700; color: var(--danger-ink); }
 .err:empty { display: none; }
 .submit { font-size: 17px; padding: 16px 24px; }
+.submit:disabled { cursor: progress; opacity: .8; transform: none; }
+/* câmp-capcană anti-spam: în afara ecranului, ascuns cititoarelor de ecran și tastaturii */
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.form-err { font-size: 14.5px; line-height: 1.5; font-weight: 600; color: var(--danger-ink); background: var(--terra-pal); border-left: 4px solid var(--danger); border-radius: 8px; padding: 12px 14px; }
+.form-err a { color: inherit; font-weight: 800; white-space: nowrap; }
 .legal { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+/* fără JS formularul nu poate trimite nimic: ascundem câmpurile (altfel datele ar ajunge în URL) și arătăm telefonul */
+html:not(.js) #booking .field, html:not(.js) #booking .submit, html:not(.js) #booking .legal, html:not(.js) #booking .form-sub { display: none; }
+.nojs { font-size: 15px; line-height: 1.5; }
+.nojs a { color: inherit; font-weight: 800; white-space: nowrap; }
 .sent { padding: 12px 0; gap: 14px; }
 .sent-ico { width: 48px; height: 48px; border-radius: 50%; background: var(--sage); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
 .sent h2 { font-size: 28px; }
@@ -250,7 +274,8 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 .note { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 17px; line-height: 1.5; margin-top: -16px; }
 .call { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .call .btn { padding: 13px 24px; }
-.call span { font-weight: 700; }
+.call-tel { font-weight: 700; color: #FFFFFF; text-decoration: none; }
+.call-tel:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* În referință coloanele formular/citat/meta pornesc de la lățimea fără padding */
 .formcard, .qcard, .tp-meta { box-sizing: content-box; }
@@ -357,6 +382,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 <!-- 1. ANTET CU CITAT -->
 <header class="top dark">
   <div class="wrap">
+    <a class="login" href="portal.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Intră în cont</a>
     <div class="brand">
       <span class="logo10" aria-hidden="true">10</span>
       <span class="brand-txt">
@@ -387,29 +413,34 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
     </div>
 
     <div id="inscriere" class="formcard" data-reveal style="--d:120ms">
-      <!-- TODO: legare la Supabase după aprobare (acum formularul NU trimite nicăieri; doar stare locală de succes) -->
-      <form id="booking" novalidate aria-labelledby="form-title">
+      <form id="booking" method="post" novalidate aria-labelledby="form-title">
         <div class="stack" style="gap:6px">
           <h2 id="form-title">Rezervă prima ședință gratuită</h2>
           <p class="form-sub">Completează datele și te sunăm pentru detalii.</p>
+          <noscript><p class="nojs">Formularul are nevoie de JavaScript. Ne poți suna direct la <a href="tel:+40757393076">+40&nbsp;757&nbsp;393&nbsp;076</a> și stabilim împreună prima ședință.</p></noscript>
         </div>
         <div class="field">
           <label for="f-nume">Nume și prenume</label>
-          <input id="f-nume" name="name" type="text" autocomplete="name" aria-describedby="e-nume">
+          <input id="f-nume" name="name" type="text" autocomplete="name" maxlength="80" aria-describedby="e-nume">
           <div class="err" id="e-nume" aria-live="polite"></div>
         </div>
         <div class="field">
           <label for="f-tel">Număr de telefon</label>
-          <input id="f-tel" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="e-tel">
+          <input id="f-tel" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="e-tel">
           <div class="err" id="e-tel" aria-live="polite"></div>
         </div>
         <div class="field">
           <label for="f-email">Email</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email">
+          <input id="f-email" name="email" type="email" autocomplete="email" maxlength="120" aria-describedby="e-email">
           <div class="err" id="e-email" aria-live="polite"></div>
         </div>
-        <button class="btn btn-terra submit" type="submit">Rezervă locul</button>
-        <div class="legal">Prin trimitere, ești de acord cu <a href="https://www.parintisicopiide10.com/privacy-policy">Politica de Confidențialitate</a>.</div>
+        <div class="hp" aria-hidden="true">
+          <label for="f-site">Lasă acest câmp gol</label>
+          <input id="f-site" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="form-err" id="f-err" role="alert" hidden>Nu am putut trimite cererea acum. Datele tale sunt încă în formular: încearcă din nou peste câteva minute sau sună-ne la <a href="tel:+40757393076">+40&nbsp;757&nbsp;393&nbsp;076</a>.</div>
+        <button class="btn btn-terra submit" type="submit" id="f-submit">Rezervă locul</button>
+        <div class="legal">Prin trimitere, ești de acord cu <a href="https://www.parintisicopiide10.com/privacy-policy" data-link="confidentialitate" target="_blank" rel="noopener noreferrer">Politica de Confidențialitate</a>.</div>
       </form>
       <div class="sent" id="sent" hidden>
         <div class="sent-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></div>
@@ -441,7 +472,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
     </div>
     <div class="band dark" data-reveal>
       <div class="band-t"><div class="serif">Abonament Materiale educaționale</div><div>58 RON / lună · valabil până la anulare</div></div>
-      <a class="btn btn-terra" href="#" data-todo="link abonament Materiale educaționale">Alege abonamentul</a>
+      <a class="btn btn-terra" href="https://www.parintisicopiide10.com/plans-pricing" data-link="materiale" target="_blank" rel="noopener noreferrer">Alege abonamentul</a>
     </div>
   </div>
 </section>
@@ -592,7 +623,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
         </ul>
         <div class="amount">350 RON <span class="per">/ lună</span></div>
         <div class="grow"></div>
-        <a class="btn btn-ghost" href="#inscriere">Alege STANDARD</a>
+        <a class="btn btn-ghost" href="https://www.parintisicopiide10.com/plans-pricing" data-link="standard" target="_blank" rel="noopener noreferrer">Alege STANDARD</a>
       </article>
       <article class="card price price-fam" data-reveal>
         <div class="badge">Cel mai ales de părinți</div>
@@ -606,14 +637,14 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
         </ul>
         <div class="amount">500 RON <span class="per">/ lună</span></div>
         <div class="grow"></div>
-        <a class="btn btn-terra" href="#inscriere">Alege FAMILY</a>
+        <a class="btn btn-terra" href="https://www.parintisicopiide10.com/plans-pricing" data-link="family" target="_blank" rel="noopener noreferrer">Alege FAMILY</a>
       </article>
     </div>
     <p class="note" data-reveal><span class="diamond" aria-hidden="true"></span><span>Preț mai avantajos pentru 2 participanți: FAMILY costă cu 200 RON mai puțin pe lună decât două abonamente STANDARD.</span></p>
 
     <div class="call" data-reveal>
       <a class="btn btn-ghost-light" href="tel:+40757393076">Vreau detalii</a>
-      <span>+40 757 393 076</span>
+      <a class="call-tel" href="tel:+40757393076">+40 757 393 076</a>
     </div>
   </div>
 </section>
@@ -628,19 +659,19 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
       </div>
       <div class="mat-p">
         <div class="amount">58 RON <span class="per">/ lună</span></div>
-        <a class="btn btn-terra" href="#" data-todo="link abonament Materiale educaționale">Alege abonamentul</a>
+        <a class="btn btn-terra" href="https://www.parintisicopiide10.com/plans-pricing" data-link="materiale" target="_blank" rel="noopener noreferrer">Alege abonamentul</a>
       </div>
     </div>
     <h2 id="shop-title" class="h2" data-reveal>Cărți și ghiduri pentru părinți</h2>
     <div class="grid g250" style="gap:20px" data-stagger>
-      <article class="card prod" data-reveal><h3>Descoperă emoțiile vol.1</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Descoperă emoțiile vol.1">Cumpără acum</a></div></article>
-      <article class="card prod" data-reveal><h3>Mara și cele 11 lecții învățate</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Mara și cele 11 lecții învățate">Cumpără acum</a></div></article>
-      <article class="card prod" data-reveal><h3>Cum a învățat Natalia…</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Cum a învățat Natalia…">Cumpără acum</a></div></article>
-      <article class="card prod" data-reveal><h3>40 idei de activități pentru consolidarea relației părinte-copil</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: 40 idei de activități pentru consolidarea relației părinte-copil">Cumpără acum</a></div></article>
-      <article class="card prod" data-reveal><h3>60 idei și activități pentru consolidarea relației părinte-copil</h3><div class="prod-b"><div class="prod-pr">60 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: 60 idei și activități pentru consolidarea relației părinte-copil">Cumpără acum</a></div></article>
-      <article class="card prod" data-reveal><h3>Mama – Pilonul 1 al copilului încrezător</h3><div class="prod-b"><div class="prod-pr">50 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Mama – Pilonul 1 al copilului încrezător">Cumpără acum</a></div></article>
-      <article class="card prod" data-reveal><h3>De la dezinteres la dragoste de lectură</h3><div class="prod-b"><div class="prod-pr">45 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: De la dezinteres la dragoste de lectură">Cumpără acum</a></div></article>
-      <article class="card prod" data-reveal><h3>Provocarea celor 30 de zile</h3><div class="prod-b"><div class="prod-pr">60 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Provocarea celor 30 de zile">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Descoperă emoțiile vol.1</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="https://www.parintisicopiide10.com/product-page/descoper%C4%83-emo%C8%9Biile-vol1" data-link="carte-descopera-emotiile" target="_blank" rel="noopener noreferrer" aria-label="Cumpără acum: Descoperă emoțiile vol.1 (se deschide într-o filă nouă)">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Mara și cele 11 lecții învățate</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="https://www.parintisicopiide10.com/product-page/mara-%C8%99i-cele-11-lec%C8%9Bii-%C3%AEnv%C4%83%C8%9Bate" data-link="carte-mara" target="_blank" rel="noopener noreferrer" aria-label="Cumpără acum: Mara și cele 11 lecții învățate (se deschide într-o filă nouă)">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Cum a învățat Natalia…</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="https://www.parintisicopiide10.com/product-page/cum-a-%C3%AEnv%C4%83%C8%9Bat-natalia" data-link="carte-natalia" target="_blank" rel="noopener noreferrer" aria-label="Cumpără acum: Cum a învățat Natalia… (se deschide într-o filă nouă)">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>40 idei de activități pentru consolidarea relației părinte-copil</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="https://www.parintisicopiide10.com/product-page/40-idei-de-activit%C4%83%C8%9Bi-pentru-consolidarea-rela%C8%9Biei-p%C4%83rinte-copil" data-link="carte-40-idei" target="_blank" rel="noopener noreferrer" aria-label="Cumpără acum: 40 idei de activități pentru consolidarea relației părinte-copil (se deschide într-o filă nouă)">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>60 idei și activități pentru consolidarea relației părinte-copil</h3><div class="prod-b"><div class="prod-pr">60 RON</div><a class="btn btn-base" href="https://www.parintisicopiide10.com/product-page/60-idei-%C8%99i-activit%C4%83%C8%9Bi-pentru-consolidarea-rela%C8%9Biei-p%C4%83rinte-copil" data-link="carte-60-idei" target="_blank" rel="noopener noreferrer" aria-label="Cumpără acum: 60 idei și activități pentru consolidarea relației părinte-copil (se deschide într-o filă nouă)">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Mama – Pilonul 1 al copilului încrezător</h3><div class="prod-b"><div class="prod-pr">50 RON</div><a class="btn btn-base" href="https://www.parintisicopiide10.com/product-page/mama-pilonul-1-al-copilului-%C3%AEncrez%C4%83tor" data-link="carte-mama-pilonul-1" target="_blank" rel="noopener noreferrer" aria-label="Cumpără acum: Mama – Pilonul 1 al copilului încrezător (se deschide într-o filă nouă)">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>De la dezinteres la dragoste de lectură</h3><div class="prod-b"><div class="prod-pr">45 RON</div><a class="btn btn-base" href="https://www.parintisicopiide10.com/product-page/de-la-dezinteres-la-dragoste-de-lectur%C4%83" data-link="carte-dragoste-de-lectura" target="_blank" rel="noopener noreferrer" aria-label="Cumpără acum: De la dezinteres la dragoste de lectură (se deschide într-o filă nouă)">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Provocarea celor 30 de zile</h3><div class="prod-b"><div class="prod-pr">60 RON</div><a class="btn btn-base" href="https://www.parintisicopiide10.com/product-page/provocarea-celor-30-zile" data-link="carte-provocarea-30-zile" target="_blank" rel="noopener noreferrer" aria-label="Cumpără acum: Provocarea celor 30 de zile (se deschide într-o filă nouă)">Cumpără acum</a></div></article>
     </div>
   </div>
 </section>
@@ -733,8 +764,8 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
     </div>
     <div class="foot-c">
       <div class="foot-h">Informații</div>
-      <a href="https://www.parintisicopiide10.com/privacy-policy">Politica de Confidențialitate</a>
-      <span class="soft">Declarație de Accesibilitate</span>
+      <a href="https://www.parintisicopiide10.com/privacy-policy" data-link="confidentialitate" target="_blank" rel="noopener noreferrer">Politica de Confidențialitate</a>
+      <a href="https://www.parintisicopiide10.com/accessibility-statement" data-link="accesibilitate" target="_blank" rel="noopener noreferrer">Declarație de Accesibilitate</a>
       <span class="tiny">© 2026 Romina Smeu. Toate drepturile rezervate</span>
     </div>
   </div>
@@ -743,6 +774,35 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 <script>
 (function () {
   'use strict';
+  var LOADED_AT = Date.now();
+
+  /* ============ Linkuri (sursa unică) ============
+     Paginile existente de pe site-ul Wix: nu există încă plată online aici, deci cumpărarea se face acolo.
+     Linkurile din HTML sunt doar rezervă pentru navigatoare fără JS; la încărcare se rescriu de aici.
+     Diacriticele se pot scrie normal: se codifică automat (encodeURI). */
+  var WIX = 'https://www.parintisicopiide10.com';
+  var LINKS = {
+    standard: WIX + '/plans-pricing',                  // Abonament STANDARD · 350 RON / lună
+    family: WIX + '/plans-pricing',                    // Abonament FAMILY · 500 RON / lună
+    materiale: WIX + '/plans-pricing',                 // Abonament Materiale educaționale · 58 RON / lună
+    'carte-descopera-emotiile': WIX + '/product-page/descoperă-emoțiile-vol1',                                                   // 40 RON
+    'carte-mara': WIX + '/product-page/mara-și-cele-11-lecții-învățate',                                                         // 40 RON
+    'carte-natalia': WIX + '/product-page/cum-a-învățat-natalia',                                                                // 40 RON
+    'carte-40-idei': WIX + '/product-page/40-idei-de-activități-pentru-consolidarea-relației-părinte-copil',                     // 40 RON
+    'carte-60-idei': WIX + '/product-page/60-idei-și-activități-pentru-consolidarea-relației-părinte-copil',                     // 60 RON
+    'carte-mama-pilonul-1': WIX + '/product-page/mama-pilonul-1-al-copilului-încrezător',                                        // 50 RON
+    'carte-dragoste-de-lectura': WIX + '/product-page/de-la-dezinteres-la-dragoste-de-lectură',                                  // 45 RON
+    'carte-provocarea-30-zile': WIX + '/product-page/provocarea-celor-30-zile',                                                  // 60 RON
+    confidentialitate: WIX + '/privacy-policy',
+    accesibilitate: WIX + '/accessibility-statement'
+  };
+
+  /* ============ Supabase (proiectul „Romina DB”), ca în index.html ============
+     Cheia publishable e publică prin natura ei. Site-ul poate DOAR adăuga rezervări (RLS: insert pentru anon
+     cu status „nou”, fără citire), deci insertul NU cere rândul înapoi (fără .select()). */
+  var SUPABASE_URL = 'https://ccsuzpxjfplzqlherzjh.supabase.co';  // Romina DB
+  var SUPABASE_KEY = 'sb_publishable_wR6rfCoP7kdCUsFplb1ydA_hcHr4xH_';
+
   var root = document.documentElement;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
@@ -836,20 +896,44 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
   });
   setFaq(0);
 
-  /* ---------- Formular (validare locală) ---------- */
-  // TODO: legare la Supabase după aprobare. Acum datele NU pleacă nicăieri: afișăm doar starea de succes.
-  var form = $('#booking'), sent = $('#sent');
-  var fName = $('#f-nume'), fTel = $('#f-tel'), fEmail = $('#f-email');
+  /* ---------- Linkuri externe (din LINKS) ---------- */
+  $$('a[data-link]').forEach(function (a) {
+    var u = LINKS[a.getAttribute('data-link')];
+    if (!u) return;
+    a.href = encodeURI(u);
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    if (!a.hasAttribute('aria-label') && !$('.sr-only', a)) {
+      var hint = document.createElement('span');
+      hint.className = 'sr-only';
+      hint.textContent = ' (se deschide într-o filă nouă)';
+      a.appendChild(hint);
+    }
+  });
+
+  /* ---------- Formular „Rezervă prima ședință gratuită” → public.bookings ---------- */
+  var DEMO = /[?&]demo(=|&|$)/.test(location.search);  // ?demo: nu trimite nimic, doar succes local
+  var MIN_MS = 3000;                                     // anti-spam: nicio cerere mai devreme de 3 s de la încărcare
+  var MAX = { name: 80, phone: 30, email: 120 };
+  var form = $('#booking'), sent = $('#sent'), btn = $('#f-submit'), formErr = $('#f-err');
+  var fName = $('#f-nume'), fTel = $('#f-tel'), fEmail = $('#f-email'), fTrap = $('#f-site');
+  var BTN_TEXT = btn.textContent, sending = false, sb = null;
   var fields = [
     { el: fName, err: $('#e-nume'), key: 'name' },
     { el: fTel, err: $('#e-tel'), key: 'phone' },
     { el: fEmail, err: $('#e-email'), key: 'email' }
   ];
-  function validate() {
+  /* curățare: fără caractere de control, spații multiple strânse, fără spații la capete */
+  function clean(v) { return String(v || '').replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2066-\u2069\uFEFF]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function values() { return { name: clean(fName.value), phone: clean(fTel.value), email: clean(fEmail.value).replace(/\s/g, '') }; }
+  function validate(v) {
     var e = {};
-    if ((fName.value || '').trim().length < 2) e.name = 'Scrie numele și prenumele.';
-    if ((fTel.value || '').replace(/\D/g, '').length < 9) e.phone = 'Introdu un număr de telefon valid.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((fEmail.value || '').trim())) e.email = 'Introdu o adresă de email validă.';
+    if (v.name.length < 2) e.name = 'Scrie numele și prenumele.';
+    else if (v.name.length > MAX.name) e.name = 'Numele poate avea cel mult ' + MAX.name + ' de caractere.';
+    if (v.phone.replace(/\D/g, '').length < 9) e.phone = 'Introdu un număr de telefon valid.';
+    else if (v.phone.length > MAX.phone) e.phone = 'Numărul de telefon poate avea cel mult ' + MAX.phone + ' de caractere.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) e.email = 'Introdu o adresă de email validă.';
+    else if (v.email.length > MAX.email) e.email = 'Adresa de email poate avea cel mult ' + MAX.email + ' de caractere.';
     return e;
   }
   function showErrors(e) {
@@ -862,28 +946,115 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
     });
     return firstBad;
   }
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var e = validate();
-    var bad = showErrors(e);
-    if (bad) { bad.focus(); return; }
-    var first = (fName.value || '').trim().split(/\s+/)[0] || '';
-    $('#sent-name').textContent = first;
+  function setBusy(on) {
+    sending = on;
+    btn.disabled = on;
+    btn.textContent = on ? 'Se trimite…' : BTN_TEXT;
+    if (on) form.setAttribute('aria-busy', 'true'); else form.removeAttribute('aria-busy');
+  }
+  function showSuccess(v) {
+    $('#sent-name').textContent = v.name.split(' ')[0] || '';  // textContent: numele nu ajunge niciodată în HTML
     form.hidden = true;
     sent.hidden = false;
     $('#sent-title').focus({ preventScroll: true });
+  }
+  function showFailure() {
+    formErr.hidden = true;
+    void formErr.offsetWidth;   // re-afișare: cititoarele de ecran anunță din nou alerta
+    formErr.hidden = false;
+  }
+  function client() {
+    if (!sb && window.supabase && typeof window.supabase.createClient === 'function') {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+    }
+    return sb;
+  }
+  /* supabase-js se încarcă după acest script: dacă cineva trimite înainte să ajungă, așteptăm (max. 15 s);
+     dacă încărcarea a eșuat (CDN blocat, SRI greșit), renunțăm imediat și arătăm mesajul de eroare. */
+  var libFailed = false;
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (t && t.tagName === 'SCRIPT' && /supabase-js/.test(t.src || '')) libFailed = true;
+  }, true);
+  function clientReady() {
+    var t0 = Date.now();
+    return new Promise(function (resolve, reject) {
+      (function tick() {
+        var c = client();
+        if (c) return resolve(c);
+        if (libFailed || Date.now() - t0 > 15000) return reject(new Error('supabase-js nu s-a încărcat'));
+        setTimeout(tick, 150);
+      })();
+    });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms)); }); }
+  function insertBooking(v) {
+    return clientReady().then(function (c) { return insertRow(c, v); });
+  }
+  function insertRow(c, v) {
+    var row = {
+      parent: v.name,
+      contact: [v.email, v.phone].join(' · '),  // ca portal.html; „Membru (trial)” din CRM ia emailul din primul cuvânt
+      child: '',                                 // nu îl cerem pe site; Romina îl află la telefon
+      slot: '',                                  // ora se stabilește la telefon; în CRM apare „—”, nu o oră inventată
+      status: 'nou'
+    };
+    var q = c.from('bookings').insert(row);      // fără .select(): anon nu poate citi bookings
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    if (ctl && typeof q.abortSignal === 'function') { q = q.abortSignal(ctl.signal); timer = setTimeout(function () { ctl.abort(); }, 20000); }
+    return Promise.resolve(q).then(function (res) {
+      clearTimeout(timer);
+      if (res && res.error) {
+        var err = new Error(res.error.message || 'eroare');
+        err.code = res.error.code; err.status = res.status;
+        throw err;
+      }
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (sending) return;
+    formErr.hidden = true;
+    var v = values();
+    var bad = showErrors(validate(v));
+    if (bad) { bad.focus(); return; }
+    /* capcana completată: robot. Simulăm succesul, fără insert. ?demo: doar succes local. */
+    if (fTrap.value !== '' || DEMO) { showSuccess(v); return; }
+    setBusy(true);
+    /* trimitere mai rapidă de 3 s de la încărcare (ex. completare automată): nu o pierdem, doar o amânăm până la prag */
+    wait(MIN_MS - (Date.now() - LOADED_AT)).then(function () { return insertBooking(v); }).then(function () {
+      setBusy(false);
+      showSuccess(v);
+    }, function (e) {
+      setBusy(false);
+      try { console.warn('Rezervarea nu a putut fi trimisă:', (e && (e.status || e.code || e.name)) || 'necunoscut'); } catch (x) {}
+      showFailure();
+      btn.focus();   // butonul dezactivat pierduse focusul (ajungea pe <body>); îl readucem pentru reîncercare
+    });
   });
   $('#reset').addEventListener('click', function () {
     form.reset();
     showErrors({});
+    formErr.hidden = true;
     sent.hidden = true;
     form.hidden = false;
     fName.focus();
   });
 
-  /* ---------- Linkuri încă nelegate (data-todo) ---------- */
-  $$('a[data-todo]').forEach(function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); });
+  /* ---------- „Rezervă locul” / „Începe cu prima ședință” → derulare lină la formular + focus ---------- */
+  var formcard = $('#inscriere');
+  $$('a[href="#inscriere"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var reduce = false;
+      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) {}
+      formcard.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      var target = form.hidden ? $('#sent-title') : fName;
+      target.focus({ preventScroll: true });
+    });
   });
 
   /* ---------- Apariție la derulare (eșalonat pe carduri) ---------- */
@@ -910,5 +1081,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
   }
 })();
 </script>
+<!-- supabase-js după scriptul principal: pagina devine interactivă fără să aștepte CDN-ul; clientul se creează abia la trimitere -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 </body>
 </html>
