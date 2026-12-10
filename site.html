@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Părinți și copii de 10 · Clubul de Poveste</title>
+<meta name="description" content="Clubul de Poveste: educație emoțională pentru copii de 4–7, 8–11 și 12+ ani, prin povești și joc. Ședințe săptămânale live pe Zoom cu Romina Smeu. Prima ședință este gratuită.">
+<script>
+  /* Clasele de animație se pun doar din JS: fără JS, tot conținutul e vizibil. */
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try {
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('anim');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Tema caldă CRM (din index.html :root), adaptată pentru site ===== */
+:root {
+  color-scheme: light;
+  /* fundaluri */
+  --bg: #F8F3EA;            /* secțiuni crem */
+  --surface: #FFFFFF;       /* secțiuni albe, carduri */
+  --surface-2: #FCF8F2;     /* carduri calde */
+  --line: #EFE4D6;          /* chenare carduri */
+  --line-strong: #E2D3C1;   /* separatoare, pista barei de progres */
+  /* text */
+  --text: #2B211B;          /* 14,2:1 pe --bg */
+  --muted: #6F6053;         /* 5,5:1 pe --bg, 6,0:1 pe alb */
+  /* rolul „base” al referinței: espresso cald */
+  --base: #3A2A21;          /* alb pe el: 13,7:1 */
+  --on-base: #FFFFFF;
+  /* terracotta */
+  --terra: #C96D3C;         /* accent decorativ pe fundal deschis */
+  --terra-light: #E39A6B;   /* accent pe fundal închis: 5,9:1 pe --base */
+  --terra-btn: #B0592B;     /* butoane pline: alb 4,9:1 */
+  --terra-btn-hover: #9C4D25;
+  --terra-pal: #F8E6DA;
+  --peach: #F6E4D4;
+  /* salvie (accent secundar, discret) */
+  --sage: #879477;
+  --sage-pal: #E8EDE0;
+  --sage-ink: #5B6A4C;
+  /* stări */
+  --danger: #B5473A;
+  --danger-ink: #9A3A2E;    /* 7,0:1 pe alb */
+  --field: #A08B78;         /* chenar câmpuri: 3,3:1 pe alb */
+  --num-off: #A38F7E;       /* cifre mari pași inactivi: 3,1:1 pe alb (text mare) */
+  --shadow: 42, 33, 27;
+  --maxw: 1360px;
+  --gutter: clamp(20px, 5vw, 56px);
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--text); background: var(--surface); overflow-wrap: anywhere; line-height: normal; overflow-x: hidden; }
+h1, h2, h3 { letter-spacing: -.01em; font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+img, svg { display: block; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.dark :focus-visible { outline-color: #FFFFFF; }
+.dark .price :focus-visible { outline-color: var(--text); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--base); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.skip:focus { top: 12px; }
+
+/* ===== Layout ===== */
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }
+.sec { padding-block: clamp(52px, 8vw, 96px); }
+.sec-bg { background: var(--bg); }
+.sec-white { background: var(--surface); }
+.dark { background: var(--base); color: var(--on-base); }
+.stack { display: flex; flex-direction: column; }
+
+.eyebrow { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--base); display: flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ""; width: 28px; height: 3px; background: var(--terra); display: inline-block; flex: none; }
+.h2 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.1; color: var(--base); }
+.lead { font-size: 18px; line-height: 1.6; }
+.serif { font-family: var(--serif); font-weight: 600; }
+.per { font-size: 16px; font-family: var(--sans); font-weight: 700; color: var(--muted); }
+
+/* ===== Interacțiuni de bază (ca în referință) ===== */
+.card { transition: transform .2s ease, box-shadow .2s ease, background-color .25s ease, color .25s ease, border-color .25s ease; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(var(--shadow), .12); }
+.btn { display: inline-block; text-decoration: none; cursor: pointer; border-radius: 10px; font-weight: 800; transition: filter .15s ease, transform .15s ease, background-color .2s ease, color .2s ease, border-color .2s ease; }
+.btn:hover { filter: brightness(.94); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-terra { background: var(--terra-btn); color: #FFFFFF; border: 0; }
+.btn-terra:hover { background: var(--terra-btn-hover); filter: none; }
+.btn-base { background: var(--base); color: #FFFFFF; border: 0; }
+.btn-ghost { background: transparent; border: 2px solid var(--base); color: var(--base); }
+.btn-ghost:hover { background: var(--base); color: #FFFFFF; filter: none; }
+.btn-ghost-light { background: transparent; border: 2px solid #FFFFFF; color: #FFFFFF; }
+.btn-ghost-light:hover { background: #FFFFFF; color: var(--base); filter: none; }
+
+/* ===== 1. Antet cu citat ===== */
+.top { padding-block: clamp(28px, 5vw, 56px); }
+.top .wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo10 { width: 40px; height: 40px; border-radius: 10px; background: var(--terra-light); color: var(--base); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 19px; flex: none; }
+.brand-txt { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.brand-name { font-family: var(--serif); font-weight: 600; font-size: 20px; }
+.brand-sub { font-size: 12px; font-weight: 600; opacity: .85; }
+.hq { margin: 0; max-width: 840px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.qmark { font-family: var(--serif); font-size: 72px; line-height: .7; height: 34px; color: var(--terra-light); }
+.hq blockquote { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(23px, 3.8vw, 40px); line-height: 1.25; text-wrap: balance; }
+
+/* ===== 2. Erou + formular ===== */
+.hero { background: var(--bg); padding-block: clamp(36px, 6vw, 80px); }
+.hero .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(28px, 5vw, 64px); }
+.hero-l { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.hero h1 { font-size: clamp(34px, 5.6vw, 62px); line-height: 1.05; color: var(--base); }
+.hero-p { font-size: clamp(17px, 2.2vw, 20px); line-height: 1.6; max-width: 560px; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-weight: 600; }
+.checks li { display: flex; gap: 12px; align-items: center; }
+.tick { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--sage); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.checks .tick { background: var(--sage-ink); }
+.tick-sm { width: 20px; height: 20px; margin-top: 1px; }
+
+.formcard { flex: 1 1 360px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--terra); border-radius: 16px; padding: clamp(22px, 3.5vw, 36px); box-shadow: 0 18px 40px rgba(var(--shadow), .10); scroll-margin-top: 24px; }
+.formcard form, .sent { display: flex; flex-direction: column; gap: 16px; }
+.formcard h2 { font-size: clamp(24px, 3.4vw, 30px); color: var(--base); }
+.form-sub { font-size: 15px; line-height: 1.5; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 700; font-size: 14px; }
+.field input { padding: 14px; font: inherit; color: var(--text); border: 2px solid var(--field); border-radius: 10px; background: #FFFFFF; min-width: 0; width: 100%; transition: border-color .2s ease, box-shadow .2s ease; }
+.field input:hover { border-color: var(--muted); }
+.field input:focus-visible { outline: none; border-color: var(--base); box-shadow: 0 0 0 3px var(--terra-pal), 0 0 0 5px var(--base); }
+.field input[aria-invalid="true"] { border-color: var(--danger); }
+.err { font-size: 13px; font-weight: 700; color: var(--danger-ink); }
+.err:empty { display: none; }
+.submit { font-size: 17px; padding: 16px 24px; }
+.legal { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.sent { padding: 12px 0; gap: 14px; }
+.sent-ico { width: 48px; height: 48px; border-radius: 50%; background: var(--sage); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.sent h2 { font-size: 28px; }
+.sent p { line-height: 1.6; }
+.sent .btn { align-self: flex-start; font-weight: 700; border-width: 1px; padding: 11px 20px; }
+.anim .sent:not([hidden]) { animation: fadeUp .5s ease both; }
+
+/* ===== 3. Platformă ===== */
+.platform .wrap { display: flex; flex-direction: column; gap: 36px; }
+.sec-head { display: flex; flex-direction: column; gap: 12px; max-width: 700px; }
+.grid { display: grid; gap: 18px; }
+.g250 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.g240 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+.g260 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.g300 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: stretch; }
+.pcard { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.pico { width: 50px; height: 50px; border-radius: 12px; background: var(--terra-btn); color: #FFFFFF; display: flex; align-items: center; justify-content: center; transition: transform .25s ease; }
+.pcard:hover .pico { transform: rotate(-6deg) scale(1.05); }
+.pcard h3 { font-size: 21px; line-height: 1.2; color: var(--base); }
+.pcard p { line-height: 1.55; font-size: 15.5px; }
+.band { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; border-radius: 16px; padding: clamp(20px, 3vw, 28px) clamp(22px, 3vw, 36px); }
+.band-t { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.band-t .serif { font-size: clamp(22px, 3vw, 28px); }
+.band-t div:last-child { opacity: .9; }
+.band .btn { padding: 14px 24px; }
+
+/* ===== 4. Bandă statistici ===== */
+.stats { overflow: hidden; padding-block: clamp(24px, 3.5vw, 40px); }
+.marq { display: flex; width: max-content; }
+.anim .marq { animation: marq 40s linear infinite; }
+.marq:hover { animation-play-state: paused; }
+@keyframes marq { to { transform: translateX(-50%); } }
+.stat { display: flex; align-items: center; gap: 28px; padding: 0 28px; flex: none; }
+.stat-t { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.stat-n { font-family: var(--serif); font-weight: 600; font-size: clamp(28px, 4.5vw, 40px); color: var(--terra-light); }
+.stat-l { font-weight: 600; line-height: 1.4; }
+.diamond { width: 10px; height: 10px; background: var(--terra-light); transform: rotate(45deg); flex: none; }
+
+/* ===== 5. Abilități ===== */
+.skills .wrap { display: flex; flex-direction: column; gap: 36px; }
+.scard { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--terra); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 10px; }
+.scard h3 { font-size: 23px; color: var(--base); }
+.scard p { line-height: 1.6; }
+
+/* ===== 6. Pași ===== */
+.steps .wrap { display: flex; flex-direction: column; gap: 32px; }
+.prog { height: 6px; border-radius: 6px; background: var(--line-strong); overflow: hidden; }
+.prog-fill { height: 100%; width: 25%; background: var(--terra-btn); border-radius: 6px; transition: width .45s cubic-bezier(.4, 0, .2, 1); }
+.step { text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+.step-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.step-ico { width: 54px; height: 54px; border-radius: 12px; background: var(--bg); color: var(--base); display: flex; align-items: center; justify-content: center; transition: background-color .25s ease; }
+.step-num { font-family: var(--serif); font-weight: 600; font-size: 48px; line-height: 1; color: var(--num-off); transition: color .25s ease; }
+.step-title { display: block; font-family: var(--serif); font-weight: 600; font-size: 23px; line-height: 1.2; }
+.step-text { display: block; line-height: 1.6; }
+.step[aria-pressed="true"] { background: var(--base); color: #FFFFFF; border-color: var(--base); }
+.step[aria-pressed="true"] .step-ico { background: var(--terra-light); }
+.step[aria-pressed="true"] .step-num { color: var(--terra-light); }
+.step[aria-pressed="true"]:focus-visible { outline-color: var(--text); }
+.steps-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.steps-cta .btn { padding: 14px 26px; }
+.hint { font-weight: 600; color: var(--muted); }
+
+/* ===== 7. Programe (taburi) ===== */
+.programs .wrap { display: flex; flex-direction: column; gap: 28px; }
+.tablist { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: inherit; font-weight: 700; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--base); cursor: pointer; background: var(--surface); color: var(--base); transition: background-color .2s ease, color .2s ease, transform .15s ease; }
+.tab:hover { background: var(--bg); transform: translateY(-1px); }
+.tab[aria-selected="true"] { background: var(--base); color: #FFFFFF; }
+.tabpanel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: clamp(24px, 4vw, 44px); display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-start; }
+.tabpanel[hidden] { display: none; }
+html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
+.anim .tabpanel.swap { animation: fadeUp .4s ease both; }
+.tp-main { flex: 2 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.tp-main h3 { font-size: clamp(24px, 3.4vw, 32px); color: var(--base); }
+.tp-main p { font-size: 18px; line-height: 1.65; }
+.tp-meta { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px; border-left: 4px solid var(--terra); padding-left: 18px; }
+.tp-meta-l { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tp-meta-v { font-family: var(--serif); font-weight: 600; font-size: 24px; color: var(--base); }
+
+/* ===== 8. Abonamente ===== */
+.club .wrap { display: flex; flex-direction: column; gap: 40px; }
+.club-head { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
+.club-head p { opacity: .92; }
+.vals { display: flex; flex-direction: column; gap: 16px; }
+.vals-l { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--terra-light); }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { font: inherit; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .45); background: transparent; color: #FFFFFF; cursor: pointer; }
+.chip:hover { background: rgba(255, 255, 255, .08); filter: none; }
+.chip[aria-pressed="true"] { background: var(--sage-pal); border-color: var(--sage-pal); color: var(--base); }
+.valcard { background: rgba(255, 255, 255, .08); border-left: 4px solid var(--terra-light); border-radius: 12px; padding: 22px 26px; display: flex; flex-direction: column; gap: 8px; max-width: 780px; }
+.valcard .serif { font-size: clamp(22px, 3vw, 28px); }
+.valcard p { line-height: 1.65; font-size: 17px; }
+.anim .valcard.swap > * { animation: fadeUp .35s ease both; }
+.price { background: var(--surface); color: var(--text); border-radius: 16px; padding: 30px; display: flex; flex-direction: column; gap: 6px; }
+.price-fam { border: 3px solid var(--terra); }
+.price-name { font-family: var(--serif); font-weight: 600; font-size: 24px; color: var(--base); }
+.price-for { color: var(--muted); }
+.badge { align-self: flex-start; background: var(--terra-btn); color: #FFFFFF; font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; }
+.price-fam .price-name { margin-top: 6px; }
+.incl { list-style: none; margin: 14px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.45; }
+.incl-h { font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.incl li { display: flex; gap: 10px; align-items: flex-start; }
+.amount { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 5vw, 44px); color: var(--base); margin-top: 8px; }
+.price .grow { flex: 1; }
+.price .btn { margin-top: 14px; text-align: center; padding: 13px 20px; }
+.price .btn-terra { border: 2px solid var(--terra-btn); }
+.price .btn-terra:hover { border-color: var(--terra-btn-hover); }
+.note { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 17px; line-height: 1.5; margin-top: -16px; }
+.call { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.call .btn { padding: 13px 24px; }
+.call span { font-weight: 700; }
+
+/* În referință coloanele formular/citat/meta pornesc de la lățimea fără padding */
+.formcard, .qcard, .tp-meta { box-sizing: content-box; }
+
+/* ===== 9. Materiale + produse ===== */
+.shop .wrap { display: flex; flex-direction: column; gap: 36px; }
+.mat { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: clamp(24px, 4vw, 40px); }
+.mat-t { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.mat-t h2 { font-size: clamp(26px, 3.8vw, 36px); line-height: 1.12; color: var(--base); }
+.mat-t p { font-size: 17px; line-height: 1.6; }
+.mat-p { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.mat-p .amount { font-size: clamp(32px, 5vw, 42px); margin: 0; }
+.mat-p .btn { padding: 13px 24px; }
+.prod { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 196px; }
+.prod h3 { font-size: 19px; line-height: 1.3; color: var(--base); }
+.prod-b { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.prod-pr { font-family: var(--serif); font-weight: 600; font-size: 24px; color: var(--base); }
+.prod .btn { font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 8px; }
+
+/* ===== 10. Despre ===== */
+.about .wrap { display: flex; flex-wrap: wrap; gap: clamp(24px, 5vw, 64px); }
+.about-l { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.about-r { flex: 2 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px; font-size: 18px; line-height: 1.7; }
+
+/* ===== 11. Părinți ===== */
+.parents { padding-block: clamp(44px, 7vw, 80px); }
+.parents .wrap { display: flex; flex-direction: column; gap: 22px; }
+.parents-p { font-size: 18px; line-height: 1.65; max-width: 760px; }
+.par-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.par-list { flex: 1 1 280px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; align-content: start; }
+.par { font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.par:hover { transform: translateY(-2px); }
+.av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--bg); color: var(--base); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; transition: background-color .25s ease; }
+.par-n { font-weight: 700; }
+.par[aria-pressed="true"] { background: var(--base); border-color: var(--base); color: #FFFFFF; }
+.par[aria-pressed="true"] .av { background: var(--terra-light); }
+.qcard { flex: 1.4 1 340px; min-width: 0; border-radius: 16px; padding: clamp(24px, 4vw, 40px); display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+.qcard p { font-family: var(--serif); font-weight: 500; font-size: clamp(20px, 2.6vw, 26px); line-height: 1.4; }
+.qby { display: flex; align-items: center; gap: 12px; }
+.qby::before { content: ""; width: 40px; height: 3px; background: var(--terra-light); display: inline-block; flex: none; }
+.qby span { font-weight: 800; }
+.anim .qcard.swap .qswap { animation: fadeUp .4s ease both; }
+
+/* ===== 12. FAQ ===== */
+.faq .wrap { display: flex; flex-wrap: wrap; gap: clamp(24px, 5vw, 64px); }
+.faq-l { flex: 1 1 280px; min-width: 0; }
+.faq-r { flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--line-strong); }
+.faq-i { border-top: 1px solid var(--line-strong); }
+.faq-i h3 { font: inherit; margin: 0; letter-spacing: 0; text-wrap: wrap; }
+.faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; font: inherit; font-weight: 700; font-size: 18px; color: var(--text); background: transparent; border: 0; padding: 22px 0; cursor: pointer; }
+.faq-q:hover .pm { transform: scale(1.08); }
+.pm { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--terra-btn); color: #FFFFFF; display: flex; align-items: center; justify-content: center; transition: transform .25s ease, background-color .2s ease; }
+.pm svg { transition: transform .3s ease; }
+.faq-q[aria-expanded="true"] .pm .vbar { transform: scaleY(0); }
+.pm .vbar { transform-origin: center; transition: transform .3s ease; }
+.faq-a { display: grid; grid-template-rows: 1fr; }
+.faq-a > div { overflow: hidden; }
+.faq-a p { margin: 0 0 22px; line-height: 1.65; font-size: 17px; max-width: 620px; }
+.js .faq-a { transition: grid-template-rows .35s ease, visibility .35s; }
+.js .faq-a.closed { grid-template-rows: 0fr; visibility: hidden; }
+
+/* ===== 13. CTA + subsol ===== */
+.cta { background: var(--terra-btn); color: #FFFFFF; padding-block: clamp(40px, 6vw, 72px); }
+.cta .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.cta h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.1; max-width: 640px; }
+.cta .btn { font-size: 17px; padding: 16px 28px; }
+.cta .btn:hover { background: #2A1E18; filter: none; }
+.cta :focus-visible { outline-color: #FFFFFF; }
+.foot { padding-block: clamp(40px, 6vw, 64px); }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px 48px; }
+.foot-c { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; }
+.foot-c .serif { font-size: 24px; }
+.foot .soft { opacity: .9; }
+.foot .tiny { opacity: .75; font-size: 14px; }
+.foot-h { font-weight: 800; }
+.foot a { color: #FFFFFF; text-underline-offset: 3px; }
+.foot a:hover { color: var(--terra-light); }
+
+/* ===== Animații: apariție la derulare (doar cu JS și fără reduced-motion) ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes quoteIn { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.anim .top .brand { animation: fadeUp .8s ease both; }
+.anim .top .qmark { animation: quoteIn 1.2s ease .25s both; }
+.anim .top blockquote { animation: quoteIn 1.6s cubic-bezier(.2, .7, .2, 1) .45s both; }
+.anim [data-reveal] { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0ms); }
+.anim [data-reveal].in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .card:hover, .btn:hover, .tab:hover, .par:hover { transform: none; }
+  .marq { flex-wrap: wrap; width: auto; justify-content: center; row-gap: 20px; }
+  .marq .clone { display: none; }
+}
+
+@media (max-width: 520px) {
+  .stat { gap: 20px; padding: 0 20px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#inscriere">Sari la formularul de înscriere</a>
+
+<!-- 1. ANTET CU CITAT -->
+<header class="top dark">
+  <div class="wrap">
+    <div class="brand">
+      <span class="logo10" aria-hidden="true">10</span>
+      <span class="brand-txt">
+        <span class="brand-name">Părinți și copii de 10</span>
+        <span class="brand-sub">Romina Smeu · Profesor și Trainer Certificat</span>
+      </span>
+    </div>
+    <figure class="hq">
+      <div class="qmark" aria-hidden="true">“</div>
+      <blockquote>Când părinții și copiii învață împreună, acasă începe să se simtă ca o echipă.</blockquote>
+    </figure>
+  </div>
+</header>
+
+<main>
+<!-- 2. EROU + FORMULAR -->
+<section id="acasa" class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="hero-l">
+      <div class="eyebrow" data-reveal>Clubul de Poveste</div>
+      <h1 id="hero-title" data-reveal style="--d:60ms">Educație emoțională pentru copii, prin povești și joc</h1>
+      <p class="hero-p" data-reveal style="--d:120ms">Clubul de Poveste este o comunitate online în care copiii de 4–7, 8–11 și 12+ ani învață, prin povești, jocuri și discuții ghidate, despre stima de sine, emoții și relațiile cu cei din jur.</p>
+      <ul class="checks" data-reveal style="--d:180ms">
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span>Ședințe săptămânale live, pe Zoom</li>
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span>Conduse de un profesor și trainer certificat</li>
+        <li><span class="tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span>Prima ședință este gratuită, fără angajament</li>
+      </ul>
+    </div>
+
+    <div id="inscriere" class="formcard" data-reveal style="--d:120ms">
+      <!-- TODO: legare la Supabase după aprobare (acum formularul NU trimite nicăieri; doar stare locală de succes) -->
+      <form id="booking" novalidate aria-labelledby="form-title">
+        <div class="stack" style="gap:6px">
+          <h2 id="form-title">Rezervă prima ședință gratuită</h2>
+          <p class="form-sub">Completează datele și te sunăm pentru detalii.</p>
+        </div>
+        <div class="field">
+          <label for="f-nume">Nume și prenume</label>
+          <input id="f-nume" name="name" type="text" autocomplete="name" aria-describedby="e-nume">
+          <div class="err" id="e-nume" aria-live="polite"></div>
+        </div>
+        <div class="field">
+          <label for="f-tel">Număr de telefon</label>
+          <input id="f-tel" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="e-tel">
+          <div class="err" id="e-tel" aria-live="polite"></div>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" aria-describedby="e-email">
+          <div class="err" id="e-email" aria-live="polite"></div>
+        </div>
+        <button class="btn btn-terra submit" type="submit">Rezervă locul</button>
+        <div class="legal">Prin trimitere, ești de acord cu <a href="https://www.parintisicopiide10.com/privacy-policy">Politica de Confidențialitate</a>.</div>
+      </form>
+      <div class="sent" id="sent" hidden>
+        <div class="sent-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></div>
+        <h2 id="sent-title" tabindex="-1">Mulțumim, <span id="sent-name"></span>!</h2>
+        <p>Te vom contacta în curând pentru a stabili prima ședință gratuită din Clubul de Poveste.</p>
+        <button class="btn btn-ghost" type="button" id="reset">Înscrie încă o persoană</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PLATFORMA -->
+<section id="platforma" class="sec sec-white platform" aria-labelledby="plat-title">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div class="eyebrow">Pe platformă</div>
+      <h2 id="plat-title" class="h2">Tot ce găsești pe platformă</h2>
+      <p class="lead">O singură bibliotecă cu resurse gata de folosit acasă sau la clasă. Materiale noi se adaugă în fiecare lună.</p>
+    </div>
+    <div class="grid g250" data-stagger>
+      <article class="card pcard" data-reveal><span class="pico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h3>Teme</h3><p>Teme despre emoții și valori, ca să puteți vorbi acasă în același limbaj.</p></article>
+      <article class="card pcard" data-reveal><span class="pico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><h3>Povești interactive</h3><p>Povești care invită copiii să participe, să discute și să se joace.</p></article>
+      <article class="card pcard" data-reveal><span class="pico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h6M9 17h6"/></svg></span><h3>Fișe de lucru</h3><p>Fișe gata de completat, acasă sau la clasă.</p></article>
+      <article class="card pcard" data-reveal><span class="pico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3M7.5 15h9"/></svg></span><h3>Experimente</h3><p>Experimente simple prin care emoțiile și valorile devin ceva ce copiii pot vedea și încerca.</p></article>
+      <article class="card pcard" data-reveal><span class="pico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5l5.5 3.5-5.5 3.5z"/></svg></span><h3>Întâlniri înregistrate</h3><p>Sesiuni video pe care le poți revedea oricând, în ritmul familiei tale.</p></article>
+      <article class="card pcard" data-reveal><span class="pico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></span><h3>Cărți audio pentru copii</h3><p>Povești audio de ascultat acasă, în mașină sau înainte de culcare.</p></article>
+      <article class="card pcard" data-reveal><span class="pico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 18h.01"/></svg></span><h3>eBook-uri cu povești</h3><p>Povești de citit împreună, în format digital.</p></article>
+      <article class="card pcard" data-reveal><span class="pico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><h3>Jocuri, activități și crafturi</h3><p>Jocuri, idei de crafturi și activități gata de folosit.</p></article>
+    </div>
+    <div class="band dark" data-reveal>
+      <div class="band-t"><div class="serif">Abonament Materiale educaționale</div><div>58 RON / lună · valabil până la anulare</div></div>
+      <a class="btn btn-terra" href="#" data-todo="link abonament Materiale educaționale">Alege abonamentul</a>
+    </div>
+  </div>
+</section>
+
+<!-- 4. CIFRE (bandă derulantă) -->
+<section class="stats dark" aria-label="Pe scurt">
+  <div class="marq">
+    <div class="stat"><div class="stat-t"><div class="stat-n">3+ ani</div><div class="stat-l">de lucru cu părinți și profesori</div></div><span class="diamond" aria-hidden="true"></span></div>
+    <div class="stat"><div class="stat-t"><div class="stat-n">3 grupe</div><div class="stat-l">de vârstă: 4–7, 8–11, 12+</div></div><span class="diamond" aria-hidden="true"></span></div>
+    <div class="stat"><div class="stat-t"><div class="stat-n">Săptămânal</div><div class="stat-l">ședințe interactive pe Zoom</div></div><span class="diamond" aria-hidden="true"></span></div>
+    <div class="stat"><div class="stat-t"><div class="stat-n">Gratuit</div><div class="stat-l">prima ședință din Club</div></div><span class="diamond" aria-hidden="true"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">3+ ani</div><div class="stat-l">de lucru cu părinți și profesori</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">3 grupe</div><div class="stat-l">de vârstă: 4–7, 8–11, 12+</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">Săptămânal</div><div class="stat-l">ședințe interactive pe Zoom</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">Gratuit</div><div class="stat-l">prima ședință din Club</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">3+ ani</div><div class="stat-l">de lucru cu părinți și profesori</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">3 grupe</div><div class="stat-l">de vârstă: 4–7, 8–11, 12+</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">Săptămânal</div><div class="stat-l">ședințe interactive pe Zoom</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">Gratuit</div><div class="stat-l">prima ședință din Club</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">3+ ani</div><div class="stat-l">de lucru cu părinți și profesori</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">3 grupe</div><div class="stat-l">de vârstă: 4–7, 8–11, 12+</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">Săptămânal</div><div class="stat-l">ședințe interactive pe Zoom</div></div><span class="diamond"></span></div>
+    <div class="stat clone" aria-hidden="true"><div class="stat-t"><div class="stat-n">Gratuit</div><div class="stat-l">prima ședință din Club</div></div><span class="diamond"></span></div>
+  </div>
+</section>
+
+<!-- 5. CE INVATA -->
+<section id="invata" class="sec sec-white skills" aria-labelledby="skills-title">
+  <div class="wrap">
+    <div class="sec-head" style="max-width:680px" data-reveal>
+      <div class="eyebrow">Ce învață copiii</div>
+      <h2 id="skills-title" class="h2">Abilități pe care le iau cu ei toată viața</h2>
+      <p class="lead">Valorile se exersează prin povești, jocuri și experimente, nu prin lecții. Copiii discută, încearcă și descoperă împreună.</p>
+    </div>
+    <div class="grid g240" data-stagger>
+      <article class="card scard" data-reveal><h3>Stimă de sine</h3><p>Încredere în sine și curajul de a încerca lucruri noi.</p></article>
+      <article class="card scard" data-reveal><h3>Emoții</h3><p>Empatie și autocontrol: să recunoști ce simți și ce simt ceilalți.</p></article>
+      <article class="card scard" data-reveal><h3>Relații</h3><p>Comunicare și respect față de colegi, prieteni și familie.</p></article>
+      <article class="card scard" data-reveal><h3>Caracter</h3><p>Responsabilitate și onestitate, în fapte de zi cu zi.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 6. CUM INCEPI -->
+<section class="sec sec-bg steps" aria-labelledby="steps-title">
+  <div class="wrap">
+    <div class="sec-head" style="max-width:640px" data-reveal>
+      <div class="eyebrow">Simplu de început</div>
+      <h2 id="steps-title" class="h2">Cum începi, în patru pași</h2>
+    </div>
+    <div class="prog" role="progressbar" aria-label="Pasul selectat" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="Pasul 1 din 4" data-reveal><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="grid g260" data-stagger id="steps">
+      <button type="button" class="card step" aria-pressed="true" data-reveal>
+        <span class="step-top"><span class="step-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="8" r="3.5"/><path d="M21 19v-1a4 4 0 0 0-3-3.9M15.5 4.2a3.5 3.5 0 0 1 0 7.6"/></svg></span><span class="step-num">01</span></span>
+        <span class="step-title">Alegi grupa</span>
+        <span class="step-text">4–7 ani, 8–11 ani sau 12+. Ședințele sunt luni, marți și miercuri, de la 18:30 sau 19:30.</span>
+      </button>
+      <button type="button" class="card step" aria-pressed="false" data-reveal>
+        <span class="step-top"><span class="step-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 13h18"/><path d="M12 8C10 8 8 7 8 5.5S9.2 3 10.5 3C12 3 12 5.5 12 8zM12 8c2 0 4-1 4-2.5S14.8 3 13.5 3C12 3 12 5.5 12 8z"/></svg></span><span class="step-num">02</span></span>
+        <span class="step-title">Încerci gratuit</span>
+        <span class="step-text">Prima ședință este gratuită. Copilul vede cum este, fără niciun angajament.</span>
+      </button>
+      <button type="button" class="card step" aria-pressed="false" data-reveal>
+        <span class="step-top"><span class="step-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span><span class="step-num">03</span></span>
+        <span class="step-title">Alegi abonamentul</span>
+        <span class="step-text">STANDARD pentru un participant sau FAMILY pentru doi sau mai mulți. Valabile până la anulare.</span>
+      </button>
+      <button type="button" class="card step" aria-pressed="false" data-reveal>
+        <span class="step-top"><span class="step-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="step-num">04</span></span>
+        <span class="step-title">Descoperi platforma</span>
+        <span class="step-text">O platformă diversificată: eBook-uri cu povești, jocuri și activități, sesiuni video, povești audio și fișe de lucru, cu materiale noi în fiecare lună. Disponibilă prin abonamentul Materiale educaționale.</span>
+      </button>
+    </div>
+    <div class="steps-cta" data-reveal>
+      <a class="btn btn-terra" href="#inscriere">Începe cu prima ședință</a>
+      <span class="hint">Atinge un pas ca să îl evidențiezi.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 7. PROGRAME (TABURI) -->
+<section id="programe" class="sec sec-white programs" aria-labelledby="prog-title">
+  <div class="wrap">
+    <h2 id="prog-title" class="h2" data-reveal>Programe pentru fiecare etapă</h2>
+    <div class="tablist" role="tablist" aria-labelledby="prog-title" data-reveal>
+      <button class="tab" role="tab" type="button" id="tab-0" aria-selected="true" aria-controls="panel-0">Clubul de Poveste</button>
+      <button class="tab" role="tab" type="button" id="tab-1" aria-selected="false" aria-controls="panel-1" tabindex="-1">Ateliere București</button>
+      <button class="tab" role="tab" type="button" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">Mastermind Comunicare</button>
+      <button class="tab" role="tab" type="button" id="tab-3" aria-selected="false" aria-controls="panel-3" tabindex="-1">Alte evenimente</button>
+    </div>
+    <div data-reveal>
+      <div class="tabpanel" role="tabpanel" id="panel-0" aria-labelledby="tab-0" tabindex="0">
+        <div class="tp-main"><h3>Clubul de Poveste</h3><p>Întâlniri online săptămânale pentru copii pe trei grupe de vârstă (4–7, 8–11, 12+), cu povești, discuții ghidate și jocuri interactive.</p></div>
+        <div class="tp-meta"><div class="tp-meta-l">Program</div><div class="tp-meta-v">Luni, marți, miercuri · 18:30 sau 19:30</div></div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0">
+        <div class="tp-main"><h3>Ateliere București</h3><p>Ateliere de dezvoltare personală, față în față, pentru copiii cu vârste între 7 și 14 ani.</p></div>
+        <div class="tp-meta"><div class="tp-meta-l">Pentru</div><div class="tp-meta-v">Copii de 7–14 ani</div></div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0">
+        <div class="tp-main"><h3>Mastermind Comunicare</h3><p>Program online de 10 ședințe pentru părinți și profesori, în grupuri mici de maximum 15 persoane. Se încheie cu un plan de acțiune concret.</p></div>
+        <div class="tp-meta"><div class="tp-meta-l">Format</div><div class="tp-meta-v">10 ședințe · max. 15 persoane</div></div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" tabindex="0">
+        <div class="tp-main"><h3>Alte evenimente</h3><p>Ateliere în școli, plus jocuri și activități pentru evenimente de familie, precum nunți și petreceri private.</p></div>
+        <div class="tp-meta"><div class="tp-meta-l">Pentru</div><div class="tp-meta-v">Școli și evenimente de familie</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. ABONAMENTE -->
+<section id="club" class="sec dark club" aria-labelledby="club-title">
+  <div class="wrap">
+    <div class="club-head" data-reveal>
+      <h2 id="club-title" class="h2" style="color:inherit">Alege abonamentul potrivit familiei tale</h2>
+      <p class="lead">Un proiect educațional pentru dezvoltarea emoțională și personală a copiilor, cu ședințe interactive în fiecare săptămână. Abonamentele sunt lunare și valabile până la anulare.</p>
+    </div>
+
+    <div class="vals" data-reveal>
+      <div class="vals-l" id="vals-l">Ce exersează copiii în Club · alege o valoare</div>
+      <div class="chips" role="group" aria-labelledby="vals-l" id="chips">
+        <button class="btn chip" type="button" aria-pressed="true" aria-controls="valcard">Curaj</button>
+        <button class="btn chip" type="button" aria-pressed="false" aria-controls="valcard">Responsabilitate</button>
+        <button class="btn chip" type="button" aria-pressed="false" aria-controls="valcard">Onestitate</button>
+        <button class="btn chip" type="button" aria-pressed="false" aria-controls="valcard">Comunicare</button>
+        <button class="btn chip" type="button" aria-pressed="false" aria-controls="valcard">Respect</button>
+        <button class="btn chip" type="button" aria-pressed="false" aria-controls="valcard">Empatie</button>
+        <button class="btn chip" type="button" aria-pressed="false" aria-controls="valcard">Autocontrol</button>
+        <button class="btn chip" type="button" aria-pressed="false" aria-controls="valcard">Încredere în sine</button>
+      </div>
+      <div class="valcard" id="valcard" aria-live="polite">
+        <div class="serif" id="val-label">Curaj</div>
+        <p id="val-text">Prin povești cu personaje care încearcă lucruri noi, copiii discută ce înseamnă să fii curajos și își propun mici provocări pe care să le încerce.</p>
+      </div>
+    </div>
+
+    <div class="grid g300" data-stagger>
+      <article class="card price" data-reveal>
+        <h3 class="price-name">Abonament STANDARD</h3>
+        <div class="price-for">Valabil pentru 1 participant</div>
+        <ul class="incl">
+          <li class="incl-h">Ce primești</li>
+          <li><span class="tick tick-sm" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span><span>Ședințe interactive în fiecare săptămână, pe Zoom, pentru 1 participant</span></li>
+          <li><span class="tick tick-sm" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span><span>Grupa potrivită vârstei: 4–7, 8–11 sau 12+</span></li>
+          <li><span class="tick tick-sm" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span><span>Povești, jocuri, experimente, provocări și discuții ghidate</span></li>
+          <li><span class="tick tick-sm" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span><span>Prima ședință gratuită, apoi abonament lunar valabil până la anulare</span></li>
+        </ul>
+        <div class="amount">350 RON <span class="per">/ lună</span></div>
+        <div class="grow"></div>
+        <a class="btn btn-ghost" href="#inscriere">Alege STANDARD</a>
+      </article>
+      <article class="card price price-fam" data-reveal>
+        <div class="badge">Cel mai ales de părinți</div>
+        <h3 class="price-name">Abonament FAMILY</h3>
+        <div class="price-for">Valabil pentru 2+ participanți</div>
+        <ul class="incl">
+          <li class="incl-h">Ce primești</li>
+          <li><span class="tick tick-sm" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span><span>Aceleași ședințe interactive săptămânale, pe Zoom, pentru 2 sau mai mulți participanți</span></li>
+          <li><span class="tick tick-sm" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span><span>Povești, jocuri, experimente, provocări și discuții ghidate</span></li>
+          <li><span class="tick tick-sm" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></span><span>Prima ședință gratuită, apoi abonament lunar valabil până la anulare</span></li>
+        </ul>
+        <div class="amount">500 RON <span class="per">/ lună</span></div>
+        <div class="grow"></div>
+        <a class="btn btn-terra" href="#inscriere">Alege FAMILY</a>
+      </article>
+    </div>
+    <p class="note" data-reveal><span class="diamond" aria-hidden="true"></span><span>Preț mai avantajos pentru 2 participanți: FAMILY costă cu 200 RON mai puțin pe lună decât două abonamente STANDARD.</span></p>
+
+    <div class="call" data-reveal>
+      <a class="btn btn-ghost-light" href="tel:+40757393076">Vreau detalii</a>
+      <span>+40 757 393 076</span>
+    </div>
+  </div>
+</section>
+
+<!-- 9. MATERIALE + SHOP -->
+<section id="shop" class="sec sec-white shop" aria-labelledby="shop-title">
+  <div class="wrap">
+    <div class="mat" data-reveal>
+      <div class="mat-t">
+        <h2>Abonament Materiale educaționale</h2>
+        <p>O singură bibliotecă. Sute de resurse. Mii de momente frumoase alături de copii. Include eBook-uri cu povești, jocuri, sesiuni video, povești audio, fișe de lucru și idei de crafturi, cu materiale noi în fiecare lună.</p>
+      </div>
+      <div class="mat-p">
+        <div class="amount">58 RON <span class="per">/ lună</span></div>
+        <a class="btn btn-terra" href="#" data-todo="link abonament Materiale educaționale">Alege abonamentul</a>
+      </div>
+    </div>
+    <h2 id="shop-title" class="h2" data-reveal>Cărți și ghiduri pentru părinți</h2>
+    <div class="grid g250" style="gap:20px" data-stagger>
+      <article class="card prod" data-reveal><h3>Descoperă emoțiile vol.1</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Descoperă emoțiile vol.1">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Mara și cele 11 lecții învățate</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Mara și cele 11 lecții învățate">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Cum a învățat Natalia…</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Cum a învățat Natalia…">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>40 idei de activități pentru consolidarea relației părinte-copil</h3><div class="prod-b"><div class="prod-pr">40 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: 40 idei de activități pentru consolidarea relației părinte-copil">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>60 idei și activități pentru consolidarea relației părinte-copil</h3><div class="prod-b"><div class="prod-pr">60 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: 60 idei și activități pentru consolidarea relației părinte-copil">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Mama – Pilonul 1 al copilului încrezător</h3><div class="prod-b"><div class="prod-pr">50 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Mama – Pilonul 1 al copilului încrezător">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>De la dezinteres la dragoste de lectură</h3><div class="prod-b"><div class="prod-pr">45 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: De la dezinteres la dragoste de lectură">Cumpără acum</a></div></article>
+      <article class="card prod" data-reveal><h3>Provocarea celor 30 de zile</h3><div class="prod-b"><div class="prod-pr">60 RON</div><a class="btn btn-base" href="#" data-todo="link produs" aria-label="Cumpără acum: Provocarea celor 30 de zile">Cumpără acum</a></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 10. DESPRE ROMINA -->
+<section class="sec sec-bg about" aria-labelledby="about-title">
+  <div class="wrap">
+    <div class="about-l" data-reveal>
+      <div class="eyebrow">Despre Romina Smeu</div>
+      <h2 id="about-title" class="h2">Împreună creștem oameni mari</h2>
+    </div>
+    <div class="about-r" data-reveal style="--d:100ms">
+      <p>Romina Smeu este mamă a trei copii, profesoară și trainer certificat în dezvoltare personală. De peste 3 ani lucrează cu părinți și profesori, iar în fiecare săptămână lucrează direct cu copiii.</p>
+      <p>Nu există părinți perfecți, există părinți care fac tot ce pot, iar asta este perfect. Platforma aduce părinții și copiii mai aproape, prin materiale și traininguri care sprijină relații sănătoase și o creștere armonioasă.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11. TESTIMONIALE -->
+<section class="sec-white parents" aria-labelledby="par-title">
+  <div class="wrap">
+    <h2 id="par-title" class="h2" data-reveal>Ce observă părinții</h2>
+    <p class="parents-p" data-reveal>Părinții apreciază poveștile, activitățile și căldura cu care sunt conduse întâlnirile. Mulți spun că micuții lor au devenit mai creativi, mai încrezători sau mai atrași de lectură.</p>
+    <div class="par-row">
+      <div class="par-list" role="group" aria-label="Alege un părinte" id="par-list" data-stagger>
+        <button type="button" class="card par" aria-pressed="true" aria-controls="qcard" data-reveal><span class="av" aria-hidden="true">FG</span><span class="par-n">Flavia Gârniceanu</span></button>
+        <button type="button" class="card par" aria-pressed="false" aria-controls="qcard" data-reveal><span class="av" aria-hidden="true">GM</span><span class="par-n">Georgiana Marin</span></button>
+        <button type="button" class="card par" aria-pressed="false" aria-controls="qcard" data-reveal><span class="av" aria-hidden="true">CZ</span><span class="par-n">Claudia Zaharie</span></button>
+        <button type="button" class="card par" aria-pressed="false" aria-controls="qcard" data-reveal><span class="av" aria-hidden="true">OS</span><span class="par-n">Olivia Stiliuc</span></button>
+        <button type="button" class="card par" aria-pressed="false" aria-controls="qcard" data-reveal><span class="av" aria-hidden="true">RC</span><span class="par-n">Raluca Costin</span></button>
+        <button type="button" class="card par" aria-pressed="false" aria-controls="qcard" data-reveal><span class="av" aria-hidden="true">MB</span><span class="par-n">Mariana Benescu</span></button>
+        <button type="button" class="card par" aria-pressed="false" aria-controls="qcard" data-reveal><span class="av" aria-hidden="true">MP</span><span class="par-n">Maria Petreus</span></button>
+        <button type="button" class="card par" aria-pressed="false" aria-controls="qcard" data-reveal><span class="av" aria-hidden="true">AS</span><span class="par-n">Andreea Stancu</span></button>
+      </div>
+      <figure class="qcard dark" id="qcard" aria-live="polite" style="margin:0" data-reveal>
+        <div class="qmark" aria-hidden="true">“</div>
+        <p class="qswap" id="par-quote">Aici apare feedback-ul real primit de la Flavia Gârniceanu.</p>
+        <figcaption class="qby qswap"><span id="par-name">Flavia Gârniceanu</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 12. FAQ -->
+<section id="intrebari" class="sec sec-bg faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="faq-l" data-reveal><h2 id="faq-title" class="h2">Întrebări frecvente</h2></div>
+    <div class="faq-r" id="faq" data-reveal>
+      <div class="faq-i">
+        <h3><button type="button" class="faq-q" id="q-0" aria-expanded="true" aria-controls="a-0"><span>Pentru ce vârste este Clubul de Poveste?</span><span class="pm" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10"/><path class="vbar" d="M7 2v10"/></svg></span></button></h3>
+        <div class="faq-a" id="a-0" role="region" aria-labelledby="q-0"><div><p>Sunt trei grupe de vârstă: 4–7 ani, 8–11 ani și 12+.</p></div></div>
+      </div>
+      <div class="faq-i">
+        <h3><button type="button" class="faq-q" id="q-1" aria-expanded="false" aria-controls="a-1"><span>Cum se desfășoară ședințele?</span><span class="pm" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10"/><path class="vbar" d="M7 2v10"/></svg></span></button></h3>
+        <div class="faq-a" id="a-1" role="region" aria-labelledby="q-1"><div><p>Online, pe Zoom, în fiecare săptămână, luni, marți și miercuri, de la ora 18:30 sau 19:30. Ședințele combină povești, jocuri, experimente, provocări și discuții.</p></div></div>
+      </div>
+      <div class="faq-i">
+        <h3><button type="button" class="faq-q" id="q-2" aria-expanded="false" aria-controls="a-2"><span>Pot încerca înainte să mă abonez?</span><span class="pm" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10"/><path class="vbar" d="M7 2v10"/></svg></span></button></h3>
+        <div class="faq-a" id="a-2" role="region" aria-labelledby="q-2"><div><p>Da, prima ședință din Clubul de Poveste este gratuită.</p></div></div>
+      </div>
+      <div class="faq-i">
+        <h3><button type="button" class="faq-q" id="q-3" aria-expanded="false" aria-controls="a-3"><span>Pot anula abonamentul?</span><span class="pm" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7h10"/><path class="vbar" d="M7 2v10"/></svg></span></button></h3>
+        <div class="faq-a" id="a-3" role="region" aria-labelledby="q-3"><div><p>Abonamentele sunt lunare și valabile până la anulare. STANDARD costă 350 RON pe lună pentru un participant, iar FAMILY costă 500 RON pe lună pentru doi sau mai mulți participanți.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. CTA FINAL -->
+<section class="cta" aria-labelledby="cta-title">
+  <div class="wrap">
+    <h2 id="cta-title" data-reveal>Copilul tău merită o primă ședință gratuită</h2>
+    <a class="btn btn-base" href="#inscriere" data-reveal style="--d:120ms">Rezervă locul</a>
+  </div>
+</section>
+</main>
+
+<!-- 14. CONTACT + SUBSOL -->
+<footer id="contact" class="foot dark">
+  <div class="wrap">
+    <div class="foot-c">
+      <div class="serif">Romina Smeu</div>
+      <div class="soft">Profesor și Trainer Certificat</div>
+      <div class="soft">Împreună creștem oameni mari</div>
+    </div>
+    <div class="foot-c">
+      <div class="foot-h">Contact</div>
+      <a href="tel:+40757393076">+40 757 393 076</a>
+      <div class="soft">Str. Parcului, Nr. 41, Ziduri, Jud. Buzău, Cod 127720, România</div>
+    </div>
+    <div class="foot-c">
+      <div class="foot-h">Informații</div>
+      <a href="https://www.parintisicopiide10.com/privacy-policy">Politica de Confidențialitate</a>
+      <span class="soft">Declarație de Accesibilitate</span>
+      <span class="tiny">© 2026 Romina Smeu. Toate drepturile rezervate</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  /* Re-pornește o animație CSS (clasa .swap) la schimbarea conținutului */
+  function swap(el) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+
+  /* ---------- Date (din clasa Component a referinței) ---------- */
+  var valuesData = [
+    { label: 'Curaj', text: 'Prin povești cu personaje care încearcă lucruri noi, copiii discută ce înseamnă să fii curajos și își propun mici provocări pe care să le încerce.' },
+    { label: 'Responsabilitate', text: 'Copiii descoperă, prin joc și discuție, că fiecare alegere are o consecință și că pot răspunde pentru ceea ce fac.' },
+    { label: 'Onestitate', text: 'Poveștile deschid conversații despre adevăr, greșeli și încredere, într-un spațiu în care copiii nu sunt judecați.' },
+    { label: 'Comunicare', text: 'Jocurile interactive îi învață pe copii să asculte, să spună ce simt și să-și exprime clar nevoile.' },
+    { label: 'Respect', text: 'Prin experimente și activități în grup, copiii exersează respectul față de ceilalți și față de ei înșiși.' },
+    { label: 'Empatie', text: 'Copiii se pun în locul personajelor din povești și învață să înțeleagă ce simt cei din jurul lor.' },
+    { label: 'Autocontrol', text: 'Provocările și discuțiile ghidate îi ajută să recunoască emoțiile puternice și să găsească moduri de a le gestiona.' },
+    { label: 'Încredere în sine', text: 'Fiecare copil este încurajat să vorbească, să participe și să fie apreciat pentru ceea ce poate.' }
+  ];
+  var parentNames = ['Flavia Gârniceanu', 'Georgiana Marin', 'Claudia Zaharie', 'Olivia Stiliuc', 'Raluca Costin', 'Mariana Benescu', 'Maria Petreus', 'Andreea Stancu'];
+
+  /* ---------- Pași + bară de progres ---------- */
+  var steps = $$('#steps .step');
+  var prog = $('.prog'), fill = $('#prog-fill');
+  function pickStep(i) {
+    steps.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
+    fill.style.width = ((i + 1) / 4 * 100) + '%';
+    prog.setAttribute('aria-valuenow', String(i + 1));
+    prog.setAttribute('aria-valuetext', 'Pasul ' + (i + 1) + ' din 4');
+  }
+  steps.forEach(function (b, i) { b.addEventListener('click', function () { pickStep(i); }); });
+
+  /* ---------- Taburi (cu navigare din săgeți) ---------- */
+  var tabs = $$('.tab'), panels = $$('.tabpanel');
+  function pickTab(i, focus) {
+    tabs.forEach(function (t, j) {
+      var on = j === i;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
+    });
+    swap(panels[i]);
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pickTab(i); });
+    t.addEventListener('keydown', function (e) {
+      var n = tabs.length, k = e.key, to = null;
+      if (k === 'ArrowRight') to = (i + 1) % n;
+      else if (k === 'ArrowLeft') to = (i - 1 + n) % n;
+      else if (k === 'Home') to = 0;
+      else if (k === 'End') to = n - 1;
+      if (to !== null) { e.preventDefault(); pickTab(to, true); }
+    });
+  });
+  panels.forEach(function (p, j) { p.hidden = j !== 0; });
+
+  /* ---------- Cipuri valori ---------- */
+  var chips = $$('#chips .chip'), valcard = $('#valcard');
+  chips.forEach(function (c, i) {
+    c.addEventListener('click', function () {
+      chips.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === i)); });
+      $('#val-label').textContent = valuesData[i].label;
+      $('#val-text').textContent = valuesData[i].text;
+      swap(valcard);
+    });
+  });
+
+  /* ---------- Selector părinți ---------- */
+  var pars = $$('#par-list .par'), qcard = $('#qcard');
+  pars.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      pars.forEach(function (x, j) { x.setAttribute('aria-pressed', String(j === i)); });
+      $('#par-quote').textContent = 'Aici apare feedback-ul real primit de la ' + parentNames[i] + '.';
+      $('#par-name').textContent = parentNames[i];
+      swap(qcard);
+    });
+  });
+
+  /* ---------- Acordeon FAQ (unul deschis o dată; click pe cel deschis îl închide) ---------- */
+  var qs = $$('#faq .faq-q');
+  function setFaq(open) {
+    qs.forEach(function (q, j) {
+      var on = j === open;
+      q.setAttribute('aria-expanded', String(on));
+      document.getElementById(q.getAttribute('aria-controls')).classList.toggle('closed', !on);
+    });
+  }
+  var faqOpen = 0;
+  qs.forEach(function (q, i) {
+    q.addEventListener('click', function () { faqOpen = faqOpen === i ? -1 : i; setFaq(faqOpen); });
+  });
+  setFaq(0);
+
+  /* ---------- Formular (validare locală) ---------- */
+  // TODO: legare la Supabase după aprobare. Acum datele NU pleacă nicăieri: afișăm doar starea de succes.
+  var form = $('#booking'), sent = $('#sent');
+  var fName = $('#f-nume'), fTel = $('#f-tel'), fEmail = $('#f-email');
+  var fields = [
+    { el: fName, err: $('#e-nume'), key: 'name' },
+    { el: fTel, err: $('#e-tel'), key: 'phone' },
+    { el: fEmail, err: $('#e-email'), key: 'email' }
+  ];
+  function validate() {
+    var e = {};
+    if ((fName.value || '').trim().length < 2) e.name = 'Scrie numele și prenumele.';
+    if ((fTel.value || '').replace(/\D/g, '').length < 9) e.phone = 'Introdu un număr de telefon valid.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((fEmail.value || '').trim())) e.email = 'Introdu o adresă de email validă.';
+    return e;
+  }
+  function showErrors(e) {
+    var firstBad = null;
+    fields.forEach(function (f) {
+      var msg = e[f.key] || '';
+      f.err.textContent = msg;
+      if (msg) { f.el.setAttribute('aria-invalid', 'true'); if (!firstBad) firstBad = f.el; }
+      else f.el.removeAttribute('aria-invalid');
+    });
+    return firstBad;
+  }
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var e = validate();
+    var bad = showErrors(e);
+    if (bad) { bad.focus(); return; }
+    var first = (fName.value || '').trim().split(/\s+/)[0] || '';
+    $('#sent-name').textContent = first;
+    form.hidden = true;
+    sent.hidden = false;
+    $('#sent-title').focus({ preventScroll: true });
+  });
+  $('#reset').addEventListener('click', function () {
+    form.reset();
+    showErrors({});
+    sent.hidden = true;
+    form.hidden = false;
+    fName.focus();
+  });
+
+  /* ---------- Linkuri încă nelegate (data-todo) ---------- */
+  $$('a[data-todo]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  /* ---------- Apariție la derulare (eșalonat pe carduri) ---------- */
+  if (root.classList.contains('anim')) {
+    $$('[data-stagger]').forEach(function (g) {
+      $$('[data-reveal]', g).forEach(function (el, i) { el.style.setProperty('--d', ((i % 4) * 90) + 'ms'); });
+    });
+    var items = $$('[data-reveal]');
+    var finish = function (el) {
+      el.classList.add('in');
+      /* după apariție scoatem marcajul, ca hover-ul cardurilor să revină la tranzițiile rapide */
+      setTimeout(function () { el.removeAttribute('data-reveal'); el.classList.remove('in'); el.style.removeProperty('--d'); }, 1300);
+    };
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { finish(en.target); io.unobserve(en.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      items.forEach(function (el) { io.observe(el); });
+    } else {
+      items.forEach(finish);
+    }
+  }
+})();
+</script>
+</body>
+</html>
