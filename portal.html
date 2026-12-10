@@ -2569,19 +2569,24 @@ function loginErrorText(e){
  return 'Nu am putut intra în cont. Încearcă din nou.'}
 
 /* ============ pornire, login, deconectare ============ */
-function resetState(){P.ready=false;P.me=null;P.booked=new Set();P.ui={};P.routed=false;CACHE.clear();SIGNED.clear()}
+// golește și pagina randată: altfel datele familiei rămân în DOM (ascunse) și reapar la următoarea intrare până se randează noua pagină
+function resetState(){P.ready=false;P.me=null;P.booked=new Set();P.ui={};P.routed=false;CACHE.clear();SIGNED.clear();const m=$('main');if(m)m.innerHTML=''}
 async function boot(){
+ const gen=P.bootGen=(P.bootGen||0)+1;P.booting=true;
  showLoading();
  try{
   let admin=false;
   try{admin=await API.isAdmin()}catch(e){const pe=toPortalError(e);if(pe.kind==='net'||pe.kind==='auth')throw pe;warnErr('is_crm_admin',pe)}
+  if(gen!==P.bootGen)return;  // deconectat între timp (ex. din alt tab)
   if(admin){showAdmin();return}
   const me=await API.me();
+  if(gen!==P.bootGen)return;
   if(!me){showNoFamily();return}
   P.me=me;enterPortal()}
- catch(e){const pe=toPortalError(e);warnErr('Pornirea portalului',pe);
+ catch(e){if(gen!==P.bootGen)return;const pe=toPortalError(e);warnErr('Pornirea portalului',pe);
   if(pe.kind==='auth'){await signOutQuiet();showLogin(pe.message);return}
-  showConnError(pe)}}
+  showConnError(pe)}
+ finally{if(gen===P.bootGen)P.booting=false}}
 function enterPortal(){
  $('auth').hidden=true;$('auth').innerHTML='';$('shell').hidden=false;document.body.classList.add('has-tabbar');
  renderShell();P.ready=true;
@@ -2596,7 +2601,7 @@ async function start(){
  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',refreshThemeBtns);
  if(DEMO){P.me=await API.me();P.email=P.me.email;enterPortal();return}
  if(!sb){showConnError(new PortalError('Nu s-a putut încărca legătura cu baza de date. Verifică internetul și reîncarcă pagina.','net'));return}
- try{sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&!P.signingOut&&P.ready){resetState();P.email='';showLogin('Ai fost deconectat. Intră din nou în cont.')}})}catch(e){warnErr('onAuthStateChange',e)}
+ try{sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&!P.signingOut&&(P.ready||P.booting)){P.bootGen=(P.bootGen||0)+1;P.booting=false;resetState();P.email='';showLogin('Ai fost deconectat. Intră din nou în cont.')}})}catch(e){warnErr('onAuthStateChange',e)}
  let session=null;
  try{const {data,error}=await sb.auth.getSession();if(error)throw error;session=data&&data.session||null}
  catch(e){showConnError(e);return}
