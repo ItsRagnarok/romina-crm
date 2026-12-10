@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Părinți și copii de 10">
 <meta property="og:title" content="Părinți și copii de 10 · Clubul de Poveste">
 <meta property="og:description" content="Clubul de Poveste: educație emoțională pentru copii de 4–7, 8–11 și 12+ ani, prin povești și joc. Ședințe săptămânale live pe Zoom cu Romina Smeu. Prima ședință este gratuită.">
-<meta name="theme-color" content="#3A2A21">
+<meta name="theme-color" content="#F4E8DF">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B0592B'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23FFFFFF'%3E10%3C/text%3E%3C/svg%3E">
 <script>
   /* Clasele de animație se pun doar din JS: fără JS, tot conținutul e vizibil. */
@@ -39,15 +39,18 @@
   --text: #2B211B;          /* 14,2:1 pe --bg */
   --muted: #6F6053;         /* 5,5:1 pe --bg, 6,0:1 pe alb */
   /* rolul „base” al referinței: espresso cald */
-  --base: #3A2A21;          /* alb pe el: 13,7:1 */
+  --base: #3A2A21;          /* maro-închis: doar pentru titluri și text */
   --on-base: #FFFFFF;
-  /* terracotta */
-  --terra: #C96D3C;         /* accent decorativ pe fundal deschis */
-  --terra-light: #E39A6B;   /* accent pe fundal închis: 5,9:1 pe --base */
-  --terra-btn: #B0592B;     /* butoane pline: alb 4,9:1 */
-  --terra-btn-hover: #9C4D25;
-  --terra-pal: #F8E6DA;
-  --peach: #F6E4D4;
+  /* crem în locul secțiunilor maro */
+  --deep: #F4E8DF;          /* fundalul secțiunilor care erau maro */
+  --on-deep: #2B211B;
+  /* roz nude în locul portocaliului */
+  --terra: #D9A396;         /* accent decorativ (linii, chenare) */
+  --terra-light: #8C5047;   /* accent pe crem (cifre, etichete, ghilimele): ≥4,5:1 pe --deep */
+  --terra-btn: #E8BFB3;     /* butoane pline roz nude, text închis */
+  --terra-btn-hover: #DFAD9F;
+  --terra-pal: #F8E7E2;
+  --peach: #F6E3DC;
   /* salvie (accent secundar, discret) */
   --sage: #879477;
   --sage-pal: #E8EDE0;
@@ -74,7 +77,7 @@ a { color: inherit; }
 img, svg { display: block; }
 button { font: inherit; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
-.dark :focus-visible { outline-color: #FFFFFF; }
+.dark :focus-visible { outline-color: var(--base); }
 .dark .price :focus-visible { outline-color: var(--text); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--base); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
@@ -85,7 +88,7 @@ button { font: inherit; }
 .sec { padding-block: clamp(52px, 8vw, 96px); }
 .sec-bg { background: var(--bg); }
 .sec-white { background: var(--surface); }
-.dark { background: var(--base); color: var(--on-base); }
+.dark { background: var(--deep); color: var(--on-deep); }
 .stack { display: flex; flex-direction: column; }
 
 .eyebrow { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--base); display: flex; align-items: center; gap: 10px; }
@@ -101,25 +104,25 @@ button { font: inherit; }
 .btn { display: inline-block; text-decoration: none; cursor: pointer; border-radius: 10px; font-weight: 800; transition: filter .15s ease, transform .15s ease, background-color .2s ease, color .2s ease, border-color .2s ease; }
 .btn:hover { filter: brightness(.94); transform: translateY(-1px); }
 .btn:active { transform: translateY(0); }
-.btn-terra { background: var(--terra-btn); color: #FFFFFF; border: 0; }
+.btn-terra { background: var(--terra-btn); color: var(--text); border: 0; }
 .btn-terra:hover { background: var(--terra-btn-hover); filter: none; }
-.btn-base { background: var(--base); color: #FFFFFF; border: 0; }
+.btn-base { background: var(--terra-btn); color: var(--text); border: 0; }
 .btn-ghost { background: transparent; border: 2px solid var(--base); color: var(--base); }
-.btn-ghost:hover { background: var(--base); color: #FFFFFF; filter: none; }
-.btn-ghost-light { background: transparent; border: 2px solid #FFFFFF; color: #FFFFFF; }
-.btn-ghost-light:hover { background: #FFFFFF; color: var(--base); filter: none; }
+.btn-ghost:hover { background: var(--terra-btn); border-color: var(--terra-btn); color: var(--text); filter: none; }
+.btn-ghost-light { background: transparent; border: 2px solid var(--base); color: var(--base); }
+.btn-ghost-light:hover { background: var(--terra-btn); border-color: var(--terra-btn); color: var(--text); filter: none; }
 
 /* ===== 1. Antet cu citat ===== */
 .top { padding-block: clamp(28px, 5vw, 56px); }
 .top .wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
 .brand { display: flex; align-items: center; gap: 12px; }
-.logo10 { width: 40px; height: 40px; border-radius: 10px; background: var(--terra-light); color: var(--base); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 19px; flex: none; }
+.logo10 { width: 40px; height: 40px; border-radius: 10px; background: var(--terra-btn); color: var(--base); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 19px; flex: none; }
 .brand-txt { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
 .brand-name { font-family: var(--serif); font-weight: 600; font-size: 20px; }
 .brand-sub { font-size: 12px; font-weight: 600; opacity: .85; }
 .top { position: relative; }
-.login { position: absolute; top: 16px; right: var(--gutter); display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .4); color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
-.login:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .7); }
+.login { position: absolute; top: 16px; right: var(--gutter); display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(58, 42, 33, .35); color: var(--base); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
+.login:hover { background: var(--terra-btn); border-color: var(--terra-btn); }
 .login svg { flex: none; }
 @media (max-width: 720px) {
   /* pe telefon: în flux, aliniat la dreapta, deasupra logo-ului (nu se suprapune peste el) */
@@ -180,7 +183,7 @@ html:not(.js) #booking .field, html:not(.js) #booking .submit, html:not(.js) #bo
 .g260 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
 .g300 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: stretch; }
 .pcard { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
-.pico { width: 50px; height: 50px; border-radius: 12px; background: var(--terra-btn); color: #FFFFFF; display: flex; align-items: center; justify-content: center; transition: transform .25s ease; }
+.pico { width: 50px; height: 50px; border-radius: 12px; background: var(--terra-btn); color: var(--base); display: flex; align-items: center; justify-content: center; transition: transform .25s ease; }
 .pcard:hover .pico { transform: rotate(-6deg) scale(1.05); }
 .pcard h3 { font-size: 21px; line-height: 1.2; color: var(--base); }
 .pcard p { line-height: 1.55; font-size: 15.5px; }
@@ -218,9 +221,9 @@ html:not(.js) #booking .field, html:not(.js) #booking .submit, html:not(.js) #bo
 .step-num { font-family: var(--serif); font-weight: 600; font-size: 48px; line-height: 1; color: var(--num-off); transition: color .25s ease; }
 .step-title { display: block; font-family: var(--serif); font-weight: 600; font-size: 23px; line-height: 1.2; }
 .step-text { display: block; line-height: 1.6; }
-.step[aria-pressed="true"] { background: var(--base); color: #FFFFFF; border-color: var(--base); }
-.step[aria-pressed="true"] .step-ico { background: var(--terra-light); }
-.step[aria-pressed="true"] .step-num { color: var(--terra-light); }
+.step[aria-pressed="true"] { background: var(--terra-btn); color: var(--text); border-color: var(--terra-btn); }
+.step[aria-pressed="true"] .step-ico { background: var(--surface); }
+.step[aria-pressed="true"] .step-num { color: var(--base); }
 .step[aria-pressed="true"]:focus-visible { outline-color: var(--text); }
 .steps-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .steps-cta .btn { padding: 14px 26px; }
@@ -231,7 +234,7 @@ html:not(.js) #booking .field, html:not(.js) #booking .submit, html:not(.js) #bo
 .tablist { display: flex; flex-wrap: wrap; gap: 8px; }
 .tab { font: inherit; font-weight: 700; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--base); cursor: pointer; background: var(--surface); color: var(--base); transition: background-color .2s ease, color .2s ease, transform .15s ease; }
 .tab:hover { background: var(--bg); transform: translateY(-1px); }
-.tab[aria-selected="true"] { background: var(--base); color: #FFFFFF; }
+.tab[aria-selected="true"] { background: var(--terra-btn); border-color: var(--terra-btn); color: var(--text); }
 .tabpanel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: clamp(24px, 4vw, 44px); display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-start; }
 .tabpanel[hidden] { display: none; }
 html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
@@ -250,10 +253,10 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 .vals { display: flex; flex-direction: column; gap: 16px; }
 .vals-l { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--terra-light); }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.chip { font: inherit; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .45); background: transparent; color: #FFFFFF; cursor: pointer; }
-.chip:hover { background: rgba(255, 255, 255, .08); filter: none; }
+.chip { font: inherit; font-weight: 700; font-size: 15px; padding: 11px 18px; border-radius: 10px; border: 1px solid rgba(58, 42, 33, .35); background: transparent; color: var(--text); cursor: pointer; }
+.chip:hover { background: rgba(255, 255, 255, .6); filter: none; }
 .chip[aria-pressed="true"] { background: var(--sage-pal); border-color: var(--sage-pal); color: var(--base); }
-.valcard { background: rgba(255, 255, 255, .08); border-left: 4px solid var(--terra-light); border-radius: 12px; padding: 22px 26px; display: flex; flex-direction: column; gap: 8px; max-width: 780px; }
+.valcard { background: rgba(255, 255, 255, .65); border-left: 4px solid var(--terra-light); border-radius: 12px; padding: 22px 26px; display: flex; flex-direction: column; gap: 8px; max-width: 780px; }
 .valcard .serif { font-size: clamp(22px, 3vw, 28px); }
 .valcard p { line-height: 1.65; font-size: 17px; }
 .anim .valcard.swap > * { animation: fadeUp .35s ease both; }
@@ -261,7 +264,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 .price-fam { border: 3px solid var(--terra); }
 .price-name { font-family: var(--serif); font-weight: 600; font-size: 24px; color: var(--base); }
 .price-for { color: var(--muted); }
-.badge { align-self: flex-start; background: var(--terra-btn); color: #FFFFFF; font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; }
+.badge { align-self: flex-start; background: var(--terra-btn); color: var(--text); font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; }
 .price-fam .price-name { margin-top: 6px; }
 .incl { list-style: none; margin: 14px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.45; }
 .incl-h { font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -274,7 +277,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 .note { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 17px; line-height: 1.5; margin-top: -16px; }
 .call { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .call .btn { padding: 13px 24px; }
-.call-tel { font-weight: 700; color: #FFFFFF; text-decoration: none; }
+.call-tel { font-weight: 700; color: var(--base); text-decoration: none; }
 .call-tel:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* În referință coloanele formular/citat/meta pornesc de la lățimea fără padding */
@@ -310,8 +313,8 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 .par:hover { transform: translateY(-2px); }
 .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--bg); color: var(--base); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; transition: background-color .25s ease; }
 .par-n { font-weight: 700; }
-.par[aria-pressed="true"] { background: var(--base); border-color: var(--base); color: #FFFFFF; }
-.par[aria-pressed="true"] .av { background: var(--terra-light); }
+.par[aria-pressed="true"] { background: var(--terra-btn); border-color: var(--terra-btn); color: var(--text); }
+.par[aria-pressed="true"] .av { background: var(--surface); }
 .qcard { flex: 1.4 1 340px; min-width: 0; border-radius: 16px; padding: clamp(24px, 4vw, 40px); display: flex; flex-direction: column; gap: 16px; justify-content: center; }
 .qcard p { font-family: var(--serif); font-weight: 500; font-size: clamp(20px, 2.6vw, 26px); line-height: 1.4; }
 .qby { display: flex; align-items: center; gap: 12px; }
@@ -327,7 +330,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 .faq-i h3 { font: inherit; margin: 0; letter-spacing: 0; text-wrap: wrap; }
 .faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; font: inherit; font-weight: 700; font-size: 18px; color: var(--text); background: transparent; border: 0; padding: 22px 0; cursor: pointer; }
 .faq-q:hover .pm { transform: scale(1.08); }
-.pm { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--terra-btn); color: #FFFFFF; display: flex; align-items: center; justify-content: center; transition: transform .25s ease, background-color .2s ease; }
+.pm { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--terra-btn); color: var(--base); display: flex; align-items: center; justify-content: center; transition: transform .25s ease, background-color .2s ease; }
 .pm svg { transition: transform .3s ease; }
 .faq-q[aria-expanded="true"] .pm .vbar { transform: scaleY(0); }
 .pm .vbar { transform-origin: center; transition: transform .3s ease; }
@@ -338,12 +341,13 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 .js .faq-a.closed { grid-template-rows: 0fr; visibility: hidden; }
 
 /* ===== 13. CTA + subsol ===== */
-.cta { background: var(--terra-btn); color: #FFFFFF; padding-block: clamp(40px, 6vw, 72px); }
+.cta { background: var(--terra-btn); color: var(--text); padding-block: clamp(40px, 6vw, 72px); }
 .cta .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
 .cta h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.1; max-width: 640px; }
 .cta .btn { font-size: 17px; padding: 16px 28px; }
-.cta .btn:hover { background: #2A1E18; filter: none; }
-.cta :focus-visible { outline-color: #FFFFFF; }
+.cta .btn-base { background: var(--surface); color: var(--text); }
+.cta .btn:hover { background: var(--deep); filter: none; }
+.cta :focus-visible { outline-color: var(--base); }
 .foot { padding-block: clamp(40px, 6vw, 64px); }
 .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px 48px; }
 .foot-c { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; }
@@ -351,7 +355,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 .foot .soft { opacity: .9; }
 .foot .tiny { opacity: .75; font-size: 14px; }
 .foot-h { font-weight: 800; }
-.foot a { color: #FFFFFF; text-underline-offset: 3px; }
+.foot a { color: var(--base); text-underline-offset: 3px; }
 .foot a:hover { color: var(--terra-light); }
 
 /* ===== Animații: apariție la derulare (doar cu JS și fără reduced-motion) ===== */
