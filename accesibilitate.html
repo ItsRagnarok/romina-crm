@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Declarație de Accesibilitate · Părinți și copii de 10</title>
+<meta name="description" content="Cât de accesibil este site-ul „Părinți și copii de 10” (Romina Smeu), ce am făcut pentru accesibilitate, limitările cunoscute și cum ne poți semnala o problemă.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:site_name" content="Părinți și copii de 10">
+<meta property="og:title" content="Declarație de Accesibilitate · Părinți și copii de 10">
+<meta name="theme-color" content="#F4E8DF">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B0592B'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23FFFFFF'%3E10%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  DE VERIFICAT (general): textul original de pe Wix (https://www.parintisicopiide10.com/accessibility-statement) NU a putut
+  fi preluat la 10.12.2026: domeniul e blocat în mediul de lucru, iar API-ul Wix nu expune conținutul paginilor statice
+  (s-a confirmat doar că pagina „Accessibility Statement” există, id b6xya). Textul de mai jos este o redactare nouă,
+  pornind de la ce face efectiv site-ul nou. Trebuie comparat cu versiunea Wix înainte de publicare.
+-->
+<style>
+/* ===== Aceleași jetoane ca în site.html (tema caldă, roz nude + crem) ===== */
+:root {
+  color-scheme: light;
+  --bg: #F8F3EA;
+  --surface: #FFFFFF;
+  --surface-2: #FCF8F2;
+  --line: #EFE4D6;
+  --line-strong: #E2D3C1;
+  --text: #2B211B;          /* 14,2:1 pe --bg */
+  --muted: #6F6053;         /* 5,5:1 pe --bg, 6,0:1 pe alb */
+  --base: #3A2A21;
+  --on-base: #FFFFFF;
+  --deep: #F4E8DF;
+  --on-deep: #2B211B;
+  --terra: #D9A396;
+  --terra-light: #8C5047;   /* ≥4,5:1 pe --deep */
+  --terra-btn: #E8BFB3;
+  --terra-btn-hover: #DFAD9F;
+  --terra-pal: #F8E7E2;
+  --peach: #F6E3DC;
+  --sage: #879477;
+  --sage-pal: #E8EDE0;
+  --sage-ink: #5B6A4C;
+  --shadow: 42, 33, 27;
+  --maxw: 1360px;
+  --gutter: clamp(20px, 5vw, 56px);
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--text); background: var(--surface); overflow-wrap: anywhere; overflow-x: hidden; }
+h1, h2, h3 { letter-spacing: -.01em; font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+svg { display: block; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#continut:focus { outline: none; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--base); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.skip:focus { top: 12px; }
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }
+.dark { background: var(--deep); color: var(--on-deep); }
+.serif { font-family: var(--serif); font-weight: 600; }
+
+/* ===== Antet (ca în site.html) ===== */
+.top { position: relative; padding-block: clamp(28px, 5vw, 56px); }
+.top .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; border-radius: 12px; }
+.logo10 { width: 40px; height: 40px; border-radius: 10px; background: var(--terra-btn); color: var(--base); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 19px; flex: none; }
+.brand-txt { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.brand-name { font-family: var(--serif); font-weight: 600; font-size: 20px; }
+.brand-sub { font-size: 12px; font-weight: 600; opacity: .85; }
+.back { position: absolute; top: 16px; left: var(--gutter); display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(58, 42, 33, .35); color: var(--base); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
+.back:hover { background: var(--terra-btn); border-color: var(--terra-btn); }
+.back svg { flex: none; }
+@media (max-width: 720px) {
+  .back { position: static; align-self: flex-start; margin: -14px 0 -6px; }
+}
+.eyebrow { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--base); display: flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ""; width: 28px; height: 3px; background: var(--terra); display: inline-block; flex: none; }
+.top h1 { font-size: clamp(32px, 5.2vw, 56px); line-height: 1.08; color: var(--base); max-width: 900px; }
+.updated { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong); font-size: 14px; font-weight: 700; color: var(--text); }
+.updated svg { color: var(--terra-light); flex: none; }
+
+/* ===== Conținut lung ===== */
+.doc { background: var(--bg); padding-block: clamp(36px, 6vw, 72px); }
+.doc .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; justify-items: center; }
+.toc, .article { width: 100%; max-width: 780px; min-width: 0; }
+.toc { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.toc h2 { font-family: var(--sans); font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--base); margin-bottom: 10px; }
+.toc ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
+.toc a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+.toc a:hover { color: var(--terra-light); border-bottom-color: var(--terra); }
+@media (min-width: 1100px) {
+  .doc .wrap { grid-template-columns: 280px minmax(0, 780px); justify-content: center; align-items: start; gap: 48px; justify-items: stretch; }
+  .toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; }
+}
+.article { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: clamp(22px, 4.5vw, 52px); box-shadow: 0 10px 30px rgba(var(--shadow), .05); font-size: 17px; line-height: 1.7; }
+.article > * + * { margin-top: 16px; }
+.article section { scroll-margin-top: 24px; }
+.article section + section { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+.article section > * + * { margin-top: 14px; }
+.article h2 { font-size: clamp(23px, 3vw, 30px); line-height: 1.2; color: var(--base); }
+.article h3 { font-size: 19px; line-height: 1.3; color: var(--base); margin-top: 22px; }
+.article ul, .article ol { margin-bottom: 0; padding-left: 24px; }
+.article li + li { margin-top: 6px; }
+.article a { color: var(--base); font-weight: 600; text-decoration: underline; text-decoration-color: var(--terra); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.article a:hover { color: var(--terra-light); }
+.intro { font-size: 18.5px; line-height: 1.65; }
+.note { background: var(--terra-pal); border-left: 4px solid var(--terra); border-radius: 12px; padding: 16px 18px; font-size: 16px; line-height: 1.6; }
+.note strong { color: var(--base); }
+.cards { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.cards li { margin: 0 !important; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: 15.5px; line-height: 1.55; }
+.cards li strong { display: block; font-family: var(--serif); font-weight: 600; font-size: 18px; color: var(--base); margin-bottom: 4px; }
+.cards .tag { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; background: var(--sage-pal); color: var(--sage-ink); font-size: 13px; font-weight: 700; }
+.contact-box { background: var(--deep); border-radius: 14px; padding: 18px 20px; line-height: 1.6; }
+.totop { display: inline-flex; align-items: center; gap: 6px; margin-top: 36px !important; font-size: 15px; }
+
+/* ===== Subsol (ca în site.html) ===== */
+.foot { padding-block: clamp(40px, 6vw, 64px); }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px 48px; }
+.foot-c { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; }
+.foot-c .serif { font-size: 24px; }
+.foot .soft { opacity: .9; }
+.foot .tiny { opacity: .75; font-size: 14px; }
+.foot-h { font-weight: 800; }
+.foot a { color: var(--base); text-underline-offset: 3px; }
+.foot a:hover { color: var(--terra-light); }
+.foot a[aria-current="page"] { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .back, .toc, .skip, .totop { display: none !important; }
+  .doc, .article { background: #fff; border: 0; box-shadow: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#continut">Sari la conținut</a>
+
+<header class="top dark">
+  <div class="wrap">
+    <a class="back" href="site.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Înapoi la site</a>
+    <a class="brand" href="site.html" aria-label="Părinți și copii de 10, pagina principală">
+      <span class="logo10" aria-hidden="true">10</span>
+      <span class="brand-txt">
+        <span class="brand-name">Părinți și copii de 10</span>
+        <span class="brand-sub">Romina Smeu · Profesor și Trainer Certificat</span>
+      </span>
+    </a>
+    <div class="eyebrow">Informații legale</div>
+    <h1>Declarație de Accesibilitate</h1>
+    <p class="updated"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Ultima actualizare: 10 decembrie 2026</p>
+  </div>
+</header>
+
+<main id="continut" class="doc" tabindex="-1">
+  <div class="wrap">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 id="toc-title">Cuprins</h2>
+      <ol>
+        <li><a href="#angajament">Angajamentul nostru</a></li>
+        <li><a href="#standard">Standardul urmărit</a></li>
+        <li><a href="#ce-am-facut">Ce am făcut pentru accesibilitate</a></li>
+        <li><a href="#limitari">Limitări cunoscute</a></li>
+        <li><a href="#compatibilitate">Compatibilitate</a></li>
+        <li><a href="#evaluare">Cum am evaluat</a></li>
+        <li><a href="#feedback">Spune-ne dacă ceva nu merge</a></li>
+      </ol>
+    </nav>
+
+    <article class="article" aria-label="Textul declarației">
+      <p class="intro">Vrem ca orice părinte, copil sau profesor să poată folosi site-ul „Părinți și copii de 10” ușor, indiferent de dispozitiv sau de nevoile sale: cu tastatura, cu un cititor de ecran, cu textul mărit sau cu animațiile oprite.</p>
+
+      <div class="note"><strong>Pe scurt:</strong> paginile noastre (site-ul, contul de părinte și aceste pagini de informații) urmăresc nivelul AA al ghidului WCAG. Paginile de plată și înregistrările video sunt găzduite deocamdată pe platforma Wix, iar accesibilitatea lor depinde în mare parte de Wix.</div>
+
+      <section id="angajament" aria-labelledby="h-angajament">
+        <h2 id="h-angajament">1. Angajamentul nostru</h2>
+        <p>Accesibilitatea face parte din felul în care construim site-ul, nu este un pas adăugat la final. Când adăugăm o secțiune nouă, o verificăm din punctul de vedere al accesibilității înainte de a o publica, iar problemele raportate de vizitatori le tratăm cu prioritate.</p>
+      </section>
+
+      <section id="standard" aria-labelledby="h-standard">
+        <h2 id="h-standard">2. Standardul urmărit</h2>
+        <p>Ne raportăm la <a href="https://www.w3.org/TR/WCAG21/" rel="noopener noreferrer">Ghidul de accesibilitate pentru conținutul web (WCAG) 2.1</a>, nivelul AA, publicat de World Wide Web Consortium (W3C).</p>
+        <p><strong>Stadiul conformității:</strong> parțial conform. Asta înseamnă că paginile noastre respectă în mare parte criteriile, dar există încă limitări, descrise mai jos.</p>
+        <!-- DE VERIFICAT: obligațiile legale aplicabile (de ex. Legea nr. 232/2022 privind cerințele de accesibilitate aplicabile produselor și serviciilor, care transpune Directiva (UE) 2019/882, și eventualele excepții pentru microîntreprinderi). Nu am afirmat în text că site-ul intră sau nu sub incidența ei. De confirmat și dacă se urmărește WCAG 2.2 în loc de 2.1. -->
+      </section>
+
+      <section id="ce-am-facut" aria-labelledby="h-facut">
+        <h2 id="h-facut">3. Ce am făcut pentru accesibilitate</h2>
+        <ul>
+          <li><strong>Contrast:</strong> culorile textului au fost alese astfel încât raportul de contrast cu fundalul să fie de cel puțin 4,5:1 pentru textul obișnuit.</li>
+          <li><strong>Navigare cu tastatura:</strong> toate linkurile, butoanele și câmpurile pot fi folosite doar cu tastatura, iar elementul selectat are un contur vizibil.</li>
+          <li><strong>Link de salt:</strong> la începutul fiecărei pagini există un link „Sari la…”, care duce direct la conținutul principal sau la formular.</li>
+          <li><strong>Structură clară:</strong> paginile au titluri ierarhice, zone marcate (antet, conținut, subsol) și limba română declarată, ca cititoarele de ecran să pronunțe corect.</li>
+          <li><strong>Formulare:</strong> fiecare câmp are o etichetă vizibilă, iar mesajele de eroare apar lângă câmp și sunt anunțate de cititoarele de ecran.</li>
+          <li><strong>Întrebări frecvente:</strong> răspunsurile se deschid cu butoane care anunță dacă sunt deschise sau închise.</li>
+          <li><strong>Mișcare redusă:</strong> dacă ai activat în sistem opțiunea de reducere a mișcării, animațiile și derularea automată se opresc.</li>
+          <li><strong>Ecrane mici și mărire:</strong> paginile se adaptează la telefon fără derulare pe orizontală și pot fi mărite din browser.</li>
+          <li><strong>Linkuri externe:</strong> linkurile care se deschid într-o filă nouă (de exemplu cele către plată) anunță acest lucru.</li>
+          <li><strong>Funcționare fără JavaScript:</strong> textul site-ului rămâne vizibil; pentru rezervare, este afișat numărul de telefon.</li>
+        </ul>
+      </section>
+
+      <section id="limitari" aria-labelledby="h-limitari">
+        <h2 id="h-limitari">4. Limitări cunoscute</h2>
+        <ul>
+          <li><strong>Plățile prin Wix:</strong> pagina de abonamente și paginile cărților sunt deocamdată pe platforma Wix. Nu putem controla complet accesibilitatea lor; Wix are propria declarație de accesibilitate.</li>
+          <li><strong>Înregistrările video:</strong> înregistrările ședințelor sunt găzduite pe Wix. Este posibil ca unele să nu aibă subtitrări sau transcrieri.</li>
+          <li><strong>Materiale PDF:</strong> unele materiale educaționale descărcabile (PDF) pot să nu fie complet accesibile cititoarelor de ecran.</li>
+          <li><strong>Ședințele live pe Zoom:</strong> accesibilitatea lor depinde de aplicația Zoom.</li>
+        </ul>
+        <!-- DE VERIFICAT: dacă înregistrările video au sau nu subtitrări/transcrieri și dacă PDF-urile sunt etichetate (tagged PDF). Formulările de mai sus sunt prudente („este posibil”, „pot să nu”), pentru că nu au fost verificate fișier cu fișier. -->
+        <p>Dacă ai nevoie de un material într-un alt format (de exemplu textul unei povești sau al unei lecții), spune-ne și încercăm să ți-l oferim.</p>
+      </section>
+
+      <section id="compatibilitate" aria-labelledby="h-compat">
+        <h2 id="h-compat">5. Compatibilitate</h2>
+        <p>Site-ul este gândit să funcționeze în versiunile actuale ale browserelor Chrome, Firefox, Safari și Edge, pe calculator și pe telefon, împreună cu tehnologiile de asistență obișnuite (cititoare de ecran, mărire, comenzi de la tastatură).</p>
+        <p>Paginile sunt construite cu HTML, CSS și JavaScript, fără module suplimentare de instalat.</p>
+      </section>
+
+      <section id="evaluare" aria-labelledby="h-evaluare">
+        <h2 id="h-evaluare">6. Cum am evaluat</h2>
+        <p>Accesibilitatea a fost verificată prin autoevaluare: teste automate rulate în timpul dezvoltării (contrast, etichete, navigare cu tastatura, lipsa derulării pe orizontală pe ecrane de telefon și de calculator, comportamentul cu mișcare redusă), plus verificări manuale în browser.</p>
+        <!-- DE VERIFICAT: dacă s-a făcut și un test cu un cititor de ecran real (NVDA, VoiceOver, TalkBack) sau un audit extern. Până atunci, textul spune doar „autoevaluare”. -->
+        <p>Această declarație a fost întocmită pe 10 decembrie 2026.</p>
+      </section>
+
+      <section id="feedback" aria-labelledby="h-feedback">
+        <h2 id="h-feedback">7. Spune-ne dacă ceva nu merge</h2>
+        <p>Dacă întâmpini o problemă de accesibilitate pe site sau ai o sugestie, te rugăm să ne contactezi. Spune-ne pe ce pagină ai întâmpinat problema și ce dispozitiv sau tehnologie de asistență folosești, iar noi revenim cu un răspuns cât mai repede.</p>
+        <div class="contact-box">
+          <strong>Romina Smeu</strong><br>
+          Telefon: <a href="tel:+40757393076">+40 757 393 076</a><br>
+          Adresă: Str. Parcului, Nr. 41, Ziduri, Jud. Buzău, Cod 127720, România
+          <!-- DE VERIFICAT: adresa de email pentru semnalarea problemelor de accesibilitate și un termen de răspuns asumat (de ex. 5 zile lucrătoare), dacă se dorește. -->
+        </div>
+      </section>
+
+      <p><a class="totop" href="#continut">Înapoi sus</a></p>
+    </article>
+  </div>
+</main>
+
+<footer class="foot dark">
+  <div class="wrap">
+    <div class="foot-c">
+      <div class="serif">Romina Smeu</div>
+      <div class="soft">Profesor și Trainer Certificat</div>
+      <div class="soft">Împreună creștem oameni mari</div>
+    </div>
+    <div class="foot-c">
+      <div class="foot-h">Contact</div>
+      <a href="tel:+40757393076">+40 757 393 076</a>
+      <div class="soft">Str. Parcului, Nr. 41, Ziduri, Jud. Buzău, Cod 127720, România</div>
+    </div>
+    <div class="foot-c">
+      <div class="foot-h">Informații</div>
+      <a href="site.html">Pagina principală</a>
+      <a href="confidentialitate.html">Politica de Confidențialitate</a>
+      <a href="accesibilitate.html" aria-current="page">Declarație de Accesibilitate</a>
+      <span class="tiny">© 2026 Romina Smeu. Toate drepturile rezervate</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

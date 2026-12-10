@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politica de Confidențialitate · Părinți și copii de 10</title>
+<meta name="description" content="Cum colectăm, folosim și protejăm datele personale ale părinților și copiilor care folosesc site-ul și programele „Părinți și copii de 10” (Romina Smeu).">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:site_name" content="Părinți și copii de 10">
+<meta property="og:title" content="Politica de Confidențialitate · Părinți și copii de 10">
+<meta name="theme-color" content="#F4E8DF">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B0592B'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23FFFFFF'%3E10%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  DE VERIFICAT (general): textul original de pe Wix (https://www.parintisicopiide10.com/privacy-policy) NU a putut fi
+  preluat la 10.12.2026: domeniul e blocat în mediul de lucru, iar API-ul Wix nu expune conținutul paginilor statice
+  (s-a confirmat doar că pagina „Politica de Confidențialitate” există, id k8l3u). Textul de mai jos este o redactare nouă,
+  pornind de la ce face efectiv site-ul (site.html, portal.html, baza de date). Trebuie comparat cu versiunea Wix și
+  revizuit de o persoană cu pregătire juridică înainte de publicare.
+-->
+<style>
+/* ===== Aceleași jetoane ca în site.html (tema caldă, roz nude + crem) ===== */
+:root {
+  color-scheme: light;
+  --bg: #F8F3EA;
+  --surface: #FFFFFF;
+  --surface-2: #FCF8F2;
+  --line: #EFE4D6;
+  --line-strong: #E2D3C1;
+  --text: #2B211B;          /* 14,2:1 pe --bg */
+  --muted: #6F6053;         /* 5,5:1 pe --bg, 6,0:1 pe alb */
+  --base: #3A2A21;
+  --on-base: #FFFFFF;
+  --deep: #F4E8DF;
+  --on-deep: #2B211B;
+  --terra: #D9A396;
+  --terra-light: #8C5047;   /* ≥4,5:1 pe --deep */
+  --terra-btn: #E8BFB3;
+  --terra-btn-hover: #DFAD9F;
+  --terra-pal: #F8E7E2;
+  --peach: #F6E3DC;
+  --sage: #879477;
+  --sage-pal: #E8EDE0;
+  --sage-ink: #5B6A4C;
+  --shadow: 42, 33, 27;
+  --maxw: 1360px;
+  --gutter: clamp(20px, 5vw, 56px);
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--text); background: var(--surface); overflow-wrap: anywhere; overflow-x: hidden; }
+h1, h2, h3 { letter-spacing: -.01em; font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+svg { display: block; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#continut:focus { outline: none; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--base); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.skip:focus { top: 12px; }
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }
+.dark { background: var(--deep); color: var(--on-deep); }
+.serif { font-family: var(--serif); font-weight: 600; }
+
+/* ===== Antet (ca în site.html) ===== */
+.top { position: relative; padding-block: clamp(28px, 5vw, 56px); }
+.top .wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; border-radius: 12px; }
+.logo10 { width: 40px; height: 40px; border-radius: 10px; background: var(--terra-btn); color: var(--base); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 19px; flex: none; }
+.brand-txt { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.brand-name { font-family: var(--serif); font-weight: 600; font-size: 20px; }
+.brand-sub { font-size: 12px; font-weight: 600; opacity: .85; }
+.back { position: absolute; top: 16px; left: var(--gutter); display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(58, 42, 33, .35); color: var(--base); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
+.back:hover { background: var(--terra-btn); border-color: var(--terra-btn); }
+.back svg { flex: none; }
+@media (max-width: 720px) {
+  .back { position: static; align-self: flex-start; margin: -14px 0 -6px; }
+}
+.eyebrow { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--base); display: flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ""; width: 28px; height: 3px; background: var(--terra); display: inline-block; flex: none; }
+.top h1 { font-size: clamp(32px, 5.2vw, 56px); line-height: 1.08; color: var(--base); max-width: 900px; }
+.updated { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong); font-size: 14px; font-weight: 700; color: var(--text); }
+.updated svg { color: var(--terra-light); flex: none; }
+
+/* ===== Conținut lung ===== */
+.doc { background: var(--bg); padding-block: clamp(36px, 6vw, 72px); }
+.doc .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; justify-items: center; }
+.toc, .article { width: 100%; max-width: 780px; min-width: 0; }
+.toc { background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.toc h2 { font-family: var(--sans); font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--base); margin-bottom: 10px; }
+.toc ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; }
+.toc a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+.toc a:hover { color: var(--terra-light); border-bottom-color: var(--terra); }
+@media (min-width: 1100px) {
+  .doc .wrap { grid-template-columns: 280px minmax(0, 780px); justify-content: center; align-items: start; gap: 48px; justify-items: stretch; }
+  .toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; }
+}
+.article { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: clamp(22px, 4.5vw, 52px); box-shadow: 0 10px 30px rgba(var(--shadow), .05); font-size: 17px; line-height: 1.7; }
+.article > * + * { margin-top: 16px; }
+.article section { scroll-margin-top: 24px; }
+.article section + section { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+.article section > * + * { margin-top: 14px; }
+.article h2 { font-size: clamp(23px, 3vw, 30px); line-height: 1.2; color: var(--base); }
+.article h3 { font-size: 19px; line-height: 1.3; color: var(--base); margin-top: 22px; }
+.article ul, .article ol { margin-bottom: 0; padding-left: 24px; }
+.article li + li { margin-top: 6px; }
+.article a { color: var(--base); font-weight: 600; text-decoration: underline; text-decoration-color: var(--terra); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.article a:hover { color: var(--terra-light); }
+.intro { font-size: 18.5px; line-height: 1.65; }
+.note { background: var(--terra-pal); border-left: 4px solid var(--terra); border-radius: 12px; padding: 16px 18px; font-size: 16px; line-height: 1.6; }
+.note strong { color: var(--base); }
+.cards { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.cards li { margin: 0 !important; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: 15.5px; line-height: 1.55; }
+.cards li strong { display: block; font-family: var(--serif); font-weight: 600; font-size: 18px; color: var(--base); margin-bottom: 4px; }
+.cards .tag { display: inline-block; margin-top: 8px; padding: 2px 10px; border-radius: 999px; background: var(--sage-pal); color: var(--sage-ink); font-size: 13px; font-weight: 700; }
+.contact-box { background: var(--deep); border-radius: 14px; padding: 18px 20px; line-height: 1.6; }
+.totop { display: inline-flex; align-items: center; gap: 6px; margin-top: 36px !important; font-size: 15px; }
+
+/* ===== Subsol (ca în site.html) ===== */
+.foot { padding-block: clamp(40px, 6vw, 64px); }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px 48px; }
+.foot-c { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; }
+.foot-c .serif { font-size: 24px; }
+.foot .soft { opacity: .9; }
+.foot .tiny { opacity: .75; font-size: 14px; }
+.foot-h { font-weight: 800; }
+.foot a { color: var(--base); text-underline-offset: 3px; }
+.foot a:hover { color: var(--terra-light); }
+.foot a[aria-current="page"] { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .back, .toc, .skip, .totop { display: none !important; }
+  .doc, .article { background: #fff; border: 0; box-shadow: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#continut">Sari la conținut</a>
+
+<header class="top dark">
+  <div class="wrap">
+    <a class="back" href="site.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Înapoi la site</a>
+    <a class="brand" href="site.html" aria-label="Părinți și copii de 10, pagina principală">
+      <span class="logo10" aria-hidden="true">10</span>
+      <span class="brand-txt">
+        <span class="brand-name">Părinți și copii de 10</span>
+        <span class="brand-sub">Romina Smeu · Profesor și Trainer Certificat</span>
+      </span>
+    </a>
+    <div class="eyebrow">Informații legale</div>
+    <h1>Politica de Confidențialitate</h1>
+    <p class="updated"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Ultima actualizare: 10 decembrie 2026</p>
+  </div>
+</header>
+
+<main id="continut" class="doc" tabindex="-1">
+  <div class="wrap">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 id="toc-title">Cuprins</h2>
+      <ol>
+        <li><a href="#cine-suntem">Cine suntem</a></li>
+        <li><a href="#ce-date">Ce date colectăm</a></li>
+        <li><a href="#copii">Datele copiilor</a></li>
+        <li><a href="#scopuri">De ce folosim datele și pe ce bază</a></li>
+        <li><a href="#furnizori">Cu cine lucrăm (furnizori)</a></li>
+        <li><a href="#transferuri">Transferuri în afara UE</a></li>
+        <li><a href="#pastrare">Cât timp păstrăm datele</a></li>
+        <li><a href="#cookie">Cookie-uri și stocare în browser</a></li>
+        <li><a href="#securitate">Cum protejăm datele</a></li>
+        <li><a href="#drepturi">Drepturile tale</a></li>
+        <li><a href="#contact">Cum ne contactezi</a></li>
+        <li><a href="#modificari">Modificări ale acestei politici</a></li>
+      </ol>
+    </nav>
+
+    <article class="article" aria-label="Textul politicii">
+      <p class="intro">Confidențialitatea familiilor care ni se alătură este importantă pentru noi. Această politică explică, pe înțelesul tuturor, ce date personale colectăm prin site-ul „Părinți și copii de 10” și prin contul de părinte, de ce le folosim, cui le transmitem și ce drepturi ai, conform Regulamentului (UE) 2016/679 privind protecția datelor (GDPR).</p>
+
+      <div class="note"><strong>Pe scurt:</strong> cerem doar datele de care avem nevoie ca să te contactăm și să-ți oferim ședințele și materialele. Nu vindem datele și nu le folosim pentru publicitate. Site-ul este găzduit pe Vercel, datele sunt păstrate în Supabase, pe servere din Uniunea Europeană, iar plățile se fac deocamdată tot prin platforma Wix.</div>
+
+      <section id="cine-suntem" aria-labelledby="h-cine">
+        <h2 id="h-cine">1. Cine suntem</h2>
+        <p>Operatorul datelor tale personale este <strong>Romina Smeu</strong>, profesor și trainer certificat, care organizează programele „Părinți și copii de 10” și Clubul de Poveste.</p>
+        <!-- DE VERIFICAT: forma juridică a operatorului (persoană fizică autorizată, întreprindere individuală, SRL etc.), denumirea exactă, CUI și numărul de înregistrare la Registrul Comerțului. Nu le cunoaștem; trebuie completate aici. -->
+        <div class="contact-box">
+          Adresă: Str. Parcului, Nr. 41, Ziduri, Jud. Buzău, Cod 127720, România<br>
+          Telefon: <a href="tel:+40757393076">+40 757 393 076</a>
+          <!-- DE VERIFICAT: adresa de email la care se trimit cererile privind datele personale (nu apare nicăieri pe site-ul nou). -->
+        </div>
+        <!-- DE VERIFICAT: dacă există un responsabil cu protecția datelor (DPO) desemnat. Pentru o activitate de această mărime, de obicei nu este obligatoriu, dar trebuie confirmat. -->
+      </section>
+
+      <section id="ce-date" aria-labelledby="h-date">
+        <h2 id="h-date">2. Ce date colectăm</h2>
+        <h3>Când rezervi prima ședință gratuită</h3>
+        <p>Formularul de pe pagina principală cere: <strong>numele și prenumele</strong>, <strong>numărul de telefon</strong> și <strong>adresa de email</strong>. Le folosim ca să te sunăm și să stabilim împreună prima ședință. Formularul nu cere datele copilului; acestea se discută la telefon.</p>
+        <h3>Când ai un cont de părinte</h3>
+        <p>Pentru membrii abonați păstrăm: numele părintelui, adresa de email, numărul de telefon, prenumele și vârsta copiilor (ca să alegem grupa potrivită: 4–7, 8–11 sau 12+ ani), abonamentul ales și starea lui, istoricul plăților (sumă, dată, abonament sau carte cumpărată) și progresul la lecțiile din program.</p>
+        <h3>Când plătești</h3>
+        <p>Abonamentele și cărțile se plătesc deocamdată prin platforma Wix. Datele cardului sunt introduse și prelucrate de Wix și de procesatorul său de plăți; noi nu vedem și nu păstrăm datele cardului. Primim doar confirmarea plății: ce ai cumpărat, suma, data și starea plății.</p>
+        <h3>Când ne scrii sau participi la ședințe</h3>
+        <p>Păstrăm mesajele trimise prin formularele de contact. Ședințele săptămânale au loc live pe Zoom, iar membrii au acces la înregistrări ale întâlnirilor, pe care le pot revedea.</p>
+        <!-- DE VERIFICAT: care ședințe sunt înregistrate, dacă în înregistrări apar copiii (imagine, voce, nume), pe ce temei se face înregistrarea (consimțământul părintelui?) și cine are acces la ele. Textul de mai sus spune doar ce scrie deja pe site („Întâlniri înregistrate”). -->
+        <h3>Date tehnice</h3>
+        <p>Când vizitezi site-ul, serverul de găzduire primește automat date tehnice obișnuite, cum ar fi adresa IP, tipul de browser și pagina accesată. Acestea sunt folosite pentru funcționarea și securitatea site-ului. Nu folosim instrumente de analiză a traficului și nici pixeli de publicitate pe site.</p>
+        <!-- DE VERIFICAT: dacă pe proiectul Vercel sunt activate Vercel Web Analytics / Speed Insights; codul site-ului nu le include, dar setările din panoul Vercel nu au putut fi verificate. -->
+      </section>
+
+      <section id="copii" aria-labelledby="h-copii">
+        <h2 id="h-copii">3. Datele copiilor</h2>
+        <p>Programele noastre sunt pentru copii, dar contul și toate datele sunt gestionate de părinte. Datele copiilor (prenume și vârstă) ne sunt date de părinte sau de tutorele legal și le folosim doar pentru organizarea grupelor și a ședințelor. Nu cerem copiilor să-și creeze conturi și nu le cerem date direct.</p>
+        <p>Dacă afli că un copil ne-a trimis date fără acordul tău, scrie-ne sau sună-ne și le ștergem.</p>
+      </section>
+
+      <section id="scopuri" aria-labelledby="h-scopuri">
+        <h2 id="h-scopuri">4. De ce folosim datele și pe ce bază</h2>
+        <ul>
+          <li><strong>Ca să te contactăm după o cerere de rezervare</strong>: pentru demersuri făcute la cererea ta înainte de un eventual abonament (art. 6 alin. (1) lit. b) GDPR).</li>
+          <li><strong>Ca să-ți oferim ședințele, materialele și contul de părinte</strong>: pentru executarea abonamentului sau a cumpărării (art. 6 alin. (1) lit. b) GDPR).</li>
+          <li><strong>Ca să ținem evidența plăților</strong>: pentru îndeplinirea obligațiilor legale financiar-contabile (art. 6 alin. (1) lit. c) GDPR).</li>
+          <li><strong>Ca să protejăm site-ul</strong> împotriva trimiterilor automate (spam) și a abuzurilor: pe baza interesului nostru legitim (art. 6 alin. (1) lit. f) GDPR).</li>
+          <li><strong>Ca să-ți trimitem noutăți prin email</strong>, doar dacă ți-ai dat acordul: pe baza consimțământului (art. 6 alin. (1) lit. a) GDPR), pe care îl poți retrage oricând.</li>
+        </ul>
+        <!-- DE VERIFICAT: dacă se mai trimit campanii de email (pe Wix existau 6 campanii) și prin ce serviciu, după mutarea de pe Wix; dacă nu, eliminați ultimul punct. -->
+        <p>Nu luăm decizii automate cu efecte juridice asupra ta și nu facem profilare.</p>
+      </section>
+
+      <section id="furnizori" aria-labelledby="h-furnizori">
+        <h2 id="h-furnizori">5. Cu cine lucrăm (furnizori)</h2>
+        <p>Nu vindem și nu închiriem datele tale. Le transmitem doar furnizorilor care ne ajută să funcționăm, care le prelucrează în numele nostru și după instrucțiunile noastre:</p>
+        <ul class="cards">
+          <li><strong>Vercel</strong>Găzduirea site-ului și a contului de părinte (paginile pe care le vezi).<span class="tag">găzduire</span></li>
+          <li><strong>Supabase</strong>Baza de date și autentificarea în contul de părinte. Datele sunt păstrate pe servere din Uniunea Europeană (Irlanda).<span class="tag">date în UE</span></li>
+          <li><strong>Wix</strong>Deocamdată: plata abonamentelor și a cărților, precum și găzduirea înregistrărilor video ale lecțiilor.<span class="tag">plăți</span></li>
+          <li><strong>Zoom</strong>Ședințele live săptămânale.<span class="tag">ședințe online</span></li>
+          <li><strong>Google Fonts</strong> și <strong>jsDelivr</strong>Livrarea fonturilor și a unei biblioteci de cod folosite de pagini; browserul tău le transmite adresa IP când le descarcă.<span class="tag">resurse tehnice</span></li>
+        </ul>
+        <p>Putem dezvălui date și autorităților, atunci când legea ne obligă.</p>
+        <!-- DE VERIFICAT: existența acordurilor de prelucrare a datelor (DPA) cu fiecare furnizor; dacă se folosește și alt serviciu (de ex. pentru email sau facturare) care trebuie adăugat în listă. -->
+      </section>
+
+      <section id="transferuri" aria-labelledby="h-transferuri">
+        <h2 id="h-transferuri">6. Transferuri în afara Uniunii Europene</h2>
+        <p>Baza de date este în Uniunea Europeană. Unii furnizori (de exemplu Vercel, Wix, Zoom sau Google) sunt companii cu sediul în afara Spațiului Economic European și pot prelucra unele date și în afara acestuia. În aceste situații, transferul se face doar cu garanțiile prevăzute de GDPR, cum ar fi deciziile de adecvare ale Comisiei Europene sau clauzele contractuale standard.</p>
+        <!-- DE VERIFICAT: mecanismul de transfer folosit concret de fiecare furnizor (EU-US Data Privacy Framework, clauze contractuale standard), regiunea în care Vercel servește și înregistrează cererile pentru acest proiect. -->
+      </section>
+
+      <section id="pastrare" aria-labelledby="h-pastrare">
+        <h2 id="h-pastrare">7. Cât timp păstrăm datele</h2>
+        <ul>
+          <li><strong>Cererile de rezervare</strong> care nu devin abonament: doar cât este nevoie ca să te contactăm și să răspundem cererii.</li>
+          <li><strong>Datele din contul de părinte</strong>: cât timp ai un abonament activ și, după încheierea lui, o perioadă limitată, ca să te putem ajuta dacă revii.</li>
+          <li><strong>Evidența plăților</strong>: cât timp ne obligă legislația financiar-contabilă.</li>
+        </ul>
+        <!-- DE VERIFICAT: durate concrete pentru fiecare categorie (de ex. câte luni păstrăm o cerere de rezervare neconvertită; câți ani după încheierea abonamentului; termenul legal de arhivare a documentelor contabile conform Legii contabilității nr. 82/1991 și normelor în vigoare). Nu au fost stabilite încă. -->
+        <p>După aceste perioade, datele sunt șterse sau anonimizate.</p>
+      </section>
+
+      <section id="cookie" aria-labelledby="h-cookie">
+        <h2 id="h-cookie">8. Cookie-uri și stocare în browser</h2>
+        <p>Pagina principală a site-ului nu setează cookie-uri și nu folosește instrumente de urmărire.</p>
+        <p>Contul de părinte folosește spațiul de stocare local al browserului (localStorage) doar pentru lucruri strict necesare: ca să rămâi autentificat și ca să-ți amintească dacă ai ales tema luminoasă sau întunecată. Aceste informații rămân pe dispozitivul tău și le poți șterge oricând din setările browserului sau prin deconectare.</p>
+        <p>Paginile Wix pe care ajungi când plătești au propriile cookie-uri, descrise în politica de confidențialitate și de cookie-uri a Wix.</p>
+      </section>
+
+      <section id="securitate" aria-labelledby="h-securitate">
+        <h2 id="h-securitate">9. Cum protejăm datele</h2>
+        <ul>
+          <li>Toate paginile sunt servite doar prin conexiune criptată (HTTPS).</li>
+          <li>Accesul la date este limitat pe roluri: formularul public poate doar trimite o cerere nouă și nu poate citi datele altor persoane; fiecare părinte vede doar datele propriei familii; datele tuturor membrilor sunt accesibile doar administratorului.</li>
+          <li>Fișierele private (materiale, documente) sunt păstrate într-un spațiu de stocare privat, cu linkuri de acces temporare.</li>
+        </ul>
+        <p>Niciun sistem nu este complet sigur, dar dacă vom afla de o încălcare a securității datelor care te poate afecta, te vom anunța și vom anunța autoritatea, în condițiile legii.</p>
+      </section>
+
+      <section id="drepturi" aria-labelledby="h-drepturi">
+        <h2 id="h-drepturi">10. Drepturile tale</h2>
+        <p>Conform GDPR, ai dreptul:</p>
+        <ul>
+          <li>să afli ce date avem despre tine și să primești o copie (dreptul de acces);</li>
+          <li>să ceri corectarea datelor greșite sau incomplete (dreptul la rectificare);</li>
+          <li>să ceri ștergerea datelor (dreptul de a fi uitat), cu excepția celor pe care legea ne obligă să le păstrăm;</li>
+          <li>să ceri restricționarea prelucrării;</li>
+          <li>să primești datele într-un format structurat și să le transmiți altui operator (dreptul la portabilitate);</li>
+          <li>să te opui prelucrării bazate pe interesul legitim;</li>
+          <li>să îți retragi oricând consimțământul, fără să fie afectată prelucrarea făcută înainte;</li>
+          <li>să depui o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP), <a href="https://www.dataprotection.ro" rel="noopener noreferrer">www.dataprotection.ro</a>.</li>
+        </ul>
+        <p>Răspundem cererilor în cel mult o lună de la primire, așa cum prevede GDPR. Exercitarea drepturilor este gratuită.</p>
+      </section>
+
+      <section id="contact" aria-labelledby="h-contact">
+        <h2 id="h-contact">11. Cum ne contactezi</h2>
+        <p>Pentru orice întrebare despre datele tale sau ca să-ți exerciți drepturile, ne poți contacta:</p>
+        <div class="contact-box">
+          <strong>Romina Smeu</strong><br>
+          Telefon: <a href="tel:+40757393076">+40 757 393 076</a><br>
+          Adresă: Str. Parcului, Nr. 41, Ziduri, Jud. Buzău, Cod 127720, România
+          <!-- DE VERIFICAT: adăugați aici adresa de email pentru cereri privind datele personale. -->
+        </div>
+      </section>
+
+      <section id="modificari" aria-labelledby="h-modificari">
+        <h2 id="h-modificari">12. Modificări ale acestei politici</h2>
+        <p>Putem actualiza această politică atunci când se schimbă serviciile sau furnizorii noștri (de exemplu, când plățile nu se vor mai face prin Wix). Data ultimei actualizări apare în partea de sus a paginii. Dacă schimbările sunt importante, îi anunțăm pe membri și prin email sau în contul de părinte.</p>
+      </section>
+
+      <p><a class="totop" href="#continut">Înapoi sus</a></p>
+    </article>
+  </div>
+</main>
+
+<footer class="foot dark">
+  <div class="wrap">
+    <div class="foot-c">
+      <div class="serif">Romina Smeu</div>
+      <div class="soft">Profesor și Trainer Certificat</div>
+      <div class="soft">Împreună creștem oameni mari</div>
+    </div>
+    <div class="foot-c">
+      <div class="foot-h">Contact</div>
+      <a href="tel:+40757393076">+40 757 393 076</a>
+      <div class="soft">Str. Parcului, Nr. 41, Ziduri, Jud. Buzău, Cod 127720, România</div>
+    </div>
+    <div class="foot-c">
+      <div class="foot-h">Informații</div>
+      <a href="site.html">Pagina principală</a>
+      <a href="confidentialitate.html" aria-current="page">Politica de Confidențialitate</a>
+      <a href="accesibilitate.html">Declarație de Accesibilitate</a>
+      <span class="tiny">© 2026 Romina Smeu. Toate drepturile rezervate</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -444,7 +444,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
         </div>
         <div class="form-err" id="f-err" role="alert" hidden>Nu am putut trimite cererea acum. Datele tale sunt încă în formular: încearcă din nou peste câteva minute sau sună-ne la <a href="tel:+40757393076">+40&nbsp;757&nbsp;393&nbsp;076</a>.</div>
         <button class="btn btn-terra submit" type="submit" id="f-submit">Rezervă locul</button>
-        <div class="legal">Prin trimitere, ești de acord cu <a href="https://www.parintisicopiide10.com/privacy-policy" data-link="confidentialitate" target="_blank" rel="noopener noreferrer">Politica de Confidențialitate</a>.</div>
+        <div class="legal">Prin trimitere, ești de acord cu <a href="confidentialitate.html" target="_blank" rel="noopener">Politica de Confidențialitate</a>.</div>
       </form>
       <div class="sent" id="sent" hidden>
         <div class="sent-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.6 2.5L10 3.5"/></svg></div>
@@ -768,8 +768,8 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
     </div>
     <div class="foot-c">
       <div class="foot-h">Informații</div>
-      <a href="https://www.parintisicopiide10.com/privacy-policy" data-link="confidentialitate" target="_blank" rel="noopener noreferrer">Politica de Confidențialitate</a>
-      <a href="https://www.parintisicopiide10.com/accessibility-statement" data-link="accesibilitate" target="_blank" rel="noopener noreferrer">Declarație de Accesibilitate</a>
+      <a href="confidentialitate.html">Politica de Confidențialitate</a>
+      <a href="accesibilitate.html">Declarație de Accesibilitate</a>
       <span class="tiny">© 2026 Romina Smeu. Toate drepturile rezervate</span>
     </div>
   </div>
@@ -796,9 +796,9 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
     'carte-60-idei': WIX + '/product-page/60-idei-și-activități-pentru-consolidarea-relației-părinte-copil',                     // 60 RON
     'carte-mama-pilonul-1': WIX + '/product-page/mama-pilonul-1-al-copilului-încrezător',                                        // 50 RON
     'carte-dragoste-de-lectura': WIX + '/product-page/de-la-dezinteres-la-dragoste-de-lectură',                                  // 45 RON
-    'carte-provocarea-30-zile': WIX + '/product-page/provocarea-celor-30-zile',                                                  // 60 RON
-    confidentialitate: WIX + '/privacy-policy',
-    accesibilitate: WIX + '/accessibility-statement'
+    'carte-provocarea-30-zile': WIX + '/product-page/provocarea-celor-30-zile'                                                   // 60 RON
+    /* Politica de Confidențialitate și Declarația de Accesibilitate sunt pagini proprii (confidentialitate.html,
+       accesibilitate.html), legate direct în HTML, nu trec prin LINKS. Linkul din formular se deschide în filă nouă, ca să nu se piardă ce s-a completat. */
   };
 
   /* ============ Supabase (proiectul „Romina DB”), ca în index.html ============
