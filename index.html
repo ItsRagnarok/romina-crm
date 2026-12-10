@@ -21,7 +21,7 @@ p{margin:0;color:var(--muted)}
 .shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
 .sidebar{background:var(--paper);border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:auto}
 .brand{display:flex;gap:10px;align-items:center;padding:4px 6px 22px;font:700 16px/1.15 var(--serif)}
-.brand b{color:var(--pink)}.brand small{display:block;font:600 11px "DM Sans";color:var(--muted);margin-top:3px}
+.brand b{color:var(--pink)}.brand small{display:block;font:600 11px "DM Sans",system-ui,sans-serif;color:var(--muted);margin-top:3px}
 .logo{width:40px;height:40px;border-radius:14px;background:var(--pink-soft);color:var(--pink);display:grid;place-items:center;font:700 20px var(--serif);flex:none}
 nav{display:grid;gap:3px}
 nav button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:10px 11px;border-radius:9px;font-weight:600;color:var(--muted);min-height:42px}
@@ -40,7 +40,7 @@ main{padding:28px 4%;max-width:1400px;width:100%}
 .btn.danger{color:var(--red);border-color:#f1cdc8}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .grid{display:grid;gap:16px}
-.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:20px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));margin-bottom:20px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
 .card h3{margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 button.kpi.link{text-align:left;cursor:pointer;width:100%;transition:transform .15s,box-shadow .15s,border-color .15s}
@@ -76,7 +76,7 @@ td small{display:block;color:var(--muted);font-size:12px}
 .hbar{display:grid;grid-template-columns:110px 1fr 30px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
 .ring{--p:0;width:130px;height:130px;border-radius:50%;background:conic-gradient(var(--pink) calc(var(--p)*1%),#f2e9e0 0);display:grid;place-items:center;flex:none}
 .ring div{width:98px;height:98px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font:700 28px var(--serif);text-align:center}
-.ring small{display:block;font:500 11px "DM Sans";color:var(--muted)}
+.ring small{display:block;font:500 11px "DM Sans",system-ui,sans-serif;color:var(--muted)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal-wrap{grid-template-columns:minmax(0,2fr) minmax(280px,1fr);align-items:start}
 @media(max-width:1150px){.cal-wrap{grid-template-columns:minmax(0,1fr)}}
@@ -114,7 +114,7 @@ td small{display:block;color:var(--muted);font-size:12px}
 .tabs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
 /* abonamente, copii, produse */
 .b-std{background:var(--pink-soft);color:var(--pink-dark)}.b-fam{background:var(--violet-soft);color:var(--violet)}.b-mat{background:var(--blue-soft);color:var(--blue)}.b-trial{background:var(--amber-soft);color:var(--amber)}.b-ebook{background:#f2ece6;color:#5a4a3a}
-.kids{display:grid;gap:3px}.kid{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.kid b{font-weight:600}.kid span{font-size:12px;color:var(--muted)}
+.kids{display:grid;gap:9px;min-width:150px}.kid{display:block;line-height:1.3}.kid b{font-weight:600;display:block}.kid span{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
 .form .lbl{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;margin-bottom:4px}
 .hint{font-size:12px;color:var(--muted);margin-top:6px}.hint.warn{color:var(--amber);font-weight:700}
 .kid-row{display:grid;grid-template-columns:minmax(0,1.4fr) 84px minmax(0,1fr) 36px;gap:8px;align-items:center;margin-bottom:8px}
@@ -127,10 +127,10 @@ td small{display:block;color:var(--muted);font-size:12px}
 .plans{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin-bottom:22px}
 .plan{border-top:5px solid var(--pink);display:flex;flex-direction:column}
 .plan.pl-family{border-top-color:var(--violet)}.plan.pl-materiale{border-top-color:var(--blue)}.plan.pl-trial{border-top-color:var(--amber)}
-.plan .price{font:700 30px var(--serif);margin:8px 0 2px}.plan .price small{font:500 13px "DM Sans";color:var(--muted)}
+.plan .price{font:700 30px var(--serif);margin:8px 0 2px}.plan .price small{font:500 13px "DM Sans",system-ui,sans-serif;color:var(--muted)}
 .plan ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
 .plan .meta{display:flex;justify-content:space-between;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
-.plan ul+.meta,.plan ul~.meta{margin-top:12px}
+.plan ul{margin-bottom:12px}
 .split{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:10px 0 8px;background:#f2e9e0}
 .split i{display:block;height:100%}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}.legend b{color:var(--ink)}
@@ -505,7 +505,7 @@ pages.dashboard=()=>{
   <button class="card kpi link" data-act="kpi" data-v="access"><div class="l">Membri cu acces</div><div class="n">${live.length}</div><div class="s">din ${S.members.length} contacte · Deschide →</div></button>
   <button class="card kpi warn link" data-act="kpi" data-v="expiring"><div class="l">Expiră în 14 zile</div><div class="n">${exp.length}</div><div class="s">${expired.length} deja expirați · Deschide →</div></button>
   <button class="card kpi hot link" data-act="kpi" data-v="bookings"><div class="l">Rezervări noi</div><div class="n">${newB.length}</div><div class="s">la sesiunea gratuită · Deschide →</div></button>
-  <button class="card kpi link" data-act="kpi" data-v="payments"><div class="l">Încasări luna asta</div><div class="n">${ron(monthRevenue())}</div><div class="s">${S.payments.length} plăți în total · Deschide →</div></button>
+  <button class="card kpi link" data-act="kpi" data-v="payments"><div class="l">Încasări luna asta</div><div class="n">${ron(monthRevenue())}</div><div class="s">${nr(S.payments.length,'plată','plăți')} în total · Deschide →</div></button>
   <button class="card kpi link" data-act="kpi" data-v="mastermind"><div class="l">Mastermind</div><div class="n">${S.interest.length}/10</div><div class="s">${S.interest.length>=10?'Gata de pornit! 🎉':'încă '+(10-S.interest.length)+' părinți'} · Deschide →</div></button>
   <button class="card kpi link" data-act="kpi" data-v="campaigns"><div class="l">Donații adunate</div><div class="n">${ron(raisedAll)}</div><div class="s">${S.campaigns.filter(c=>!c.closed).length} campanii active · Deschide →</div></button>
  </div>
@@ -521,9 +521,9 @@ pages.members=()=>{
  const sts=['toate','cu acces','activ','expiră curând','trial','expirat','fără'];
  return `<div class="head"><div><h1>Membri</h1><p>Fiecare familie apare o singură dată, cu toți copiii ei</p></div>
  <div class="pill-row"><button class="btn" data-act="csv">⬇ Export CSV</button><button class="btn primary" data-act="addMember">+ Adaugă membru</button></div></div>
- <div class="tools"><input type="search" id="q" placeholder="Caută părinte, copil, email…" value="${esc(ui.q)}">
+ <div class="tools"><input type="search" id="q" aria-label="Caută membri" placeholder="Caută părinte, copil, email…" value="${esc(ui.q)}">
   <select id="fpl" aria-label="Abonament"><option value="toate">Abonament: toate</option>${Object.keys(PLANS).map(k=>`<option value="${k}" ${ui.plan===k?'selected':''}>${PLANS[k]}</option>`).join('')}</select>
-  <select id="fs" aria-label="Stare">${sts.map(s=>`<option ${ui.status===s?'selected':''}>${s}</option>`).join('')}</select>
+  <select id="fs" aria-label="Stare">${sts.map(s=>`<option value="${s}" ${ui.status===s?'selected':''}>${s==='toate'?'Stare: toate':s}</option>`).join('')}</select>
   <select id="fg" aria-label="Grupă"><option value="toate">Toate grupele</option>${[1,2,3].map(g=>`<option value="${g}" ${ui.group==g?'selected':''}>${GROUPS[g]}</option>`).join('')}</select>
   <select id="fp" aria-label="Program"><option value="">Toate programele</option>${PROGRAMS_BASE.map(p=>`<option value="${p.id}" ${ui.prog===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
  <div class="tbl-wrap"><table><thead><tr><th>Părinte</th><th>Copii</th><th>Abonament</th><th>Acces până la</th><th>Stare</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>`};
@@ -532,7 +532,7 @@ function memberRows(){
  const rows=S.members.filter(m=>(!q||[m.parent,...kids(m).map(c=>c.name),m.email,m.phone].join(' ').toLowerCase().includes(q))&&(ui.status==='toate'||(ui.status==='cu acces'?isLive(m):status(m)===ui.status))&&(ui.plan==='toate'||m.plan===ui.plan)&&(ui.group==='toate'||inGroup(m,ui.group))&&(!ui.prog||m.program===ui.prog)).sort((a,b)=>a.parent.localeCompare(b.parent,'ro'));
  return rows.map(m=>{const st=status(m),pt=planPriceTxt(m.plan);return `<tr><td><b>${esc(m.parent)}</b><small>${esc(m.email)}${m.phone?' · '+esc(m.phone):''}</small></td>
   <td><div class="kids">${kids(m).map(c=>`<div class="kid"><b>${esc(c.name)}</b><span>${c.age!==''&&c.age!=null?c.age+' ani · ':''}${kidGroup(c.age)}</span></div>`).join('')||'—'}</div></td>
-  <td>${planBadge(m.plan)}${pt?`<small>${pt}</small>`:''}${m.program?`<small>${esc(programName(m.program))}</small>`:''}</td><td>${fmt(m.expires)}</td><td>${badge(st,STATUS_B[st])}</td><td><div class="row-actions"><button class="btn sm" data-act="pay" data-id="${m.id}">+ Plată</button><button class="btn sm" data-act="editMember" data-id="${m.id}">Editează</button><button class="btn sm danger" data-act="delMember" data-id="${m.id}">✕</button></div></td></tr>`}).join('')||`<tr><td colspan="6" class="empty">Niciun membru găsit.</td></tr>`}
+  <td>${planBadge(m.plan)}${pt?`<small>${pt}</small>`:''}${m.program?`<small>${esc(programName(m.program))}</small>`:''}</td><td>${fmt(m.expires)}</td><td>${badge(st,STATUS_B[st])}</td><td><div class="row-actions"><button class="btn sm" data-act="pay" data-id="${m.id}">+ Plată</button><button class="btn sm" data-act="editMember" data-id="${m.id}">Editează</button><button class="btn sm danger" data-act="delMember" aria-label="Șterge ${esc(m.parent)}" data-id="${m.id}">✕</button></div></td></tr>`}).join('')||`<tr><td colspan="6" class="empty">Niciun membru găsit.</td></tr>`}
 const kidRow=(c={})=>`<div class="kid-row"><input name="cname" placeholder="Prenume" value="${esc(c.name)}" required aria-label="Prenumele copilului"><input name="cage" type="number" min="3" max="16" placeholder="Vârsta" value="${esc(c.age)}" required aria-label="Vârsta copilului"><span class="kid-grp">${kidGroup(c.age)}</span><button type="button" class="btn sm danger" data-kid-del aria-label="Șterge copilul" title="Șterge copilul">✕</button></div>`;
 function memberForm(m={}){
  const progOpts=[['','— fără —'],...PROGRAMS_BASE.map(p=>[p.id,p.name])];
@@ -571,7 +571,7 @@ function payForm(memberId,opt={}){
  const defPlan=m=>PAID_PLANS.includes(m?.plan)?m.plan:m&&kids(m).length>1?'family':'standard';
  // fără membru dat, nu preselectăm pe nimeni (altfel plata ar ajunge ușor la familia greșită)
  const mode0=opt.mode==='produs'?'produs':'abonament',plan0=defPlan(cur),pid0=opt.productId||books[0]?.id||'';
- const pOpt=k=>{const v=planPrice(k);return `${PLANS[k]}${v==null?'':' · '+ron(v)+' / lună'}`};
+ const pOpt=k=>{const v=planPrice(k);return `${PLANS[k]}${v==null?'':' · '+ron(v)}`};
  const price0=mode0==='produs'?prodPrice(pid0):planPrice(plan0);
  modal('Încasare nouă',[
   {type:'html',full:1,html:`<div class="seg" role="group" aria-label="Tipul încasării"><button type="button" data-mode="abonament">Abonament</button><button type="button" data-mode="produs">Produs (ebook)</button></div><input type="hidden" name="kind" value="${mode0}">`},
@@ -698,7 +698,7 @@ pages.content=()=>{
 
 pages.campaigns=()=>`<div class="head"><div><h1>Ajută un copil să participe</h1><p>Campanii publice de donații · maximum 1.000 RON per copil</p></div><button class="btn primary" data-act="addCamp">+ Campanie nouă</button></div>
  <div class="grid camp-grid">${S.campaigns.map(c=>{const r=raised(c),p=Math.min(100,r/c.goal*100);return `<div class="card"><h3>${esc(c.child)} ${c.closed?badge('încheiată','b-green'):r>=c.goal?badge('obiectiv atins','b-green'):badge('activă','b-pink')}</h3><p style="margin-bottom:14px">${esc(c.story)}</p>
-  <div class="amount">${ron(r)} <small style="font:400 14px 'DM Sans';color:var(--muted)">din ${ron(c.goal)}</small></div>
+  <div class="amount">${ron(r)} <small style="font:400 14px 'DM Sans',system-ui,sans-serif;color:var(--muted)">din ${ron(c.goal)}</small></div>
   <div class="progbar"><div class="bar"><i style="width:${p}%"></i></div></div><p style="font-size:13px">${r>=c.goal?'Suma a fost strânsă 🎉':`Mai sunt de strâns <b>${ron(c.goal-r)}</b> · ${c.donations.length} donatori`}</p>
   <div class="list" style="margin-top:12px">${c.donations.slice().reverse().slice(0,3).map(d=>`<div class="item" style="padding:6px 0"><span>${esc(d.donor)}</span><b>${ron(d.amount)}</b></div>`).join('')}</div>
   <div class="pill-row" style="margin-top:14px"><button class="btn sm primary" data-act="addDon" data-id="${c.id}" ${r>=c.goal?'disabled':''}>+ Donație</button><button class="btn sm" data-act="toggleCamp" data-id="${c.id}">${c.closed?'Redeschide':'Încheie'}</button><button class="btn sm danger" data-act="delCamp" data-id="${c.id}">✕</button></div></div>`}).join('')||'<div class="card empty">Nicio campanie.</div>'}</div>
@@ -721,14 +721,14 @@ pages.products=()=>{
   <ul>${PLAN_FEATS.trial.map(t=>`<li>${t}</li>`).join('')}</ul>
   <div class="meta"><span>În probă acum</span><b>${trial}</b></div></div></div>
  <h3 style="margin-bottom:10px">Ebook-uri (importate din Wix)</h3>
- <div class="tbl-wrap"><table><thead><tr><th>Ebook</th><th style="text-align:right">Preț</th><th style="text-align:right">Vândute</th><th style="text-align:right">Încasat</th><th>Pe site</th><th></th></tr></thead><tbody>${books.map(({p,n,sum})=>`<tr><td><b>${esc(p.name)}</b>${p.description?`<small>${esc(snip(p.description))}</small>`:''}</td><td style="text-align:right;white-space:nowrap">${priceTxt(p.price)}</td><td style="text-align:right">${n}</td><td style="text-align:right;white-space:nowrap">${ron(sum)}</td><td>${p.visible?badge('vizibil','b-green'):badge('ascuns')}</td>
-  <td><div class="row-actions"><button class="btn sm primary" data-act="sellProduct" data-id="${p.id}">+ Vânzare</button><button class="btn sm" data-act="editProduct" data-id="${p.id}">Editează</button><button class="btn sm danger" data-act="delProduct" data-id="${p.id}" aria-label="Șterge ${esc(p.name)}">✕</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Niciun ebook.</td></tr>'}</tbody></table></div>
+ <div class="tbl-wrap"><table><thead><tr><th>Ebook</th><th style="text-align:right">Preț</th><th style="text-align:right">Vândute</th><th style="text-align:right">Încasat</th><th>În CRM</th><th></th></tr></thead><tbody>${books.map(({p,n,sum})=>`<tr><td><b>${esc(p.name)}</b>${p.description?`<small>${esc(snip(p.description))}</small>`:''}</td><td style="text-align:right;white-space:nowrap">${priceTxt(p.price)}</td><td style="text-align:right">${n}</td><td style="text-align:right;white-space:nowrap">${ron(sum)}</td><td>${p.visible?badge('afișat','b-green'):badge('ascuns')}</td>
+  <td><div class="row-actions"><button class="btn sm primary" data-act="sellProduct" data-id="${p.id}">+ Vânzare</button><button class="btn sm" data-act="editProduct" data-id="${p.id}">Editează</button><button class="btn sm danger" data-act="delProduct" data-id="${p.id}" aria-label="Șterge ${esc(p.name)}">✕</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Niciun ebook încă. <button class="btn sm" data-act="addProduct">+ Adaugă un ebook</button></td></tr>'}</tbody></table></div>
  <div class="note" style="margin-top:16px">Modificările de aici rămân în CRM: nu schimbă prețurile sau produsele de pe site-ul Wix. Încasările deja înregistrate își păstrează suma.</div>`};
 function productForm(p={}){
  modal(p.id?'Editează produsul':'Ebook nou',[
   {k:'name',label:'Nume',req:1,full:1},
   {k:'price',label:'Preț (RON)',type:'number',min:0,step:'0.01',req:1},
-  {k:'visible',label:'Pe site',type:'select',opts:[['1','vizibil'],['0','ascuns']]},
+  {k:'visible',label:'La vânzări (lista din CRM)',type:'select',opts:[['1','afișat'],['0','ascuns']]},
   {k:'description',label:'Descriere scurtă',type:'textarea',full:1}],{...p,visible:p.visible===false?'0':'1'},o=>{
   const v={name:o.name.trim(),price:+o.price,visible:o.visible==='1',description:o.description.trim()};
   if(p.id){Object.assign(p,v);commit('Produs actualizat: '+v.name)}
@@ -759,15 +759,15 @@ pages.payments=()=>{
  const month=new Date().toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
  return `<div class="head"><div><h1>Încasări</h1><p><span style="text-transform:capitalize">${month}</span> · total înregistrat: <b>${ron(total)}</b></p></div><button class="btn primary" data-act="pay">+ Încasare</button></div>
  <div class="grid kpis">
-  <div class="card kpi"><div class="l">Total luna asta</div><div class="n">${ron(mt)}</div><div class="s">${mon.length} ${mon.length===1?'plată':'plăți'}</div></div>
+  <div class="card kpi"><div class="l">Total luna asta</div><div class="n">${ron(mt)}</div><div class="s">${nr(mon.length,'plată','plăți')}</div></div>
   <div class="card kpi"><div class="l">Din abonamente</div><div class="n">${ron(mt-by.ebook)}</div><div class="s">STANDARD, FAMILY, Materiale</div></div>
-  <div class="card kpi"><div class="l">Din ebook-uri</div><div class="n">${ron(by.ebook)}</div><div class="s">${sold} ${sold===1?'ebook vândut':'ebook-uri vândute'}</div></div></div>
- <div class="card" style="margin-bottom:16px"><h3>Din ce vin banii <small style="font:500 12px 'DM Sans';color:var(--muted)">luna aceasta</small></h3>
+  <div class="card kpi"><div class="l">Din ebook-uri</div><div class="n">${ron(by.ebook)}</div><div class="s">${nr(sold,'ebook vândut','ebook-uri vândute')}</div></div></div>
+ <div class="card" style="margin-bottom:16px"><h3>Din ce vin banii <small style="font:500 12px 'DM Sans',system-ui,sans-serif;color:var(--muted)">luna aceasta</small></h3>
   <div class="split" role="img" aria-label="${esc(parts.map(([k,l])=>l+' '+ron(by[k])).join(', '))}">${mt?parts.map(([k,,c])=>by[k]?`<i style="width:${by[k]/mt*100}%;background:${c}"></i>`:'').join(''):''}</div>
   <div class="legend">${parts.map(([k,l,c])=>`<span><i class="sw" style="background:${c}"></i>${l} <b>${ron(by[k])}</b></span>`).join('')}</div>
   ${mt?'':'<p style="margin-top:8px;font-size:13px">Încă nicio încasare luna aceasta.</p>'}</div>
  <div class="tools"><select id="pt" aria-label="Tip"><option value="toate">Tip: toate</option>${[['abonamente','abonamente'],['ebook-uri','ebook-uri']].map(([v,l])=>`<option value="${v}" ${ui.payType===v?'selected':''}>${l}</option>`).join('')}</select>
-  <input type="search" id="pq" placeholder="Caută…" value="${esc(ui.payq)}"></div>
+  <input type="search" id="pq" aria-label="Caută încasări" placeholder="Caută…" value="${esc(ui.payq)}"></div>
  <div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Cine</th><th>Tip</th><th>Ce</th><th>Metodă</th><th style="text-align:right">Sumă</th><th></th></tr></thead><tbody id="prows">${payRows()}</tbody></table></div>`};
 function payRows(){
  const q=ui.payq.toLowerCase();
@@ -806,7 +806,9 @@ const A={
  editPlanPrice:d=>planPriceForm(d.v),
  delProduct:d=>{const p=S.products.find(x=>x.id===d.id);if(!p||p.kind==='plan')return;
   const n=S.payments.filter(x=>x.productId===p.id).length;
-  confirmBox(`Ștergi produsul „${p.name}”?${n?` Cele ${n} vânzări rămân la Încasări, ca „produs șters”.`:''}`,()=>{S.products=S.products.filter(x=>x.id!==p.id);commit('Produs șters: '+p.name)})},
+  if(n){if(p.visible===false){toast(`„${p.name}” are ${n} vânzări și nu poate fi șters; este deja ascuns.`);return}
+   confirmBox(`„${p.name}” are ${n} vânzări și nu poate fi șters, ca să nu se piardă istoricul încasărilor. Îl ascunzi în schimb?`,()=>{p.visible=false;commit('Produs ascuns: '+p.name)});return}
+  confirmBox(`Ștergi produsul „${p.name}”?`,()=>{S.products=S.products.filter(x=>x.id!==p.id);commit('Produs șters: '+p.name)})},
  delPay:d=>confirmBox('Ștergi această încasare?',()=>{S.payments=S.payments.filter(p=>p.id!==d.id);commit('Încasare ștearsă')}),
  csv:()=>{const h=['Părinte','Email','Telefon','Copii','Nr. copii','Grupe','Abonament','Acces până la','Stare','Sursă','Note'];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -856,7 +858,7 @@ $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target
  let j,raw;try{raw=JSON.parse(await f.text());j=normalize(raw)}catch{}
  if(!j){toast('Fișier invalid');return}
  // backup vechi, fără produse: păstrează produsele de acum (prețurile și ebook-urile din Wix)
- if(!Array.isArray(raw.products)||!raw.products.length)j.products=S.products;
+ if(!Array.isArray(raw.products)||!raw.products.length)j.products=S?S.products:defaultProducts();
  if(CLOUD&&!confirm('Înlocuiești TOATE datele din baza de date cu cele din backup? Ce nu e în backup se șterge.'))return;
  S=j;commit('Backup încărcat');toast('Backup încărcat')});
 
