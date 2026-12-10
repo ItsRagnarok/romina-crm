@@ -11,6 +11,10 @@
 //
 // Siguranță: adminul e verificat cu tokenul LUI (rpc is_crm_admin, ca în CRM); emailul vine din members
 // (nu din cerere); nu se creează/resetează niciodată contul unui email din crm_admins; parola nu se loghează.
+// Legătura cont → familie: app_metadata { portal: 'parinte', member_id } (pusă la create ȘI la reset; utilizatorul
+// nu o poate schimba). Baza de date (my_member_id) cere în plus ca emailul contului să fie cel al familiei.
+// Un email folosit la mai multe familii e refuzat (409 duplicate_email); un cont existent care NU a fost creat
+// din CRM (fără app_metadata.portal = 'parinte') nu e atins (409 not_portal). La reset, sesiunile vechi se închid.
 
 export type Env = (name: string) => string | undefined;
 // deno-lint-ignore no-explicit-any
@@ -148,14 +152,26 @@ export function makeHandler(deps: Deps): (req: Request) => Promise<Response> {
         throw new HttpError(409, 'admin_email', 'Emailul acesta este al unui administrator CRM; nu poate fi folosit pentru portalul părinților.');
       }
 
-      // 4. contul existent (după email), prin funcția admin_find_auth_user (doar service_role)
-      const { data: existingId, error: findErr } = await admin.rpc('admin_find_auth_user', { p_email: email });
-      if (findErr) throw new HttpError(500, 'server', 'Nu am putut verifica dacă familia are deja cont. Încearcă din nou.');
+      // 4. câte familii au emailul acesta și contul Auth existent, prin admin_portal_lookup (doar service_role)
+      const { data: lookup, error: findErr } = await admin.rpc('admin_portal_lookup', { p_email: email });
+      if (findErr || !lookup || typeof lookup !== 'object') {
+        throw new HttpError(500, 'server', 'Nu am putut verifica dacă familia are deja cont. Încearcă din nou.');
+      }
+      if (Number(lookup.members) > 1) {
+        throw new HttpError(409, 'duplicate_email',
+          'Emailul acesta apare la mai multe familii în CRM. Corectează întâi emailul în fișe, ca fiecare familie să aibă adresa ei.');
+      }
+      const existingId: string | null = typeof lookup.user_id === 'string' && lookup.user_id ? lookup.user_id : null;
+      if (existingId && lookup.portal !== 'parinte') {
+        throw new HttpError(409, 'not_portal',
+          'Pentru acest email există deja un cont care nu a fost creat din CRM pentru portal. Verifică-l în Supabase (Authentication → Users) înainte să dai acces.');
+      }
+      const appMetadata = { portal: 'parinte', member_id: memberId };
 
       const password = generatePassword(rand);
       if (action === 'create') {
         if (existingId) throw new HttpError(409, 'exists', 'Există deja un cont de portal pentru acest email. Folosește „Resetează parola”.');
-        const { error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { portal: 'parinte' } });
+        const { error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: appMetadata });
         if (error) {
           if (error.code === 'email_exists' || /already (been )?registered|already exists/i.test(error.message ?? '')) {
             throw new HttpError(409, 'exists', 'Există deja un cont de portal pentru acest email. Folosește „Resetează parola”.');
@@ -168,13 +184,24 @@ export function makeHandler(deps: Deps): (req: Request) => Promise<Response> {
       }
 
       if (!existingId) throw new HttpError(404, 'no_account', 'Familia nu are încă un cont de portal. Folosește „Creează cont”.');
-      const { error } = await admin.auth.admin.updateUserById(existingId, { password, email_confirm: true });
+      const { error } = await admin.auth.admin.updateUserById(existingId, { password, email_confirm: true, app_metadata: appMetadata });
       if (error) {
         log(`parent-access: resetarea parolei a eșuat pentru membrul ${memberId}: ${error.message ?? error}`);
         throw new HttpError(500, 'server', 'Supabase nu a putut schimba parola. Încearcă din nou peste câteva minute.');
       }
+      if (lookup.member_id !== memberId) {
+        log(`parent-access: contul a fost legat de membrul ${memberId} (înainte: ${lookup.member_id ?? 'niciunul'})`);
+      }
+      // sesiunile deschise cu parola veche (refresh token-urile) se închid; eșecul nu anulează resetarea
+      const { error: revokeErr } = await admin.rpc('admin_revoke_sessions', { p_user: existingId });
+      if (revokeErr) log(`parent-access: sesiunile vechi nu au putut fi închise pentru membrul ${memberId}: ${revokeErr.message ?? revokeErr}`);
       log(`parent-access: parolă resetată pentru membrul ${memberId}`);
-      return json(200, { ok: true, action, member_id: memberId, email, password, message: 'Parola a fost resetată.' });
+      return json(200, {
+        ok: true, action, member_id: memberId, email, password, sessions_revoked: !revokeErr,
+        message: revokeErr
+          ? 'Parola a fost resetată, dar sesiunile deschise înainte nu au putut fi închise automat.'
+          : 'Parola a fost resetată, iar sesiunile deschise înainte au fost închise.',
+      });
     } catch (e) {
       if (e instanceof HttpError) return fail(e);
       log(`parent-access: eroare neașteptată: ${e instanceof Error ? e.message : String(e)}`);

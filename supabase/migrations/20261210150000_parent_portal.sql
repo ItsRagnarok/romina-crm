@@ -3,8 +3,11 @@
 -- nu schimbă și nu șterge nicio politică „admin full access” și nicio coloană existentă.
 --
 -- Pe scurt:
---   * Un părinte = un cont din Supabase Auth (creat de admin prin funcția parent-access), cu email CONFIRMAT,
---     legat de rândul din members cu același email (fără diferență între litere mari și mici). my_member_id().
+--   * Un părinte = un cont din Supabase Auth creat de admin prin funcția parent-access, cu email CONFIRMAT.
+--     Legătura cont → familie e app_metadata {portal: 'parinte', member_id} (scris doar de parent-access cu
+--     service_role; utilizatorul NU îl poate modifica) ȘI emailul contului = emailul familiei (trim, fără diferență
+--     între litere mari și mici). Un cont din înscriere publică sau cu emailul schimbat nu primește nicio familie.
+--   * is_crm_admin() citește emailul din auth.users (nu din JWT) și nu recunoaște niciodată un cont de portal.
 --   * Părintele NU primește SELECT direct pe members / payments / sessions / program_* / media_files:
 --     citește doar prin funcțiile portal_* (SECURITY DEFINER), care întorc exact câmpurile de care are nevoie
 --     portalul și numai pentru familia lui. Așa nu ajung la el notes, custom_price, source, reminded etc.
@@ -18,7 +21,8 @@
 --   program + Zoom  = acces activ pe plan standard | family | trial
 --   materiale (PDF) = acces activ pe plan materiale
 --   ebook           = o încasare kind = 'produs' cu product_id = offers.id pe familie (member_id) sau pe emailul ei
---                     (buyer_email, când vânzarea nu a fost legată de membru); un ebook cumpărat rămâne al familiei
+--                     (buyer_email, când vânzarea nu a fost legată de membru; doar dacă emailul e al unei singure
+--                     familii, vezi my_buyer_email()); un ebook cumpărat rămâne al familiei
 --                     și după ce expiră abonamentul.
 
 -- ---------- fișierele din wix-media: de ce drept țin ----------
@@ -30,7 +34,10 @@ alter table public.media_files
   add constraint media_files_portal_plan_check check (portal_plan is null or portal_plan in ('materiale', 'program'));
 create index if not exists media_files_storage_path_idx on public.media_files (storage_path);
 create index if not exists media_files_offer_id_idx on public.media_files (offer_id);
-create index if not exists members_email_lower_idx on public.members (lower(email));
+-- emailurile se compară peste tot normalizat: lower(trim(...)) (handler-ul parent-access face la fel)
+drop index if exists public.members_email_lower_idx;
+create index if not exists members_email_norm_idx on public.members (lower(trim(email)));
+create index if not exists payments_buyer_email_norm_idx on public.payments (lower(trim(buyer_email))) where member_id is null;
 
 comment on column public.media_files.portal_plan is
   'portal: materiale = îl primesc familiile cu abonamentul Materiale activ; program = cele cu STANDARD/FAMILY/trial activ; null = doar adminii';
@@ -48,6 +55,60 @@ create table if not exists public.lesson_progress (
 );
 create index if not exists lesson_progress_lesson_id_idx on public.lesson_progress (lesson_id);
 alter table public.lesson_progress enable row level security;
+
+-- ---------- telefonul / numele schimbate din portal nu sunt suprascrise de o copie veche din CRM ----------
+-- CRM-ul (index.html) salvează rândul ÎNTREG al familiei din copia încărcată la deschidere. Dacă părintele și-a
+-- schimbat telefonul între timp și adminul editează altceva la familie, upsert-ul ar pune înapoi telefonul vechi.
+-- update_my_profile() ține minte valorile înlocuite de părinte; un UPDATE din altă parte care ar pune înapoi EXACT
+-- una dintre ele e ignorat pentru acea coloană (restul rândului se salvează normal). O valoare nouă pusă de admin
+-- se salvează și șterge istoricul. Tabelul nu e citit de nimeni în afară de aceste funcții (RLS fără politici).
+create table if not exists public.member_profile_edits (
+  member_id   text primary key references public.members (id) on delete cascade,
+  phone_prev  text[] not null default '{}',   -- telefoanele înlocuite de părinte (cel mult 5, cel mai nou primul)
+  parent_prev text[] not null default '{}',   -- numele înlocuite de părinte
+  edited_at   timestamptz not null default now()
+);
+alter table public.member_profile_edits enable row level security;
+revoke all on public.member_profile_edits from public, anon, authenticated;
+grant all on public.member_profile_edits to service_role;
+
+create or replace function public.members_keep_portal_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  e public.member_profile_edits%rowtype;
+begin
+  if coalesce(current_setting('portal.profile_update', true), '') = '1' then
+    return new;  -- scrierea vine chiar din update_my_profile
+  end if;
+  select * into e from public.member_profile_edits pe where pe.member_id = old.id;
+  if not found then
+    return new;
+  end if;
+  if new.phone is distinct from old.phone then
+    if new.phone = any (e.phone_prev) then
+      new.phone := old.phone;                                   -- copie veche din CRM: păstrăm ce a pus părintele
+    else
+      update public.member_profile_edits pe set phone_prev = '{}' where pe.member_id = old.id;  -- adminul a pus altceva
+    end if;
+  end if;
+  if new.parent is distinct from old.parent then
+    if new.parent = any (e.parent_prev) then
+      new.parent := old.parent;
+    else
+      update public.member_profile_edits pe set parent_prev = '{}' where pe.member_id = old.id;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.members_keep_portal_profile() from public, anon, authenticated;
+drop trigger if exists members_keep_portal_profile on public.members;
+create trigger members_keep_portal_profile before update of phone, parent on public.members
+  for each row execute function public.members_keep_portal_profile();
 
 -- ---------- ajutoare (fără date sensibile: întorc doar id-ul propriu sau da/nu despre propria familie) ----------
 
@@ -71,8 +132,31 @@ as $$
   select case when p_age is null then null when p_age <= 7 then 1 when p_age <= 11 then 2 else 3 end;
 $$;
 
--- familia contului logat: rândul din members cu emailul contului (confirmat). null = cont fără familie.
--- Dacă același email e pe mai multe rânduri, câștigă cel cu accesul cel mai lung, apoi cel mai nou.
+-- ---------- adminul CRM: întărit, pentru că portalul creează conturi Auth pentru persoane din afară ----------
+-- Înainte (init): emailul din JWT era căutat în crm_admins. Acum: emailul contului din auth.users (după auth.uid()),
+-- confirmat, și NICIODATĂ un cont de portal (app_metadata.portal = 'parinte'). Politicile „admin full access” rămân
+-- aceleași (doar funcția pe care o apelează e mai strictă); drepturile de execuție (lock_is_crm_admin) se păstrează.
+create or replace function public.is_crm_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+      from auth.users u
+      join public.crm_admins a on a.email = lower(trim(u.email))
+     where u.id = auth.uid()
+       and u.email_confirmed_at is not null
+       and coalesce(u.raw_app_meta_data ->> 'portal', '') <> 'parinte');
+$$;
+
+-- familia contului logat. null = cont fără familie. Condiții, toate:
+--   * contul a fost creat / resetat de admin prin parent-access: app_metadata.portal = 'parinte' și app_metadata.member_id
+--     (app_metadata nu poate fi schimbat de utilizator, spre deosebire de user_metadata și de email);
+--   * emailul contului e confirmat și e același cu emailul familiei (trim + litere mici): dacă adminul schimbă emailul
+--     familiei în CRM sau părintele își schimbă emailul contului, legătura se taie (nu se mută pe altă familie).
 create or replace function public.my_member_id()
 returns text
 language sql
@@ -82,12 +166,28 @@ set search_path = ''
 as $$
   select m.id
     from auth.users u
-    join public.members m on lower(m.email) = lower(u.email)
+    join public.members m on m.id = (u.raw_app_meta_data ->> 'member_id')
    where u.id = auth.uid()
+     and u.raw_app_meta_data ->> 'portal' = 'parinte'
      and u.email_confirmed_at is not null
      and coalesce(trim(u.email), '') <> ''
-   order by (m.expires is null), m.expires desc, m.created desc, m.id
-   limit 1;
+     and lower(trim(m.email)) = lower(trim(u.email));
+$$;
+
+-- emailul familiei logate, normalizat, DOAR dacă nu mai e pe niciun alt rând din members (altfel null).
+-- Folosit pentru vânzările de ebook-uri nelegate de membru (payments.member_id null, buyer_email): un email
+-- comun mai multor familii (ex. un placeholder din import) nu dă nimănui cumpărăturile celorlalți.
+create or replace function public.my_buyer_email()
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select e.email
+    from (select lower(trim(m.email)) as email from public.members m where m.id = public.my_member_id()) e
+   where e.email <> ''
+     and (select count(*) from public.members m2 where lower(trim(m2.email)) = e.email) = 1;
 $$;
 
 create or replace function public.my_access_active()
@@ -146,7 +246,7 @@ as $$
         on p.kind = 'produs'
        and p.product_id = p_offer_id
        and (p.member_id = m.id
-            or (p.member_id is null and m.email <> '' and lower(p.buyer_email) = lower(m.email)))
+            or (p.member_id is null and lower(trim(p.buyer_email)) = public.my_buyer_email()))
      where m.id = public.my_member_id());
 $$;
 
@@ -235,7 +335,7 @@ as $$
     from public.members m
     join public.payments p
       on p.member_id = m.id
-      or (p.member_id is null and p.kind = 'produs' and m.email <> '' and lower(p.buyer_email) = lower(m.email))
+      or (p.member_id is null and p.kind = 'produs' and lower(trim(p.buyer_email)) = public.my_buyer_email())
     left join public.offers o on o.id = p.product_id
    where m.id = public.my_member_id()
    order by p.date desc, p.id;
@@ -391,7 +491,7 @@ as $$
         from public.payments p
        where p.kind = 'produs' and p.product_id = o.id
          and (p.member_id = m.id
-              or (p.member_id is null and m.email <> '' and lower(p.buyer_email) = lower(m.email)))
+              or (p.member_id is null and lower(trim(p.buyer_email)) = public.my_buyer_email()))
     ) pp on true
    where m.id = public.my_member_id()
      and o.kind = 'ebook'
@@ -443,6 +543,8 @@ declare
   v_phone  text := regexp_replace(trim(coalesce(p_phone, '')), '\s+', ' ', 'g');
   v_parent text := case when p_parent is null then null else regexp_replace(trim(p_parent), '\s+', ' ', 'g') end;
   v_out    jsonb;
+  v_old_phone  text;
+  v_old_parent text;
 begin
   if v_id is null then
     raise exception 'Contul tău nu e legat de o familie din CRM.' using errcode = '42501';
@@ -452,15 +554,30 @@ begin
      or (v_phone <> '' and length(regexp_replace(v_phone, '[^0-9]', '', 'g')) < 6) then
     raise exception 'Numărul de telefon nu e valid. Folosește doar cifre, spații și + ( ) - . /' using errcode = '22023';
   end if;
-  if v_parent is not null and (length(v_parent) < 2 or length(v_parent) > 80 or v_parent ~ '[<>{}]|[[:cntrl:]]') then
+  -- fără < > { }, caractere de control și caractere invizibile / de direcție (U+200B–U+200F, U+202A–U+202E,
+  -- U+2066–U+2069, U+FEFF), care ar putea răsturna afișarea numelui în CRM
+  if v_parent is not null and (length(v_parent) < 2 or length(v_parent) > 80
+                               or v_parent ~ '[<>{}]|[[:cntrl:]]|[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]') then
     raise exception 'Numele trebuie să aibă între 2 și 80 de caractere, fără simboluri speciale.' using errcode = '22023';
   end if;
 
+  select m.phone, m.parent into v_old_phone, v_old_parent from public.members m where m.id = v_id;
+  insert into public.member_profile_edits as pe (member_id, phone_prev, parent_prev)
+  values (v_id,
+          case when v_old_phone is distinct from v_phone then array[v_old_phone] else '{}' end,
+          case when v_parent is not null and v_old_parent is distinct from v_parent then array[v_old_parent] else '{}' end)
+  on conflict (member_id) do update
+     set phone_prev  = (array_remove(excluded.phone_prev || pe.phone_prev, v_phone))[1:5],
+         parent_prev = (array_remove(excluded.parent_prev || pe.parent_prev, coalesce(v_parent, v_old_parent)))[1:5],
+         edited_at   = now();
+
+  perform set_config('portal.profile_update', '1', true);
   update public.members m
      set phone  = v_phone,
          parent = coalesce(v_parent, m.parent)
    where m.id = v_id
   returning jsonb_build_object('phone', m.phone, 'parent', m.parent) into v_out;
+  perform set_config('portal.profile_update', '', true);
   return v_out;
 end;
 $$;
@@ -535,7 +652,8 @@ drop policy if exists "parents read allowed wix-media" on storage.objects;
 create policy "parents read allowed wix-media" on storage.objects for select to authenticated
   using (bucket_id = 'wix-media' and public.can_read_media(name));
 
--- ---------- pentru funcția parent-access (doar service_role): contul Auth după email ----------
+-- ---------- pentru funcția parent-access (doar service_role) ----------
+-- contul Auth după email (păstrată pentru compatibilitate; parent-access folosește admin_portal_lookup)
 create or replace function public.admin_find_auth_user(p_email text)
 returns uuid
 language sql
@@ -555,7 +673,7 @@ do $$
 declare f text;
 begin
   foreach f in array array[
-    'public.ro_today()', 'public.age_group(numeric)', 'public.my_member_id()', 'public.my_access_active()',
+    'public.ro_today()', 'public.age_group(numeric)', 'public.my_member_id()', 'public.my_buyer_email()', 'public.my_access_active()',
     'public.my_program_access()', 'public.my_materials_access()', 'public.my_owns_offer(text)',
     'public.can_read_media(text)', 'public.portal_me()', 'public.portal_payments()',
     'public.portal_sessions(date, date)', 'public.portal_sections()', 'public.portal_lessons()',
@@ -567,5 +685,55 @@ begin
   end loop;
 end $$;
 
-revoke all on function public.admin_find_auth_user(text) from public, anon, authenticated;
-grant execute on function public.admin_find_auth_user(text) to service_role;
+-- tot ce îi trebuie lui parent-access despre un email, într-un singur apel:
+--   members   = câte familii au emailul acesta (normalizat); > 1 → parent-access refuză (familia ar fi ambiguă)
+--   user_id   = contul Auth cu emailul acesta (sau null)
+--   portal    = app_metadata.portal al contului ('parinte' = creat din CRM; altceva = cont străin, nu se atinge)
+--   member_id = app_metadata.member_id al contului
+create or replace function public.admin_portal_lookup(p_email text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with e as (select lower(trim(coalesce(p_email, ''))) as email),
+       u as (select u.id, u.raw_app_meta_data as meta
+               from auth.users u, e
+              where e.email <> '' and lower(trim(u.email)) = e.email
+              order by u.created_at
+              limit 1)
+  select jsonb_build_object(
+           'members',   (select count(*) from public.members m, e where e.email <> '' and lower(trim(m.email)) = e.email),
+           'user_id',   (select u.id from u),
+           'portal',    (select u.meta ->> 'portal' from u),
+           'member_id', (select u.meta ->> 'member_id' from u));
+$$;
+
+-- după „Resetează parola”: închide sesiunile existente ale contului (refresh token-urile nu mai merg).
+-- Tokenul de acces deja emis rămâne valabil până expiră (implicit cel mult o oră). Întoarce câte sesiuni au fost închise.
+create or replace function public.admin_revoke_sessions(p_user uuid)
+returns int
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare v int;
+begin
+  delete from auth.refresh_tokens rt where rt.user_id = p_user::text;
+  delete from auth.sessions s where s.user_id = p_user;
+  get diagnostics v = row_count;
+  return v;
+end;
+$$;
+
+do $$
+declare f text;
+begin
+  foreach f in array array['public.admin_find_auth_user(text)', 'public.admin_portal_lookup(text)', 'public.admin_revoke_sessions(uuid)']
+  loop
+    execute format('revoke all on function %s from public, anon, authenticated', f);
+    execute format('grant execute on function %s to service_role', f);
+  end loop;
+end $$;
