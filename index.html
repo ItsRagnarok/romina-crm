@@ -1092,14 +1092,167 @@ td.empty { display: table-cell; text-align: center; padding: 30px 14px; color: v
 .legend b { color: var(--text); }
 .legend i.sw { width: 10px; height: 10px; border-radius: 3px; }
 
-/* ===== Calendar (grila veche → stilul .cal din temă) ===== */
-.cal-wrap { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); align-items: start; }
-@media (max-width: 1150px) { .cal-wrap { grid-template-columns: minmax(0, 1fr); } }
-button.cal-day { border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; border-radius: 0; }
-button.cal-day:hover { background: var(--surface-2); }
+/* pagina calendar */
+:root { --ev-mm-bg: var(--brown-ink); --ev-mm-fg: var(--surface); --ev-mm-edge: var(--text); --ev-free: color-mix(in srgb, var(--beige) 76%, var(--brown-ink)); }
+:root[data-theme="dark"] { --ev-mm-bg: color-mix(in srgb, var(--brown-ink) 34%, var(--surface)); --ev-mm-fg: var(--text); --ev-mm-edge: var(--brown-ink); --ev-free: color-mix(in srgb, var(--brown-ink) 52%, var(--beige)); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ev-mm-bg: color-mix(in srgb, var(--brown-ink) 34%, var(--surface)); --ev-mm-fg: var(--text); --ev-mm-edge: var(--brown-ink); --ev-free: color-mix(in srgb, var(--brown-ink) 52%, var(--beige)); }
+}
+.badge-brown { background: var(--beige-pal); color: var(--brown-ink); border-color: var(--ev-free); }
+.cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 344px; gap: 20px; align-items: start; }
+.cal-left, .cal-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.cal-main { min-width: 0; }
+@media (max-width: 1180px) {
+  .cal-layout { grid-template-columns: minmax(0, 1fr); }
+  .cal-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 720px) { .cal-side { grid-template-columns: minmax(0, 1fr); } }
+.cv-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.cv-nav { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cv-title { font-family: var(--font-head); font-weight: 800; font-size: 22px; margin: 0 6px; white-space: nowrap; }
+.cv-bar .tabs { margin: 0; }
+.cv-filters { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.cv-filters .chip { gap: 8px; }
+.cv-filters .chip:not(.active) { opacity: .55; }
+.cv-filters .chip.active { background: var(--surface); color: var(--text); border-color: var(--line-strong); }
+.cv-filters .select { width: auto; min-width: 170px; }
+.lg-dot { width: 10px; height: 10px; border-radius: 4px; flex: none; display: inline-block; background: var(--terra); }
+.lg-dot.grupa { background: var(--sage); }
+.lg-dot.mm { background: var(--ev-mm-bg); box-shadow: inset 0 0 0 1px var(--ev-mm-edge); }
+.lg-dot.gratuit { background: var(--ev-free); }
+.cal .cal-dow { text-align: left; }
+.cal-day { position: relative; cursor: pointer; transition: background .15s; }
+.cal-day:hover { background: var(--surface-2); }
+.cal-day:focus-visible { outline: 2px solid var(--terra); outline-offset: -2px; }
 .cal-day.sel { box-shadow: inset 0 0 0 2px var(--terra); }
-.cal-ev.blue { background: color-mix(in srgb, var(--chart-2) 14%, var(--surface)); color: var(--chart-2); border-left-color: var(--chart-2); }
-@media (max-width: 719.98px) { .cal-ev.blue { background: var(--chart-2); } }
+.cd-top { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.cd-add { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity .15s; flex: none; padding: 0; }
+.cd-add .ic { width: 15px; height: 15px; }
+.cal-day:hover .cd-add, .cd-add:focus-visible { opacity: 1; }
+.cd-add:hover { background: var(--terra-pal); color: var(--terra-ink); }
+.cal button.cal-ev { font-family: inherit; text-align: left; width: 100%; cursor: pointer; border-top: 0; border-right: 0; border-bottom: 0; }
+.cal button.cal-ev:hover { filter: brightness(.97); }
+@media (min-width: 721px) {
+  .cal-day { padding: 7px 6px; min-height: 124px; }
+  .cal button.cal-ev { white-space: normal; padding: 4px 6px; line-height: 1.3; }
+  .cal-ev .cl { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cal-ev .t { font-weight: 600; opacity: .8; font-variant-numeric: tabular-nums; }
+}
+@media (min-width: 1280px) { .cal-day { min-height: 136px; } }
+.cal-ev.brown { background: var(--ev-mm-bg); color: var(--ev-mm-fg); border-left-color: var(--ev-mm-edge); }
+.cal .cal-ev.beige { border-left-color: var(--ev-free); }
+.cal-ev.pending { background: var(--surface); outline: 1px dashed var(--ev-free); outline-offset: -1px; }
+.cal-ev.past { opacity: .72; }
+button.cal-more { background: none; border: 0; text-align: left; cursor: pointer; font-family: inherit; padding: 0 0 0 4px; }
+button.cal-more:hover { color: var(--terra); }
+@media (max-width: 720px) {
+  .cal .cal-dow { text-align: center; }
+  .cd-top { justify-content: center; min-height: 22px; }
+  .cd-add { display: none; }
+  .cal-day { gap: 3px; }
+  .cal button.cal-ev { height: 6px; padding: 0; }
+  .cal-ev.brown { background: var(--ev-mm-bg); box-shadow: inset 0 0 0 1px var(--ev-mm-edge); }
+  .cal .cal-ev.beige { background: var(--ev-free); }
+  .cal .cal-ev.pending { outline: 0; background: repeating-linear-gradient(90deg, var(--ev-free) 0 6px, transparent 6px 9px); }
+  .cal-day.today .d { width: 24px; height: 24px; }
+}
+.dayp { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.dayp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.dayp-head h3 { margin: 0; font-size: 17px; }
+.dayp-head p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+.dayp-empty { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); color: var(--muted); font-size: 14.5px; }
+.dayp-empty .ic { color: var(--sage); flex: none; }
+.ev-row { display: grid; grid-template-columns: 4px 56px minmax(0, 1fr) auto 18px; gap: 14px; align-items: center; width: 100%; padding: 12px 10px; border: 0; border-radius: 12px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ev-row:hover { background: var(--surface-2); }
+.ev-row + .ev-row { margin-top: 2px; }
+.ev-bar { align-self: stretch; border-radius: 4px; background: var(--terra); min-height: 36px; }
+.ev-bar.sage { background: var(--sage); } .ev-bar.beige { background: var(--ev-free); } .ev-bar.brown { background: var(--ev-mm-bg); box-shadow: inset 0 0 0 1px var(--ev-mm-edge); }
+.ev-time { font-weight: 700; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.ev-body { min-width: 0; }
+.ev-body b { display: block; font-size: 15px; line-height: 1.3; }
+.ev-body small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-row > .pc-icon { color: var(--faint); width: 16px; height: 16px; }
+.ev-row.past .ev-body b, .ev-row.past .ev-time { color: var(--muted); }
+@media (max-width: 560px) {
+  .ev-row { grid-template-columns: 4px 46px minmax(0, 1fr); gap: 10px; padding: 11px 6px; }
+  .ev-row > .badge { grid-column: 3; justify-self: start; margin-top: -4px; }
+  .ev-row > .pc-icon { display: none; }
+  .ev-bar { grid-row: span 2; }
+  .ev-time { grid-row: span 2; align-self: start; }
+  .cv-bar .tabs-pill { width: 100%; }
+  .cv-bar .tabs-pill .tab { flex: 1; justify-content: center; }
+  .cv-title { font-size: 19px; }
+  .cv-filters .chips { gap: 6px; }
+  .cv-filters .chip { padding-left: 11px; padding-right: 11px; font-size: 13.5px; }
+  .cv-filters .select { width: 100%; }
+}
+.wk { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.wk-grid { display: grid; grid-template-columns: 54px repeat(7, minmax(84px, 1fr)); min-width: 660px; }
+.wk-dh { padding: 10px 8px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); display: flex; align-items: baseline; gap: 6px; background: var(--surface-2); }
+.wk-dh span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.wk-dh b { font-family: var(--font-head); font-size: 18px; font-weight: 800; }
+.wk-dh.today { background: var(--terra-pal); } .wk-dh.today b { color: var(--terra); }
+.wk-corner { border-bottom: 1px solid var(--line); background: var(--surface-2); position: sticky; left: 0; z-index: 4; }
+.wk-hours { position: sticky; left: 0; z-index: 4; background: var(--surface); box-shadow: 1px 0 0 var(--line); }
+.wk-hours span { position: absolute; right: 8px; transform: translateY(-50%); font-size: 11.5px; color: var(--faint); font-weight: 700; font-variant-numeric: tabular-nums; }
+.wk-hours span:first-child { transform: none; }
+.wk-col { position: relative; border-left: 1px solid var(--line); background-image: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px var(--hpx)); }
+.wk-col.today { background-color: var(--surface-2); }
+.wk-ev { position: absolute; border: 0; border-left: 3px solid var(--terra); border-radius: 8px; padding: 4px 6px; background: var(--terra-pal); color: var(--terra-ink); text-align: left; font: inherit; cursor: pointer; overflow: hidden; display: flex; flex-direction: column; gap: 1px; min-height: 22px; }
+.wk-ev b { font-size: 12.5px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-ev span { font-size: 11.5px; font-weight: 600; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk-ev.short span { display: none; }
+.wk-ev.sage { background: var(--sage-pal); color: var(--sage-ink); border-left-color: var(--sage); }
+.wk-ev.beige { background: var(--beige-pal); color: var(--brown-ink); border-left-color: var(--ev-free); }
+.wk-ev.brown { background: var(--ev-mm-bg); color: var(--ev-mm-fg); border-left-color: var(--ev-mm-edge); }
+.wk-ev.pending { background: var(--surface); outline: 1px dashed var(--ev-free); outline-offset: -1px; }
+.wk-ev.past { opacity: .72; }
+.wk-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--terra); z-index: 2; pointer-events: none; }
+.wk-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--terra); }
+.ls-day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.ls-day:last-child { border-bottom: 0; }
+.ls-day .date-chip { align-self: start; }
+.ls-day.is-today .date-chip { background: var(--terra-pal); }
+.ls-day.is-today .dc-num { color: var(--terra-ink); }
+.ls-label { font-size: 13px; font-weight: 700; color: var(--muted); margin: 4px 0 2px 10px; }
+@media (max-width: 560px) { .ls-day { grid-template-columns: minmax(0, 1fr); gap: 8px; } .ls-day .date-chip { display: none; } .ls-label { margin-left: 6px; color: var(--text); font-size: 14px; } }
+.bk-list { display: flex; flex-direction: column; gap: 12px; }
+.bk { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
+.bk.is-new { border-color: var(--beige); }
+.bk-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bk-top .li-body { min-width: 0; flex: 1; }
+.bk-top b { display: block; font-size: 15px; line-height: 1.25; }
+.bk-top small { display: block; color: var(--muted); font-size: 13px; }
+.bk-slot { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; padding: 8px 10px; border-radius: 10px; background: var(--beige-pal); color: var(--brown-ink); }
+.bk-slot .ic { flex: none; }
+.bk-note { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.bk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.bk-actions .btn { flex: 1 1 auto; }
+.after-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 8px; }
+.after-head h4 { margin: 0; font-size: 14.5px; }
+.after-card .card-sub { margin: 0 0 8px; }
+.after-card .list-item:last-child { border-bottom: 0; }
+.today-list { list-style: none; margin: 0; padding: 0; }
+.today-list li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; padding: 10px 0; }
+.today-list .t { font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--muted); padding-top: 1px; }
+.today-list .tb { border-left: 3px solid var(--ev-free); padding-left: 12px; min-width: 0; }
+.today-list .tb.terra { border-left-color: var(--terra); } .today-list .tb.sage { border-left-color: var(--sage); } .today-list .tb.mm { border-left-color: var(--ev-mm-edge); }
+.today-list .tb b { display: block; font-size: 14.5px; line-height: 1.3; }
+.today-list .tb small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.today-list .tb .row-sm { margin-top: 8px; flex-wrap: wrap; }
+.today-list li.done .tb b, .today-list li.done .t { color: var(--muted); }
+.tomorrow { display: flex; gap: 10px; align-items: center; font-size: 13.5px; color: var(--muted); min-width: 0; }
+.tomorrow b { color: var(--text); }
+.ev-facts { margin: 0; display: grid; gap: 14px; }
+.ev-facts > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 12px; }
+.ev-facts .ic { color: var(--terra); grid-row: span 2; margin-top: 2px; }
+.ev-facts dt { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.ev-facts dd { margin: 0; font-weight: 700; font-size: 14.5px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
+.ev-facts dd small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+.ev-zoom { display: flex; align-items: center; gap: 8px; }
+.ev-zoom a { color: var(--terra); }
+.ev-zoom .icon-btn { width: 30px; height: 30px; }
+.btn-danger-text { color: var(--danger-ink); }
 
 /* inel de progres mare (Mastermind) */
 .ring.lg { --size: 132px; }
@@ -1333,6 +1486,435 @@ body:has(.drawer.fisa) .modal-bg { z-index: 100; }
 .fisa .pay-amt { text-align: right; white-space: nowrap; font-size: 14px; }
 .fisa .drawer-foot { justify-content: space-between; }
 .fisa .fisa-del { margin-right: auto; }
+/* pagina payments */
+.pay-pane .cap { text-transform: capitalize; }
+.pay-pane .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--terra-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.pay-pane .link-btn:hover { color: var(--terra); }
+.pay-sec { margin-bottom: 22px; }
+.pay-kpis { margin-bottom: 22px; }
+.pay-pane .card-head > .link-arrow { font-size: 14px; }
+.pay-pane > .card-warm { margin-bottom: 22px; }
+.pay-eyebrow { font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--terra-ink); }
+/* din ce vin banii */
+.split.pay-split { height: 18px; gap: 3px; background: var(--surface-2); margin: 18px 0; }
+.pay-split i { min-width: 6px; }
+.pay-split i:first-child { border-radius: var(--r-pill) 0 0 var(--r-pill); }
+.pay-split i:last-child { border-radius: 0 var(--r-pill) var(--r-pill) 0; }
+.pay-split i:only-child { border-radius: var(--r-pill); }
+.sw-standard { background: var(--terra); }
+.sw-family { background: var(--sage); }
+.sw-materiale { background: var(--brown-ink); }
+.sw-altele { background: var(--line-strong); }
+.sw-ebook { background: var(--mustard); }
+.sw-donatii { background: repeating-linear-gradient(135deg, var(--sage) 0 4px, var(--sage-pal) 4px 8px); }
+.pay-pane .cell-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pay-pane .cell-user .avatar { flex: none; }
+.src .lbl i.sw-standard { background: var(--terra); }
+.src .lbl i.sw-family { background: var(--sage); }
+.src .lbl i.sw-materiale { background: var(--brown-ink); }
+.src .lbl i.sw-altele { background: var(--line-strong); }
+.src .lbl i.sw-ebook { background: var(--mustard); }
+.src .lbl i.sw-donatii { background: repeating-linear-gradient(135deg, var(--sage) 0 3px, var(--sage-pal) 3px 6px); }
+.src-list.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.src { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.src .lbl { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.src .lbl i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.src b { display: block; font-family: var(--font-head); font-weight: 800; font-size: 18px; margin-top: 4px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.src small { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.method { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.method .thumb { width: 36px; height: 36px; border-radius: 11px; }
+.method .thumb svg { width: 18px; height: 18px; }
+.method .v { font-weight: 800; font-family: var(--font-head); font-variant-numeric: tabular-nums; }
+.method .l { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+/* lista de încasări */
+.pay-card .card-head { padding: 20px 22px 12px; margin: 0; }
+.pay-card .tbl-wrap { border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.pay-card .tbl-wrap th:first-child, .pay-card .tbl-wrap td:first-child { padding-left: 22px; }
+.pay-card .tbl-wrap th:last-child, .pay-card .tbl-wrap td:last-child { padding-right: 18px; }
+.pay-card .pagination { padding: 12px 22px 16px; margin-top: 0; border-top: 1px solid var(--line); }
+.pay-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 22px 16px; }
+.pay-tools .search-field { flex: 1 1 220px; max-width: 320px; }
+.pay-tools .select { width: auto; }
+.pay-table .t-right, .prod-table .t-right { text-align: right; }
+.who small .nm { color: var(--mustard-ink); font-weight: 700; }
+.who .cell-user b { display: block; }
+.meth { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.meth .ic { width: 16px; height: 16px; }
+.what { max-width: 280px; }
+.what small { display: block; margin-top: 3px; }
+.pay-amt { font-family: var(--font-head); font-weight: 800; white-space: nowrap; }
+.pay-table .row-actions, .exp-table .row-actions { flex-wrap: nowrap; justify-content: flex-end; }
+.pay-table .btn-icon { width: 34px; padding: 0; }
+/* abonamente */
+.mrr-band { display: grid; grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); gap: 18px; align-items: center; margin-bottom: 22px; }
+.mrr-band .big { font-family: var(--font-head); font-weight: 800; font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mrr-band .big small { font-size: 17px; color: var(--muted); margin-left: 6px; }
+.mrr-band .st b { display: block; font-family: var(--font-head); font-weight: 800; font-size: 22px; font-variant-numeric: tabular-nums; }
+.mrr-band .st span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.card.plan.plan-card { border-top: 1px solid var(--line); gap: 12px; }
+.plan-card .row { display: flex; align-items: center; gap: 8px; }
+.plan-card .row.between { justify-content: space-between; min-height: 40px; }
+.plan-card .price { font-size: 30px; margin: 0; }
+.plan-card .check-list { padding: 0; margin: 0; color: var(--text); }
+.plan-card .check-list li { font-size: 14px; }
+.plan-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.plan-stats span { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.plan-stats b { display: block; font-family: var(--font-head); font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-stats em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--sage-ink); }
+.progress.brown > span { background: var(--brown-ink); }
+.progress.mustard > span { background: var(--mustard); }
+.exp-table td.cell-main { min-width: 190px; }
+.exp-when { white-space: nowrap; }
+.exp-when small { display: block; margin-top: 3px; }
+.stack-lg { display: grid; gap: 22px; align-content: start; }
+.moves .li-end b { font-family: var(--font-head); font-size: 18px; }
+.pay-warm { position: relative; }
+.pay-warm > * { position: relative; z-index: 1; }
+.pay-warm > .card-deco { position: absolute; z-index: 0; }
+/* produse */
+.mini-cover { width: 46px; flex: none; padding: 6px; border-radius: 4px 8px 8px 4px; }
+.mini-cover .cv-art { width: 78%; margin: auto; align-self: center; display: block; }
+.mini-cover .cv-art svg { width: 100%; height: auto; }
+.prod-cell { display: flex; align-items: center; gap: 14px; min-width: 260px; }
+.prod-cell b { display: block; line-height: 1.3; }
+.prod-cell small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 420px; }
+.prod-table .t-right small { display: block; }
+.share { display: flex; align-items: center; gap: 10px; min-width: 120px; }
+.share .progress { width: 80px; flex: none; }
+.share span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+/* ajută un copil */
+.camp-hero { position: relative; z-index: 1; }
+.camp-hero h2 { font-size: 26px; }
+.camp-lead { max-width: 560px; }
+.camp-hero .progress { background: var(--surface); max-width: 460px; height: 12px; }
+.camp-hero .nums { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 14px; }
+.camp-hero .nums b { font-family: var(--font-head); font-weight: 800; font-size: 22px; display: block; font-variant-numeric: tabular-nums; }
+.camp-hero .nums span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.camp { display: flex; flex-direction: column; gap: 12px; }
+.camp .story { font-size: 14px; color: var(--muted); margin: 0; }
+.camp .raised { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.camp .raised b { font-family: var(--font-head); font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+.camp .raised span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.camp .donors { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 7px; font-size: 13.5px; }
+.camp .donors li { display: flex; justify-content: space-between; gap: 10px; }
+.camp .donors li span { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.camp .donors li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.camp .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.camp.funded { background: var(--surface-2); }
+.camp-head { display: flex; align-items: center; gap: 12px; }
+.camp-head h3 { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
+.camp-head .avatar .ic { width: 22px; height: 22px; }
+@media (max-width: 1180px) {
+  .mrr-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .mrr-band { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .mrr-band > div:first-child { grid-column: 1 / -1; }
+  .mrr-band .big { font-size: 28px; }
+  .mrr-band .st b { font-size: 19px; }
+  .mrr-band .st span { font-size: 12.5px; display: block; line-height: 1.3; }
+  .src-list.legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .src-list.legend .src:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .src b { font-size: 17px; }
+  .methods { grid-template-columns: 1fr; gap: 10px; }
+  .pay-tools { padding: 0 14px 14px; }
+  .pay-tools .chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  .pay-tools .chips .chip { flex: none; }
+  .pay-tools .search-field { max-width: none; flex-basis: 100%; margin-left: 0; }
+  .pay-tools .select { width: 100%; }
+  .pay-card .card-head { padding: 18px 14px 10px; }
+  .pay-card .tbl-wrap { padding: 12px 12px 0; }
+  .pay-card .tbl-wrap th:first-child, .pay-card .tbl-wrap td:first-child, .pay-card .tbl-wrap td:last-child { padding-left: 0; padding-right: 0; }
+  .pay-card .pagination { padding: 12px 14px 16px; }
+  .pay-table td.cell-main, .exp-table td.cell-main, .prod-table td.cell-main { justify-content: flex-start; text-align: left !important; min-width: 0; padding-right: 0; }
+  .pay-table td.cell-main::before, .exp-table td.cell-main::before, .prod-table td.cell-main::before { display: none; }
+  .pay-pane .cell-user > div { text-align: left; min-width: 0; }
+  .pay-pane td.cell-main > .cell-user, .pay-pane td.cell-main > .prod-cell { width: 100%; margin: 0; justify-content: flex-start; text-align: left; }
+  .prod-cell > div:last-child { text-align: left; min-width: 0; }
+  .pay-table td.t-actions, .exp-table td.t-actions, .prod-table td.t-actions { justify-content: flex-end; }
+  .what { max-width: none; }
+  .what small { display: inline-block; margin: 0 0 0 6px; }
+  .exp-when small { display: inline-block; margin-left: 6px; }
+  .prod-cell { min-width: 0; }
+  .prod-cell small { display: none; }
+  .share { justify-content: flex-end; }
+  .camp-hero h2 { font-size: 22px; }
+}
+/* pagina courses */
+.cp-section{margin-top:28px}
+.cp-section:first-child{margin-top:0}
+.cp-section .section-title{margin-top:0}
+.section-title h2{margin:0}
+.prog{display:grid;grid-template-columns:148px minmax(0,1fr) 176px;padding:0;overflow:hidden}
+.prog+.prog{margin-top:14px}
+.prog-art{display:grid;place-items:center;background:var(--terra-pal);color:var(--terra)}
+.prog-art .pc-icon{width:64px;height:64px}
+.prog-art.sage{background:var(--sage-pal);color:var(--sage-ink)}
+.prog-art.mustard{background:var(--mustard-pal);color:var(--mustard-ink)}
+.prog-art.beige{background:var(--beige-pal);color:var(--brown-ink)}
+.prog-body{padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.prog-title{font-family:var(--font-head);font-weight:800;font-size:20px;margin:0;line-height:1.2}
+.prog-desc{color:var(--muted);font-size:14.5px;margin:0}
+.prog-meta{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.prog-meta li{display:inline-flex;align-items:center;gap:7px}
+.prog-meta .pc-icon{width:15px;height:15px;color:var(--terra)}
+.prog-foot{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:2px}
+.prog-foot .switch{font-size:13.5px}
+.grp-chips .chip{height:28px;padding:0 11px;font-size:12.5px}
+.prog-stats{border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:var(--surface-2)}
+.prog-stats .ring>span{font-size:16px}
+.stat-big{font-family:var(--font-head);font-weight:800;font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+.stat-cap{font-size:12.5px;color:var(--muted);line-height:1.3}
+.prog-next{display:flex;align-items:center;gap:12px}
+.prog-next .date-chip{flex:none}
+.wait-row{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--muted)}
+.wait-row .progress{max-width:160px}
+.mm-card{text-align:center}
+.mm-card .ring{margin:0 auto 14px}
+.mm-card .btn+.btn{margin-top:10px}
+.online-head{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.online-cover{width:92px;height:116px;border-radius:14px;background:var(--peach);color:var(--terra);display:grid;place-items:center;flex:none}
+.online-cover .pc-icon{width:44px;height:44px}
+.online-info{flex:1 1 300px;min-width:0}
+.online-info h3{margin:6px 0}
+.online-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.online-stats span{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 11px}
+.online-stats .pc-icon{width:15px;height:15px;color:var(--terra)}
+.online-head~.note{margin-top:16px;margin-bottom:0!important}
+.acc-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0 12px}
+.acc-tools .search-field{flex:1 1 220px;max-width:340px}
+.acc-tools .small{margin-left:auto}
+.on-acc .acc>summary .li-meta{display:block;font-weight:400;margin-top:2px}
+.on-acc .list-item[hidden],.on-acc .acc[hidden]{display:none}
+.lesson-link{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:var(--terra);white-space:nowrap}
+.lesson-link .pc-icon{width:14px;height:14px}
+@media (max-width:760px){
+ .prog{grid-template-columns:minmax(0,1fr)}
+ .prog-art{height:92px}
+ .prog-body{padding:16px 16px 4px}
+ .prog-stats{border-left:0;border-top:1px solid var(--line);flex-direction:row;justify-content:flex-start;text-align:left;padding:12px 16px;margin-top:12px}
+ .acc-tools .search-field{max-width:none;flex-basis:100%}
+ .acc-tools .small{margin-left:0}
+ .online-cover{width:72px;height:92px}
+}
+
+/* pagina groups */
+.grp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.grp-card{display:flex;flex-direction:column;gap:16px;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
+.grp-card:hover{border-color:var(--beige)}
+.grp-card.is-selected{border-color:var(--terra);box-shadow:0 0 0 1px var(--terra),var(--shadow)}
+.grp-sel{position:absolute;top:16px;right:16px}
+.grp-top{display:flex;align-items:center;gap:14px;padding-right:92px}
+.grp-art{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--terra-pal);color:var(--terra)}
+.grp-art .pc-icon{width:30px;height:30px}
+.grp-art.sage{background:var(--sage-pal);color:var(--sage-ink)}
+.grp-art.mustard{background:var(--mustard-pal);color:var(--mustard-ink)}
+.grp-top h3{margin:0;font-size:20px}
+.grp-top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.grp-count{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.grp-count b{font-family:var(--font-head);font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.grp-count span{color:var(--muted);font-size:14px}
+.grp-facts{padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grp-facts dd{min-width:0}
+.grp-facts .ev-zoom a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-weight:700}
+.grp-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:auto}
+.grp-next{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.grp-next .pc-icon{width:15px;height:15px;color:var(--sage-ink)}
+.grp-next b{color:var(--text)}
+.gd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 14px}
+.gd-head h2{margin:0}
+.gd-head p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+.gd-head .tabs{margin-bottom:0}
+.gd-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.gd-side{display:flex;flex-direction:column;gap:20px;min-width:0}
+.gd-main{min-width:0}
+.gd-card-head{padding:20px 20px 0;margin-bottom:12px}
+.gd-toolbar{padding:0 20px}
+.gd-tbl{border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
+.gd-none{padding:0 20px 16px}
+.gd-tbl .link-btn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--text);cursor:pointer;text-align:left}
+.gd-tbl .link-btn:hover{color:var(--terra);text-decoration:underline}
+.gd-empty{padding:0 20px 20px}
+.next-when{display:flex;gap:14px;align-items:center}
+.next-when h3{margin:0;font-size:18px;line-height:1.25}
+.next-when p{margin:3px 0 0;color:var(--muted);font-size:14px}
+.next-meta{list-style:none;margin:16px 0;padding:0;display:grid;gap:10px;font-size:14px}
+.next-meta li{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.next-meta li>.ic{color:var(--terra);margin-top:2px;flex:none}
+.next-meta li>div{min-width:0}
+.next-meta small{display:block;color:var(--muted);font-size:13px}
+.next-actions{display:grid;gap:10px}
+.next-actions .btn{justify-content:center}
+.grp-more{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.grp-more:last-child{border-bottom:0}
+@media (max-width:1180px){
+ .gd-layout{grid-template-columns:minmax(0,1fr)}
+ .gd-side{order:-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .grp-grid{gap:14px}
+}
+@media (max-width:1000px){.grp-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.gd-side{grid-template-columns:minmax(0,1fr)}.grp-top{padding-right:0;padding-top:26px}.gd-card-head,.gd-toolbar{padding-left:14px;padding-right:14px}}
+
+/* pagina library (Materiale) */
+.mat-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
+.mat-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+@media (max-width: 1239.98px) { .mat-layout { grid-template-columns: minmax(0, 1fr); } .mat-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; } }
+.lib { padding: 20px 20px 8px; min-width: 0; }
+.lib .toolbar .search-field { max-width: none; flex: 1 1 220px; }
+.lib .toolbar .select { flex: 0 0 auto; width: 156px; }
+.view-toggle { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--beige-pal); gap: 2px; }
+.view-toggle button { border: 0; background: none; width: 34px; height: 32px; border-radius: var(--r-pill); display: grid; place-items: center; color: var(--muted); cursor: pointer; }
+.view-toggle button.active { background: var(--surface); color: var(--terra); box-shadow: var(--shadow-sm); }
+.view-toggle .pc-icon { width: 18px; height: 18px; }
+.filter-note { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
+.filter-note button { background: none; border: 0; padding: 0; font: 700 13.5px var(--font-body); color: var(--terra); cursor: pointer; }
+.mat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.mat-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; cursor: pointer; min-width: 0; transition: border-color .15s var(--ease), transform .15s var(--ease), box-shadow .15s var(--ease); }
+.mat-card:hover { border-color: var(--beige); transform: translateY(-2px); box-shadow: var(--shadow); }
+.mat-card:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.mat-thumb { --c1: var(--terra); --c2: var(--terra-pal); position: relative; aspect-ratio: 16 / 10; background: var(--c2); color: var(--c1); overflow: hidden; flex: none; display: grid; place-items: center; }
+.tone-terra { --c1: var(--terra); --c2: var(--terra-pal); }
+.tone-sage { --c1: var(--sage-ink); --c2: var(--sage-pal); }
+.tone-mustard { --c1: var(--mustard-ink); --c2: var(--mustard-pal); }
+.tone-beige { --c1: var(--brown-ink); --c2: var(--beige-pal); }
+.mat-ico .pc-icon { width: 44px; height: 44px; stroke-width: 1.3; opacity: .55; }
+.mat-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--beige-pal); }
+.mat-type { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: var(--r-pill); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 700; box-shadow: var(--shadow-sm); }
+.mat-type .pc-icon { width: 13px; height: 13px; color: var(--terra); }
+.mat-corner { position: absolute; right: 10px; bottom: 10px; height: 22px; padding: 0 8px; border-radius: 7px; background: var(--text); color: var(--bg); font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; opacity: .88; }
+.mat-card .play { position: absolute; right: 12px; bottom: 38px; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); color: var(--terra); display: grid; place-items: center; box-shadow: var(--shadow); }
+.mat-card .play .pc-icon { width: 20px; height: 20px; }
+.mat-body { padding: 13px 14px 8px; display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.mat-title { font-size: 15.5px; line-height: 1.3; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.mat-meta { margin: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mat-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 10px 14px; border-top: 1px solid var(--line); margin-top: 6px; }
+.mat-date { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.mat-act { display: inline-flex; }
+.lib-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 0 12px; font-size: 13.5px; color: var(--muted); }
+.mat-grid.is-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.mat-grid.is-list .mat-card { display: grid; grid-template-columns: 168px minmax(0, 1fr) auto; align-items: stretch; }
+.mat-grid.is-list .mat-thumb { aspect-ratio: auto; min-height: 96px; }
+.mat-grid.is-list .mat-body { padding: 12px 16px; justify-content: center; }
+.mat-grid.is-list .mat-foot { border-top: 0; margin: 0; padding: 12px 14px; flex-direction: column; align-items: flex-end; justify-content: center; gap: 6px; }
+.mat-grid.is-list .mat-type { display: none; }
+.mat-grid.is-list .mat-card .play { right: auto; left: 10px; top: 10px; bottom: auto; width: 30px; height: 30px; }
+.mat-grid.is-list .mat-card .play .pc-icon { width: 16px; height: 16px; }
+.side-store .donut { width: 170px; }
+.side-store .donut-c b { font-size: 21px; }
+.donut-d { stroke: var(--chart-3); }
+.store-rows { display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; margin-top: 16px; }
+.store-rows > div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.store-rows i { width: 10px; height: 10px; border-radius: 3px; background: var(--chart-1); align-self: center; }
+.store-rows i.sw-donut-b { background: var(--chart-2); } .store-rows i.sw-donut-d { background: var(--chart-3); }
+.store-rows small { display: block; color: var(--muted); font-size: 12px; }
+.store-rows b { font-variant-numeric: tabular-nums; }
+.store-wix { display: flex; gap: 8px; align-items: flex-start; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.store-wix .pc-icon { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.imp-list { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; }
+.imp-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.imp-list li:last-child { border-bottom: 0; }
+.imp-list .ok { width: 24px; height: 24px; border-radius: 50%; background: var(--sage-pal); color: var(--sage-ink); display: grid; place-items: center; flex: none; }
+.imp-list .ok.link { background: var(--beige-pal); color: var(--brown-ink); }
+.imp-list .ok .pc-icon { width: 13px; height: 13px; }
+.imp-list .n { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.imp-list .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--terra-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.imp-list small { display: block; color: var(--muted); font-size: 12px; }
+.det-thumb { border-radius: var(--r); margin-bottom: 16px; border: 1px solid var(--line); aspect-ratio: 16 / 9; }
+.det-thumb .mat-ico .pc-icon { width: 56px; height: 56px; }
+.det-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.det-facts div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.det-facts b { display: block; font-family: var(--font-head); font-size: 17px; overflow-wrap: anywhere; }
+.det-facts span { font-size: 12px; color: var(--muted); }
+.mat-dl { margin: 0 0 14px; display: flex; flex-direction: column; }
+.mat-dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.mat-dl dt { color: var(--muted); font-weight: 700; font-size: 13px; }
+.mat-dl dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .lib { padding: 16px 14px 6px; }
+  .lib .toolbar .search-field { flex-basis: 100%; }
+  .lib .toolbar .select { flex: 1 1 auto; width: auto; min-width: 0; }
+  .lib .toolbar .view-toggle { display: none; }
+}
+@media (max-width: 559.98px) {
+  .mat-grid, .mat-grid.is-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .mat-grid .mat-card, .mat-grid.is-list .mat-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: 1fr auto; }
+  .mat-grid .mat-thumb { aspect-ratio: auto; min-height: 0; grid-row: 1 / 3; }
+  .mat-grid .mat-type { display: none; }
+  .mat-grid .mat-ico .pc-icon { width: 30px; height: 30px; }
+  .mat-grid .mat-body { padding: 11px 12px 4px; }
+  .mat-grid .mat-title { font-size: 14.5px; }
+  .mat-grid .mat-foot, .mat-grid.is-list .mat-foot { flex-direction: row; align-items: center; justify-content: space-between; border-top: 0; margin: 0; padding: 2px 6px 8px 12px; }
+  .mat-grid .mat-card .play, .mat-grid.is-list .mat-card .play { left: 6px; top: 6px; right: auto; bottom: auto; width: 26px; height: 26px; }
+  .mat-grid .mat-card .play .pc-icon { width: 14px; height: 14px; }
+  .mat-grid .mat-corner { right: 6px; bottom: 6px; font-size: 11px; padding: 0 6px; }
+  .det-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* pagina messages */
+.msg-kpis { margin-bottom: 18px; }
+.msg-note { margin-bottom: 22px; }
+.camp-layout, .auto-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+.camp-side, .auto-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.camp-head { padding: 20px 22px 0; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+.camp-head .chips { flex-wrap: wrap; }
+.camp-none { padding: 0 22px 22px; }
+.camp-table td.t-actions { text-align: right; white-space: nowrap; }
+.camp-group-row td { padding: 0 !important; }
+.camp-group { padding: 11px 22px 9px; font-size: 13px; font-weight: 700; color: var(--muted); background: var(--surface-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.camp-group .pc-icon { width: 15px; height: 15px; }
+.camp-cell { display: flex; align-items: center; gap: 14px; min-width: 260px; }
+.camp-cell b { display: block; font-size: 15px; line-height: 1.35; }
+.camp-cell small { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+.camp-cell .badge { margin-top: 6px; }
+.env { width: 52px; height: 42px; flex: none; border-radius: 10px; display: grid; place-items: center; }
+.env .pc-icon { width: 24px; height: 24px; }
+.env.terra { background: var(--terra-pal); color: var(--terra); }
+.env.sage { background: var(--sage-pal); color: var(--sage-ink); }
+.env.beige { background: var(--beige-pal); color: var(--brown-ink); }
+.env.mustard { background: var(--mustard-pal); color: var(--mustard-ink); }
+.rcpt { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.rcpt:first-of-type { padding-top: 0; }
+.rcpt .li-body { min-width: 0; }
+.rcpt-n { font-family: var(--font-head); font-weight: 800; font-size: 17px; }
+.rcpt-note { margin: 12px 0 0; }
+.rule { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.rule:last-child { border-bottom: 0; padding-bottom: 0; }
+.rule h3 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rule p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.rule-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.rule-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.rule-meta .pc-icon, .rule-next .pc-icon { width: 14px; height: 14px; }
+.rule-next { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.rule-next .pc-icon { color: var(--terra); flex: none; }
+.rule-end { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.sched { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sched:last-child { border-bottom: 0; padding-bottom: 0; }
+.sched:first-of-type { padding-top: 0; }
+.sched .date-chip { width: 50px; flex: none; }
+.sched .li-body { min-width: 0; flex: 1; }
+.tpl-grid .list-item .li-body { min-width: 0; }
+@media (max-width: 1239.98px) {
+  .camp-layout, .auto-layout { grid-template-columns: minmax(0, 1fr); }
+  .camp-side, .auto-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+}
+@media (max-width: 719.98px) {
+  .camp-head { padding: 16px 16px 0; }
+  .camp-cell { min-width: 0; }
+  .camp-none { padding: 0 16px 16px; }
+  .tbl-wrap table.camp-table:not(.matrix) td.cell-main { display: block; text-align: left !important; }
+  .camp-cell { width: 100%; }
+  .tbl-wrap table.camp-table:not(.matrix) td.cell-main::before, .tbl-wrap table.camp-table:not(.matrix) td.t-actions::before { display: none; }
+  .tbl-wrap table.camp-table:not(.matrix) td.t-actions { display: none; }
+  .tbl-wrap table.camp-table:not(.matrix) td.t-actions:not(:empty) { display: flex; justify-content: flex-start; text-align: left !important; }
+  .tpl-grid .list-item { flex-wrap: wrap; }
+  .tpl-grid .list-item .li-body { flex: 1 1 150px; }
+  .tpl-grid .list-item .btn { margin-left: 50px; }
+  .camp-table tr.camp-group-row { border: 0; padding: 0; margin: 4px 0 8px; background: none; }
+  .camp-table tr.camp-group-row td { display: block; padding: 0; border: 0; }
+  .camp-group { border: 0; border-radius: 10px; padding: 10px 14px; }
+  .rule { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .rule-end { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+}
 </style>
 </head>
 <body>
@@ -1588,6 +2170,7 @@ function seed(){
   mkS('Sesiune live · Prietenia',9,'18:30','toate','live','https://zoom.us/j/1000000005'),
   mkS('Invitat special · Atelier de teatru',12,'18:30','toate','program','https://zoom.us/j/1000000006'),
   mkS('Sesiune gratuită · Hai să ne cunoaștem',16,'19:30','toate','gratuită','https://zoom.us/j/1000000007'),
+  mkS('Mastermind părinți · Comunicarea cu adolescentul',6,'20:00','toate','mastermind','https://zoom.us/j/1000000009'),
   mkS('Club · Povestea răbdării',-3,'18:30',2,'program','https://zoom.us/j/1000000008')];
  sessions.at(-1).reminded=true;
  const bookings=[
@@ -1692,15 +2275,15 @@ function demoLib(){
   ['Sesiuni speciale - INVITAȚI',['Încrederea de sine și SUCCESUL- cu Daniela Dorcea','Ești rezultatul propriilor ALEGERI-  cu Cosmin Mircea'],'video']];
  const sections=[],lessons=[];
  secs.forEach(([title,ls,kind],i)=>{const id='demo-sec-'+(i+1);sections.push({id,program_id:'demo',program_name:'Abonament părinți și profesori',title,position:i+1});
-  ls.forEach((t,j)=>lessons.push({id:id+'-l'+(j+1),section_id:id,position:j+1,kind,title:t,image_url:'',video_url:'',video_wix_id:'',duration_sec:kind==='video'?3300+j*240:null}))});
+  ls.forEach((t,j)=>lessons.push({id:id+'-l'+(j+1),section_id:id,position:j+1,kind,title:t,image_url:'',video_url:kind==='video'?'https://video.wixstatic.com/demo/'+id+'-l'+(j+1):'',video_wix_id:'',duration_sec:kind==='video'?3300+j*240:null}))});
  const campaigns=['Povestea care îl învață RESPECTUL','Mesajul la care nu mă așteptam','„E al meu! De ce ai umblat acolo?”','„Cum e să fii mamă de trei copii?”','„Mami, în ce mână e cadoul?”']
   .map((subject,i)=>({id:'demo-camp-'+(i+1),subject,title:subject,status:'ACTIVE',visibility:'PUBLIC',distribution:'EMAIL',landing_url:'',updated_at:plusDays(-10-i*21)}));
  const media=[['fisa-emotii-bucuria.pdf','DOCUMENT','application/pdf',412000],['poveste-mara-coperta.jpg','IMAGE','image/jpeg',236000],['atelier-prietenie.jpg','IMAGE','image/jpeg',318000],
   ['sesiune-bucuria-21-01.mp4','VIDEO','video/mp4',182000000],['ghid-parinti-rabdare.pdf','DOCUMENT','application/pdf',988000],['activitati-cooperare.zip','ARCHIVE','application/zip',5400000]]
-  .map(([name,media_type,mime,size_bytes],i)=>({id:'demo-media-'+(i+1),name,media_type,mime,size_bytes,wix_url:'',mp4_720_url:'',thumb_url:'',width:null,height:null,duration_sec:media_type==='VIDEO'?3420:null,storage_path:''}));
+  .map(([name,media_type,mime,size_bytes],i)=>({id:'demo-media-'+(i+1),name,media_type,mime,size_bytes,wix_url:'',mp4_720_url:'',thumb_url:'',width:null,height:null,duration_sec:media_type==='VIDEO'?3420:null,storage_path:media_type==='VIDEO'?'':'demo/'+name}));
  return {posts,sections,lessons,campaigns,media,loaded:true,demo:true,err:''}}
 let view='dashboard';
-const ui={tab:{},q:'',status:'toate',group:'toate',prog:'',bk:'toate',month:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:iso(new Date()),module:'m1',payq:'',plan:'toate',payType:'toate',payMeth:'toate',payLimit:50};
+const ui={pg:{},onq:'',onKind:'all',tab:{},q:'',status:'toate',group:'toate',prog:'',bk:'toate',month:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:iso(new Date()),cv:'luna',cvOff:[],cvGroup:'toate',module:'m1',payq:'',plan:'toate',payType:'toate',payMeth:'toate',payLimit:50};
 function save(){if(CLOUD){cloudSync();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function log(text){S.activity.unshift({id:uid(),t:Date.now(),text});S.activity=S.activity.slice(0,50)}
 
@@ -1819,6 +2402,7 @@ const plusMonths=n=>{const d=today();d.setMonth(d.getMonth()+n);return iso(d)};
 const programName=id=>(PROGRAMS_BASE.find(p=>p.id===id)||{}).name||'';
 function attendees(s){
  if(s.type==='gratuită')return S.bookings.filter(b=>b.slot===s.start&&b.status!=='anulat');
+ if(s.type==='mastermind')return S.interest;
  // sesiunile (live și club/program) sunt pentru STANDARD, FAMILY și trial; Materiale nu are sesiuni live
  return S.members.filter(m=>isLive(m)&&SESSION_PLANS.includes(m.plan)&&(s.group==='toate'||inGroup(m,s.group)))}
 function reminderText(s){
@@ -1845,9 +2429,9 @@ const NAV=[['dashboard','home','Prezentare generală'],['courses','book-open','C
 const TABS={
  courses:[['programe','Programe'],['online','Programul online'],['mastermind','Mastermind părinți']],
  calendar:[['calendar','Calendar și Zoom'],['rezervari','Rezervări gratuite']],
- library:[['plan','Plan de conținut'],['articole','Articole'],['fisiere','Fișiere']],
+ library:[['toate','Toate'],['articole','Articole'],['video','Video'],['pdf','PDF și documente'],['imagini','Imagini'],['plan','Plan de conținut']],
  payments:[['incasari','Încasări'],['abonamente','Abonamente'],['produse','Produse'],['ajuta','Ajută un copil']],
- messages:[['campanii','Campanii email'],['sabloane','Texte pregătite'],['reguli','Reguli de notificare']]};
+ messages:[['campanii','Campanii email'],['sabloane','Texte pregătite'],['reguli','Notificări recomandate']]};
 // cheile vechi de pagină → [pagina nouă, tab]; butoanele data-act="go" vechi merg mai departe
 const ROUTES={bookings:['calendar','rezervari'],programs:['courses','programe'],mastermind:['courses','mastermind'],content:['library','plan'],products:['payments','produse'],campaigns:['payments','ajuta']};
 const curTab=p=>ui.tab[p]||TABS[p]?.[0][0]||'';
@@ -2338,59 +2922,200 @@ const paneRezervari=()=>{
  <button class="btn primary" data-act="addBooking">${icon('plus')}Rezervare manuală</button></div>
  <div class="note" style="margin-bottom:14px">${icon('info')}<div>Pe site, formularul de rezervare (nume părinte, vârsta copilului, ziua și ora) va completa această listă. Aici o vezi într-un singur loc și poți transforma rezervarea într-un membru cu <b>trial de 7 zile</b>.</div></div>
  <div class="tabs tabs-pill" role="group" aria-label="Filtru stare">${sts.map(s=>`<button type="button" class="tab${ui.bk===s?' active':''}" aria-pressed="${ui.bk===s}" data-act="bkFilter" data-v="${s}">${s}${s==='toate'?'':` <span class="count-pill">${S.bookings.filter(b=>b.status===s).length}</span>`}</button>`).join('')}</div>
- <div class="tbl-wrap"><table><thead><tr><th>Părinte</th><th>Copil</th><th>Sesiune</th><th>Contact</th><th>Stare</th><th></th></tr></thead><tbody>${rows.map(b=>`<tr><td><b>${esc(b.parent)}</b><small>rezervat ${fmt(b.created)}</small></td><td>${esc(b.child)}<small>${b.age!==''&&b.age!=null?b.age+' ani · ':''}${kidGroup(b.age)}</small></td><td>${fmtDT(b.slot)}</td><td>${esc(b.contact)}</td><td>${badge(b.status,BC[b.status])}</td><td><div class="row-actions">
-  ${b.status==='nou'?`<button class="btn sm" data-act="bkSet" data-id="${b.id}" data-v="confirmat">Confirmă</button>`:''}
-  ${['nou','confirmat'].includes(b.status)?`<button class="btn sm" data-act="bkSet" data-id="${b.id}" data-v="a venit">A venit</button>`:''}
-  ${['a venit','confirmat','nou'].includes(b.status)?`<button class="btn sm primary" data-act="bkConvert" data-id="${b.id}">${icon('user-plus')}Membru (trial)</button>`:''}
-  ${!['anulat','convertit'].includes(b.status)?`<button class="btn sm danger" data-act="bkSet" data-id="${b.id}" data-v="anulat">Anulează</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nicio rezervare.</td></tr>'}</tbody></table></div>`};
+ <div class="tbl-wrap"><table><thead><tr><th>Părinte</th><th>Copil</th><th>Sesiune</th><th>Contact</th><th>Stare</th><th></th></tr></thead><tbody>${rows.map(b=>`<tr><td><b>${esc(b.parent)}</b><small>rezervat ${fmt(b.created)}</small></td><td>${esc(b.child)}<small>${b.age!==''&&b.age!=null?b.age+' ani · ':''}${kidGroup(b.age)}</small></td><td>${fmtDT(b.slot)}</td><td>${esc(b.contact)}</td><td>${badge(b.status,BC[b.status])}</td><td><div class="row-actions">${bkActions(b)}</div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nicio rezervare.</td></tr>'}</tbody></table></div>`};
+
+/* ---- Calendar: întâlniri (sesiuni + rezervări gratuite) în vizualizare lună / săptămână / listă ---- */
+const EV_TYPES=[['club','Club / program'],['grupa','Sesiuni live pe grupe'],['mm','Mastermind părinți'],['gratuit','Rezervări gratuite']];
+const EV_OF={'program':'club','live':'grupa','mastermind':'mm','gratuită':'gratuit'};
+const EV_CLS={club:'',grupa:'sage',mm:'brown',gratuit:'beige'};
+const EV_BADGE={club:'badge-terra',grupa:'badge-sage',mm:'badge-brown',gratuit:'badge-invitat'};
+const EV_LBL=Object.fromEntries(EV_TYPES);
+const EV_DUR={club:60,grupa:60,mm:60,gratuit:30};
+const DOW_S=['Lun','Mar','Mie','Joi','Vin','Sâm','Dum'];
+const hhmm=s=>String(s).slice(11,16);
+const minOf=s=>{const t=hhmm(s).split(':');return (+t[0])*60+(+t[1]||0)};
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const mondayOf=k=>{const d=parse(k.slice(0,10));d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+const dowLong=k=>cap1(parse(k.slice(0,10)).toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'}));
+// toate întâlnirile: sesiunile din S + rezervările fără sesiune pe ora lor (apar ca întâlnire de cunoaștere)
+function calEvents(){
+ const out=S.sessions.filter(s=>s.start).map(s=>{const t=EV_OF[s.type]||'club';
+  return {id:s.id,k:s.start.slice(0,10),start:s.start,type:t,title:s.title,s,dur:EV_DUR[t],
+   bks:t==='gratuit'?S.bookings.filter(b=>b.slot===s.start&&b.status!=='anulat'):[]}});
+ const slots=new Set(S.sessions.map(s=>s.start)),free={};
+ S.bookings.filter(b=>b.slot&&!slots.has(b.slot)&&b.status!=='anulat').forEach(b=>(free[b.slot]||=[]).push(b));
+ Object.entries(free).forEach(([slot,bks])=>out.push({id:'bk:'+slot,k:slot.slice(0,10),start:slot,type:'gratuit',title:'Sesiune de cunoaștere',s:null,dur:30,bks,virtual:true}));
+ return out.sort((a,b)=>a.start.localeCompare(b.start))}
+const evPast=e=>parse(e.start).getTime()+e.dur*6e4<=Date.now();
+const evGroup=e=>!e.s?'sesiune de cunoaștere':e.type==='mm'?'părinți':e.s.group==='toate'?'toate grupele':gShort[e.s.group]||'';
+const evPeople=e=>e.virtual?e.bks.length:e.s?attendees(e.s).length:0;
+function calFiltered(){
+ const g=ui.cvGroup;
+ return calEvents().filter(e=>!ui.cvOff.includes(e.type)&&(g==='toate'||e.type==='gratuit'||e.type==='mm'||e.s.group==='toate'||e.s.group==g))}
+const evBtn=(e,cls='cal-ev')=>`<button type="button" class="${cls} ${EV_CLS[e.type]}${evPast(e)?' past':''}${e.virtual&&!evPast(e)?' pending':''}" data-act="evOpen" data-id="${esc(e.id)}" title="${esc(e.title)}"><span class="t">${hhmm(e.start)}</span> <span class="cl">${esc(e.title)}</span></button>`;
+function evRow(e){
+ const n=evPeople(e);
+ return `<button type="button" class="ev-row${evPast(e)?' past':''}" data-act="evOpen" data-id="${esc(e.id)}"><span class="ev-bar ${EV_CLS[e.type]}"></span><span class="ev-time">${hhmm(e.start)}</span><span class="ev-body"><b>${esc(e.title)}</b><small>${esc(cap1(evGroup(e)))} · ${e.type==='gratuit'?nr(n,'rezervare','rezervări'):e.type==='mm'?nr(n,'părinte','părinți'):nr(n,'participant','participanți')}</small></span>${badge(EV_LBL[e.type],EV_BADGE[e.type])}${icon('chevron-right')}</button>`}
+
+function calMonthView(evs){
+ const m=ui.month,y=m.getFullYear(),mo=m.getMonth(),off=(new Date(y,mo,1).getDay()+6)%7,start=new Date(y,mo,1-off),T=iso(new Date()),cells=[];
+ const by={};evs.forEach(e=>(by[e.k]||=[]).push(e));
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),ss=by[k]||[];
+  cells.push(`<div class="cal-day${d.getMonth()!==mo?' out':''}${k===T?' today':''}${k===ui.sel?' sel':''}" role="button" tabindex="0" data-act="selDay" data-v="${k}" aria-label="${fmt(k)}${ss.length?', '+nr(ss.length,'întâlnire','întâlniri'):''}"><div class="cd-top"><span class="d">${d.getDate()}</span></div><button type="button" class="cd-add" data-act="addSession" data-v="${k}" aria-label="Sesiune nouă pe ${fmt(k)}" title="Sesiune nouă">${ic('plus')}</button>${ss.slice(0,3).map(e=>evBtn(e)).join('')}${ss.length>3?`<button type="button" class="cal-more" data-act="selDay" data-v="${k}">+${ss.length-3} în plus</button>`:''}</div>`)}
+ const sel=(by[ui.sel]||[]);
+ return `<div class="cal">${DOW_S.map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div>
+ <div class="dayp"><div class="dayp-head"><div><h3>${esc(dowLong(ui.sel))}</h3><p>${sel.length?nr(sel.length,'întâlnire','întâlniri'):'Nicio întâlnire în această zi'}</p></div><button type="button" class="btn btn-sm" data-act="addSession" data-v="${ui.sel}">${icon('plus')}Adaugă</button></div>
+ ${sel.length?sel.map(evRow).join(''):`<div class="dayp-empty">${ic('calendar')}<span>Nicio sesiune programată. Adaugă una cu butonul de mai sus.</span></div>`}</div>`}
+
+function calWeekView(evs){
+ const mon=mondayOf(ui.sel),days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d}),T=iso(new Date());
+ const wk=evs.filter(e=>e.k>=iso(days[0])&&e.k<=iso(days[6]));
+ let h0=9,h1=21;wk.forEach(e=>{h0=Math.min(h0,Math.floor(minOf(e.start)/60));h1=Math.max(h1,Math.ceil((minOf(e.start)+e.dur)/60))});h1=Math.min(h1,24);
+ const HP=56,H=(h1-h0)*HP,nowMin=new Date().getHours()*60+new Date().getMinutes();
+ const hours=[...Array(h1-h0)].map((_,i)=>`<span style="top:${i*HP}px">${String(h0+i).padStart(2,'0')}:00</span>`).join('');
+ const cols=days.map(d=>{const k=iso(d),de=wk.filter(e=>e.k===k),lane=[];
+  de.forEach(e=>{const a=minOf(e.start);let l=0;while(lane[l]!=null&&lane[l]>a)l++;lane[l]=a+e.dur;e.lane=l});
+  const nl=Math.max(1,...de.map(e=>e.lane+1));
+  const items=de.map(e=>{const top=(minOf(e.start)-h0*60)/60*HP,h=Math.max(24,e.dur/60*HP-2);
+   return `<button type="button" class="wk-ev ${EV_CLS[e.type]}${h<40?' short':''}${evPast(e)?' past':''}${e.virtual&&!evPast(e)?' pending':''}" data-act="evOpen" data-id="${esc(e.id)}" style="top:${top}px;height:${h}px;left:calc(${e.lane*100/nl}% + 2px);width:calc(${100/nl}% - 4px)"><b>${hhmm(e.start)} ${esc(e.title)}</b><span>${esc(EV_LBL[e.type])}</span></button>`}).join('');
+  const now=k===T&&nowMin>=h0*60&&nowMin<h1*60?`<i class="wk-now" style="top:${(nowMin-h0*60)/60*HP}px"></i>`:'';
+  return `<div class="wk-col${k===T?' today':''}" style="height:${H}px">${items}${now}</div>`}).join('');
+ const heads=days.map((d,i)=>`<div class="wk-dh${iso(d)===T?' today':''}"><span>${DOW_S[i]}</span><b>${d.getDate()}</b></div>`).join('');
+ return `<div class="wk"><div class="wk-grid" style="--hpx:${HP}px"><div class="wk-corner"></div>${heads}<div class="wk-hours" style="height:${H}px">${hours}</div>${cols}</div></div>
+ ${wk.length?'':`<div class="dayp-empty mt-3">${ic('calendar')}<span>Nicio întâlnire în această săptămână.</span></div>`}`}
+
+function calListView(evs){
+ const m=ui.month,pre=iso(m).slice(0,7),T=iso(new Date()),me=evs.filter(e=>e.k.slice(0,7)===pre),by={};
+ me.forEach(e=>(by[e.k]||=[]).push(e));
+ const ks=Object.keys(by).sort();
+ if(!ks.length)return emptyState('calendar','Nicio întâlnire în această lună','Schimbă luna sau tipurile afișate, ori adaugă o sesiune.',`<button class="btn btn-sm" data-act="addSession">${icon('calendar-plus')}Sesiune nouă</button>`);
+ return ks.map(k=>{const d=parse(k);
+  return `<div class="ls-day${k===T?' is-today':''}"><div class="date-chip"><span class="dc-day">${DOW_S[(d.getDay()+6)%7]}</span><span class="dc-num">${d.getDate()}</span><span class="dc-mon">${d.toLocaleDateString('ro-RO',{month:'short'})}</span></div><div><div class="ls-label">${esc(dowLong(k))}</div>${by[k].map(evRow).join('')}</div></div>`}).join('')}
+
+const bkActions=b=>`${b.status==='nou'?`<button class="btn btn-sm" data-act="bkSet" data-id="${b.id}" data-v="confirmat">Confirmă</button>`:''}
+  ${['nou','confirmat'].includes(b.status)?`<button class="btn btn-sm" data-act="bkSet" data-id="${b.id}" data-v="a venit">A venit</button>`:''}
+  ${['a venit','confirmat','nou'].includes(b.status)?`<button class="btn btn-sm btn-primary" data-act="bkConvert" data-id="${b.id}">${icon('user-plus')}Membru (trial)</button>`:''}
+  ${!['anulat','convertit'].includes(b.status)?`<button class="btn btn-sm danger" data-act="bkSet" data-id="${b.id}" data-v="anulat">Anulează</button>`:''}`;
+const BK_B={nou:'badge-terra',confirmat:'badge-sage','a venit':'badge-sage',convertit:'badge-sage',anulat:'badge-danger'};
+function bkCard(b){
+ return `<div class="bk${b.status==='nou'?' is-new':''}"><div class="bk-top"><span class="avatar avatar-sm ${avCls(b.parent)}">${esc(initials(b.parent))}</span><div class="li-body"><b>${esc(b.parent)}</b><small>${esc(b.child)}${b.age!==''&&b.age!=null?', '+b.age+' ani':''} · ${esc(kidGroup(b.age))}</small></div>${badge(b.status,BK_B[b.status])}</div>
+ <div class="bk-slot">${ic('calendar-check')}<span>${fmtDT(b.slot)}</span></div>
+ ${b.contact?`<p class="bk-note">${esc(b.contact)}</p>`:''}<div class="bk-actions">${bkActions(b)}</div></div>`}
+
+function calToday(evs){
+ const T=iso(new Date()),tm=plusDays(1),te=evs.filter(e=>e.k===T),nx=evs.filter(e=>e.k===tm),now=Date.now();
+ const li=e=>{const done=evPast(e),n=evPeople(e),z=e.s&&e.s.zoom;
+  return `<li class="${done?'done':''}"><span class="t">${hhmm(e.start)}</span><div class="tb ${e.type==='club'?'terra':e.type==='grupa'?'sage':e.type==='mm'?'mm':''}"><b>${esc(e.title)}</b><small>${esc(cap1(evGroup(e)))} · ${e.type==='gratuit'?nr(n,'rezervare','rezervări'):nr(n,'participant','participanți')}</small><div class="row-sm">${!done&&z?`<a class="btn btn-sage btn-sm" href="${esc(z)}" target="_blank" rel="noopener">${icon('video')}Intră pe Zoom</a>`:''}<button type="button" class="btn btn-ghost btn-sm" data-act="evOpen" data-id="${esc(e.id)}">Detalii</button></div></div></li>`};
+ return `<section class="card" aria-labelledby="todayTitle"><div class="card-head"><h2 class="card-title" id="todayTitle">${ic('sun')}Azi</h2><span class="small muted">${esc(dowLong(T))}</span></div>
+ ${te.length?`<ul class="today-list">${te.map(li).join('')}</ul>`:`<div class="dayp-empty">${ic('calendar')}<span>Nicio întâlnire azi.</span></div>`}
+ <div class="card-foot"><div class="tomorrow">${icon('calendar')}<span>${nx.length?'Mâine: '+nx.map(e=>`<b>${esc(e.title)}</b> ${hhmm(e.start)}`).join(' · '):'Mâine nu ai întâlniri.'}</span></div><button type="button" class="link-arrow" data-act="calDay" data-v="${tm}">Vezi ziua${icon('arrow-right')}</button></div></section>`}
+
+function calKpis(){
+ const T=today(),pre=iso(T).slice(0,7),ses=S.sessions.filter(s=>s.start),inM=ses.filter(s=>s.start.slice(0,7)===pre);
+ const left=inM.filter(s=>parse(s.start)>=new Date()).length,w7=ses.filter(s=>{const d=parse(s.start);return d>=new Date()&&d<=addDays(T,7)}).length;
+ const nNew=S.bookings.filter(b=>b.status==='nou').length,real=S.bookings.filter(b=>b.status!=='anulat'),conv=S.bookings.filter(b=>b.status==='convertit').length;
+ const month=T.toLocaleDateString('ro-RO',{month:'long'});
+ return `<div class="grid kpis">${kpi({icon:'calendar',label:'Sesiuni în '+month,value:inM.length,sub:inM.length?(left?nr(left,'sesiune','sesiuni')+' încă de ținut':'Toate au avut loc'):'Nicio sesiune programată'})}
+ ${kpi({icon:'clock',label:'În următoarele 7 zile',value:w7,tone:'sage',sub:w7?'Reminderele se pregătesc din fișa sesiunii':'Nimic programat în săptămâna aceasta'})}
+ ${kpi({icon:'calendar-check',label:'Rezervări gratuite noi',value:nNew,tone:'beige',sub:`${nr(S.bookings.length,'rezervare','rezervări')} în total`,v:'bookings'})}
+ ${kpi({icon:'user-plus',label:'Au devenit membri',value:`${conv}<small>din ${real.length}</small>`,tone:'mustard',sub:real.length?Math.round(conv/real.length*100)+'% din rezervări':'Încă nicio rezervare'})}</div>`}
 
 const paneCalendar=()=>{
- const m=ui.month,y=m.getFullYear(),mo=m.getMonth();
- const first=new Date(y,mo,1);const off=(first.getDay()+6)%7;
- const start=new Date(y,mo,1-off);
- const cells=[];
- for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);
-  const ss=S.sessions.filter(s=>s.start.slice(0,10)===k);
-  cells.push(`<button type="button" class="cal-day${d.getMonth()!==mo?' out':''}${k===iso(new Date())?' today':''}${k===ui.sel?' sel':''}" data-act="selDay" data-v="${k}" aria-label="${fmt(k)}${ss.length?', '+nr(ss.length,'sesiune','sesiuni'):''}"><span class="d">${d.getDate()}</span>${ss.slice(0,3).map(s=>`<span class="cal-ev${s.type==='gratuită'?' sage':s.type==='live'?' blue':''}">${fmtTime(s.start)} ${esc(s.title)}</span>`).join('')}${ss.length>3?`<span class="cal-more">+${ss.length-3}</span>`:''}</button>`)}
- const sel=S.sessions.filter(s=>s.start.slice(0,10)===ui.sel).sort((a,b)=>a.start.localeCompare(b.start));
- const month=m.toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
- return `<div class="head"><div><h1>Calendar & Zoom</h1><p>Sesiuni, linkuri Zoom și remindere pentru abonați</p></div><button class="btn primary" data-act="addSession">${icon('plus')}Sesiune nouă</button></div>
- <div class="grid cal-wrap">
- <div class="card"><h3><span style="text-transform:capitalize">${month}</span><span class="pill-row"><button class="btn sm icon-only" data-act="mon" data-v="-1" aria-label="Luna anterioară">${icon('chevron-left')}</button><button class="btn sm" data-act="mon" data-v="0">Azi</button><button class="btn sm icon-only" data-act="mon" data-v="1" aria-label="Luna următoare">${icon('chevron-right')}</button></span></h3>
-  <div class="cal">${['Lun','Mar','Mie','Joi','Vin','Sâm','Dum'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}${cells.join('')}</div></div>
- <div class="card"><h3>${fmt(ui.sel)}</h3>${sel.map(s=>{const a=attendees(s);return `<div class="item" style="display:block"><div class="t">${esc(s.title)}</div><div class="d">${fmtTime(s.start)} · ${s.type} · ${s.group==='toate'?'toate grupele':GROUPS[s.group]}</div>
-  <div class="d" style="margin:6px 0">${icon('users')} ${a.length} participanți · ${s.zoom?`<a href="${esc(s.zoom)}" target="_blank" rel="noopener">Link Zoom</a>`:'<i>fără link Zoom</i>'}</div>
-  <div class="pill-row"><button class="btn sm primary" data-act="remind" data-id="${s.id}">${icon('mail')}${s.reminded?'Retrimite':'Trimite'} reminder</button><button class="btn sm" data-act="editSession" data-id="${s.id}">Editează</button><button class="btn sm danger" data-act="delSession" data-id="${s.id}" aria-label="Șterge sesiunea" title="Șterge">${icon('trash')}</button></div></div>`}).join('')||`<div class="empty"><p>Nicio sesiune în această zi.</p><button class="btn sm" data-act="addSession">${icon('plus')}Adaugă</button></div>`}</div></div>`};
+ const evs=calFiltered(),v=ui.cv,T=today();
+ const title=v==='sapt'?(()=>{const a=mondayOf(ui.sel),b=new Date(a);b.setDate(a.getDate()+6);return a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} ${b.toLocaleDateString('ro-RO',{month:'long',year:'numeric'})}`:`${a.getDate()} ${a.toLocaleDateString('ro-RO',{month:'short'})} – ${b.getDate()} ${b.toLocaleDateString('ro-RO',{month:'short',year:'numeric'})}`})():cap1(ui.month.toLocaleDateString('ro-RO',{month:'long',year:'numeric'}));
+ const nb=S.bookings.filter(b=>b.status==='nou').length,pend=S.bookings.filter(b=>['nou','confirmat'].includes(b.status)).sort((a,b)=>(a.status==='nou'?0:1)-(b.status==='nou'?0:1)||a.slot.localeCompare(b.slot));
+ const after=S.bookings.filter(b=>b.status==='a venit');
+ return `${calKpis()}
+ <div class="cal-layout"><div class="cal-left">
+ <section class="card cal-main" aria-label="Calendar"><div class="cv-bar"><div class="cv-nav"><button class="btn btn-icon btn-sm" type="button" data-act="cvNav" data-v="-1" aria-label="Înapoi">${icon('chevron-left')}</button><button class="btn btn-icon btn-sm" type="button" data-act="cvNav" data-v="1" aria-label="Înainte">${icon('chevron-right')}</button><h2 class="cv-title">${esc(title)}</h2><button class="btn btn-sm" type="button" data-act="cvNav" data-v="0">Azi</button></div>
+  <div class="tabs tabs-pill" role="group" aria-label="Mod de afișare">${[['sapt','Săptămână'],['luna','Lună'],['lista','Listă']].map(([k,l])=>`<button type="button" class="tab${v===k?' active':''}" aria-pressed="${v===k}" data-act="cvView" data-v="${k}">${l}</button>`).join('')}</div></div>
+  <div class="cv-filters"><div class="chips" aria-label="Tipuri de întâlniri">${EV_TYPES.map(([k,l])=>{const on=!ui.cvOff.includes(k);return `<button class="chip${on?' active':''}" type="button" aria-pressed="${on}" data-act="cvType" data-v="${k}"><span class="lg-dot ${k==='club'?'':k}"></span>${l}</button>`}).join('')}</div>
+  <select class="select select-sm" id="cvGroup" aria-label="Grupă"><option value="toate">Toate grupele</option>${[1,2,3].map(g=>`<option value="${g}"${ui.cvGroup==g?' selected':''}>${GROUPS[g]}</option>`).join('')}</select></div>
+  ${v==='sapt'?calWeekView(evs):v==='lista'?calListView(evs):calMonthView(evs)}</section>
+  <section class="card after-card" aria-labelledby="afterTitle"><div class="card-head"><h2 class="card-title" id="afterTitle">${ic('user-check')}După sesiunea gratuită</h2>${badge(String(after.length),'badge-sage')}</div><p class="card-sub">Părinți care au venit la sesiunea de cunoaștere, dar nu sunt încă membri. Un trial de 7 zile îi ajută să rămână.</p>
+  <ul class="list after-list">${after.map(b=>`<li class="list-item"><span class="avatar avatar-sm ${avCls(b.parent)}">${esc(initials(b.parent))}</span><div class="li-body"><div class="li-title">${esc(b.parent)}</div><div class="li-meta">${esc(b.child)}${b.age!==''&&b.age!=null?', '+b.age+' ani':''} · a venit ${fmtDT(b.slot)}</div></div><button class="btn btn-sm btn-primary" data-act="bkConvert" data-id="${b.id}">${icon('user-plus')}Membru (trial)</button></li>`).join('')||'<li class="list-item muted">Nimeni în așteptare acum.</li>'}</ul></section></div>
+ <div class="cal-side"><section class="card" aria-labelledby="bkTitle"><div class="card-head"><h2 class="card-title" id="bkTitle">${ic('calendar-check')}Rezervări gratuite</h2>${nb?badge(nr(nb,'nouă','noi'),'badge-terra'):''}</div>
+  <p class="card-sub">Cereri de la părinți pentru sesiunea de cunoaștere, din formularul de pe site sau adăugate de tine.</p>
+  <div class="bk-list">${pend.slice(0,3).map(bkCard).join('')||`<div class="dayp-empty">${ic('calendar-check')}<span>Nicio cerere în așteptare.</span></div>`}</div>
+  <div class="card-foot"><button type="button" class="link-arrow" data-act="tab" data-v="rezervari">Toate rezervările${pend.length>3?` (${S.bookings.length})`:''}${icon('arrow-right')}</button><button class="btn btn-ghost btn-sm" type="button" data-act="addBooking">${icon('plus')}Rezervare manuală</button></div></section>
+  ${calToday(calEvents())}</div></div>`};
+
+const evDrawer=ev=>{
+ const s=ev.s,n=evPeople(ev),past=evPast(ev),a=s?attendees(s):[];
+ const who=ev.type==='mm'?'părinți înscriși':ev.type==='gratuit'?'rezervări':'familii cu acces';
+ const names=a.slice(0,8).map(x=>{const nm=x.parent||x.name||'';return `<li class="list-item"><span class="avatar avatar-sm ${avCls(nm)}">${esc(initials(nm))}</span><div class="li-body"><div class="li-title">${esc(nm)}</div></div></li>`}).join('');
+ const facts=`<dl class="ev-facts"><div>${ic('calendar')}<dt>Când</dt><dd>${esc(dowLong(ev.start))}<small>ora ${hhmm(ev.start)}${past?' · încheiată':''}</small></dd></div>
+ <div>${ic('layers')}<dt>Pentru</dt><dd>${esc(cap1(evGroup(ev)))}</dd></div>
+ <div>${ic('users')}<dt>Participanți</dt><dd>${nr(n,'participant','participanți')}<small>${who}</small></dd></div>
+ ${s?`<div>${ic('video')}<dt>Zoom</dt><dd>${s.zoom?`<span class="ev-zoom"><a href="${esc(s.zoom)}" target="_blank" rel="noopener">${esc(s.zoom.replace(/^https?:\/\//,''))}</a><button type="button" class="icon-btn" data-act="copyZoom" data-id="${s.id}" aria-label="Copiază linkul Zoom" title="Copiază linkul">${icon('copy')}</button></span>`:'<i>fără link Zoom</i>'}</dd></div>
+ <div>${ic('mail')}<dt>Reminder</dt><dd>${s.reminded?'pregătit și marcat ca trimis':'încă netrimis'}</dd></div>`:''}</dl>`;
+ const bk=ev.bks.length?`<div class="after-head"><h4>Rezervări la această oră</h4></div><div class="bk-list">${ev.bks.map(bkCard).join('')}</div>`:'';
+ const ppl=ev.type!=='gratuit'&&names?`<div class="after-head"><h4>${ev.type==='mm'?'Părinți interesați':'Participanți'}</h4></div><ul class="list">${names}</ul>${a.length>8?`<p class="small muted">și încă ${a.length-8}</p>`:''}`:'';
+ const foot=s?`<button type="button" class="btn btn-primary" data-act="remind" data-id="${s.id}">${icon('mail')}${s.reminded?'Retrimite':'Trimite'} reminder</button><button type="button" class="btn" data-act="editSession" data-id="${s.id}">Editează</button><button type="button" class="btn btn-ghost btn-danger-text" data-act="delSession" data-id="${s.id}" aria-label="Șterge sesiunea" title="Șterge">${icon('trash')}</button>`:'';
+ drawer(ev.title,facts+bk+ppl,{sub:badge(EV_LBL[ev.type],EV_BADGE[ev.type]),foot})};
+
 function sessionForm(s={}){
  modal(s.id?'Editează sesiunea':'Sesiune nouă',[
   {k:'title',label:'Titlu',req:1,full:1},{k:'start',label:'Data și ora',type:'datetime-local',req:1},
-  {k:'type',label:'Tip',type:'select',opts:[['gratuită','Sesiune gratuită'],['live','Sesiune live'],['program','Program / club']]},
+  {k:'type',label:'Tip',type:'select',opts:[['gratuită','Sesiune gratuită'],['live','Sesiune live'],['program','Program / club'],['mastermind','Mastermind părinți']]},
   {k:'group',label:'Grupă',type:'select',opts:[['toate','Toate grupele'],...[1,2,3].map(g=>[g,GROUPS[g]])]},
   {k:'zoom',label:'Link Zoom',type:'url',full:1}],{start:ui.sel+'T18:30',type:'live',group:'toate',...s},o=>{
   if(o.group!=='toate')o.group=+o.group;
   if(s.id){Object.assign(s,o);commit('Sesiune modificată: '+o.title)}else{S.sessions.push({id:uid(),reminded:false,...o});ui.sel=o.start.slice(0,10);commit('Sesiune nouă: '+o.title)}})}
 
-const paneProgrames=()=>`<div class="head"><div><h1>Programe</h1><p>Cele 3 programe mari, pe grupe de vârstă</p></div></div>
- <div class="grid cols3">${PROGRAMS_BASE.map(p=>{const st=programState(p),cfg=S.programs.find(x=>x.id===p.id)||{};
-  // copiii (din familiile înscrise în program, cu abonament) care sunt în grupa g
-  const enr=g=>S.members.filter(m=>m.program===p.id&&m.plan!=='none').flatMap(kids).filter(c=>grpOf(c.age)==g).length;
-  return `<div class="card"><h3>${esc(p.name)}</h3><p>${esc(p.info)}</p>
-  <div class="progbar"><div class="bar"><i style="width:${st.pct}%"></i></div></div>
-  <p style="font-size:13px">${fmt(iso(st.s))} → ${fmt(iso(st.e))}</p>
-  <div style="margin:10px 0">${badge(st.st,st.st==='în desfășurare'?'b-green':'b-blue')} ${st.d!=null?`<small style="color:var(--muted)">peste ${st.d} zile</small>`:`<small style="color:var(--muted)">${st.pct}% parcurs</small>`}</div>
-  ${[1,2,3].map(g=>`<div class="hbar" style="grid-template-columns:90px 1fr 24px"><span>${gShort[g]}</span><div class="bar green"><i style="width:${enr(g)*25}%"></i></div><b>${enr(g)}</b></div>`).join('')}
-  <hr style="border:0;border-top:1px dashed var(--line);margin:14px 0">
-  <label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer"><input type="checkbox" data-act="guide" data-id="${p.id}" ${cfg.guide?'checked':''}> Ghid + fișe de lucru trimise participanților</label>
-  <button class="btn sm" style="margin-top:12px" data-act="go" data-v="members" data-prog="${p.id}">Vezi înscriși</button></div>`}).join('')}</div>
- <div class="note" style="margin-top:16px">Copiii își dezvoltă comunicarea și public speaking-ul prin discuțiile de grup, socializarea, atenția și concentrarea prin lecturarea în grup. Înscrierile din timp permit trimiterea ghidului cu fișe de lucru înainte de start.</div>`;
+// copiii din familiile înscrise într-un program (cu abonament), opțional pe grupă
+const progKids=(id,g)=>S.members.filter(m=>m.program===id&&m.plan!=='none').flatMap(kids).filter(c=>!g||grpOf(c.age)==g);
+const PROG_LOOK={emo:['heart','',[1,2,3]],pers:['sparkles','sage',[1,2,3]],stima:['smile','mustard',[1,2,3]]};
+const pgBadge=st=>st.st==='în desfășurare'?badge('În desfășurare','badge-activ'):st.st==='urmează'?badge(st.d<=45?`Începe în ${nr(st.d,'zi','zile')}`:'Urmează','badge-invitat'):badge('Încheiat','badge-neutral');
+const progCard=p=>{const st=programState(p),cfg=S.programs.find(x=>x.id===p.id)||{},look=PROG_LOOK[p.id]||['book-open','',[1,2,3]],g=ui.pg[p.id]||0;
+ const n=progKids(p.id,g).length,fam=S.members.filter(m=>m.program===p.id&&m.plan!=='none').length;
+ return `<article class="card prog" data-prog="${p.id}" aria-label="${esc(p.name)}"><div class="prog-art ${look[1]}">${icon(look[0])}</div>
+ <div class="prog-body"><div class="row-sm wrap">${pgBadge(st)}<span class="badge badge-neutral">${st.st==='în desfășurare'?`${st.pct}% parcurs`:st.d!=null?`${st.st==='urmează'?'începe':'următorul'} peste ${nr(st.d,'zi','zile')}`:''}</span></div>
+  <h3 class="prog-title">${esc(p.name)}</h3><p class="prog-desc">${esc(p.info)}</p>
+  <ul class="prog-meta"><li>${icon('calendar')}${fmt(iso(st.s))} – ${fmt(iso(st.e))}</li><li>${icon('users')}${nr(fam,'familie înscrisă','familii înscrise')}</li></ul>
+  <div class="chips grp-chips" role="group" aria-label="Grupa">${[0,1,2,3].map(x=>`<button type="button" class="chip${g===x?' active':''}" aria-pressed="${g===x}" data-act="pgGrp" data-id="${p.id}" data-v="${x}">${x?gShort[x]:'Toate grupele'}</button>`).join('')}</div>
+  <div class="prog-foot"><label class="switch"><input type="checkbox" data-act="guide" data-id="${p.id}" ${cfg.guide?'checked':''}><span class="track"></span><span>Ghid + fișe de lucru trimise participanților</span></label>
+  <button type="button" class="btn btn-sm" data-act="go" data-v="members" data-prog="${p.id}">${icon('users')}Vezi înscriși</button></div></div>
+ <div class="prog-stats"><div class="ring${st.st==='urmează'?' sage':''}" style="--p:${st.pct};--size:68px"><span>${st.pct}%</span></div><div class="stat-group"><div class="stat-big">${n}</div><div class="stat-cap">${n===1?'copil înscris':'copii înscriși'}<br>${g?gShort[g]:'în toate grupele'}</div></div></div></article>`};
+const clubCard=()=>{const T=new Date(),cs=S.sessions.filter(s=>s.type==='program').sort((a,b)=>a.start.localeCompare(b.start)),up=cs.filter(s=>parse(s.start)>=T),nx=up[0];
+ if(!cs.length)return '';
+ const d=nx?parse(nx.start):null,dayN=['Dum','Lun','Mar','Mie','Joi','Vin','Sâm'],monN=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'];
+ return `<article class="card prog" data-prog="club" aria-label="Clubul de Poveste"><div class="prog-art beige">${icon('book-open')}</div>
+ <div class="prog-body"><div class="row-sm wrap"><span class="badge badge-online">Online</span><span class="badge badge-neutral">Sesiuni pe Zoom</span></div>
+  <h3 class="prog-title">Clubul de Poveste</h3>
+  ${nx?`<div class="prog-next"><div class="date-chip terra"><span class="dc-day">${dayN[d.getDay()]}</span><span class="dc-num">${d.getDate()}</span><span class="dc-mon">${monN[d.getMonth()]}</span></div><div><div class="strong">${esc(nx.title)}</div><div class="small muted">${nx.start.slice(11,16)} · Zoom · ${nx.group==='toate'?'toate grupele':gShort[nx.group]}</div></div></div>`:'<p class="prog-desc">Nicio sesiune programată acum. Adaugă una din Calendar.</p>'}
+  <div class="prog-foot"><button type="button" class="btn btn-sm" data-act="go" data-v="calendar">${icon('calendar')}Vezi în calendar</button></div></div>
+ <div class="prog-stats"><div class="stat-group"><div class="stat-big">${up.length}</div><div class="stat-cap">${up.length===1?'sesiune programată':'sesiuni programate'}</div></div><div class="stat-group"><div class="stat-big">${cs.length-up.length}</div><div class="stat-cap">${cs.length-up.length===1?'sesiune ținută':'sesiuni ținute'}</div></div></div></article>`};
+const mmCard=()=>{const n=S.interest.length,p=Math.min(100,n*10),T=new Date(),nx=S.sessions.filter(s=>s.type==='mastermind'&&parse(s.start)>=T).sort((a,b)=>a.start.localeCompare(b.start))[0];
+ const d=nx&&parse(nx.start),dayN=['Dum','Lun','Mar','Mie','Joi','Vin','Sâm'],monN=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'];
+ return `<article class="card prog" data-prog="mm" aria-label="Mastermind părinți"><div class="prog-art">${icon('users')}</div>
+ <div class="prog-body"><div class="row-sm wrap">${n>=10?badge('Prag atins','badge-activ'):badge('Se adună părinți','badge-invitat')}<span class="badge badge-neutral">Pentru părinți</span></div>
+  <h3 class="prog-title">Mastermind părinți</h3>
+  ${nx?`<div class="prog-next"><div class="date-chip"><span class="dc-day">${dayN[d.getDay()]}</span><span class="dc-num">${d.getDate()}</span><span class="dc-mon">${monN[d.getMonth()]}</span></div><div><div class="strong">${esc(nx.title)}</div><div class="small muted">${nx.start.slice(11,16)} · Zoom</div></div></div>`:'<p class="prog-desc">Comunicare și dezvoltare personală pentru părinți. Pornește când ai 10 părinți interesați.</p>'}
+  <div class="wait-row"><span class="nowrap">Pornește la 10 părinți:</span><div class="progress thin sage"><span style="--p:${p}%"></span></div><b class="c-sage">${n}/10</b></div>
+  <div class="prog-foot"><button type="button" class="btn btn-sm" data-act="tab" data-v="mastermind">${icon('list')}Lista părinților interesați</button></div></div>
+ <div class="prog-stats"><div class="ring sage" style="--p:${p};--size:68px"><span>${n}</span></div><div class="stat-group"><div class="stat-cap">${n===1?'părinte interesat':'părinți interesați'}</div></div></div></article>`};
+const paneProgrames=()=>{
+ const T=new Date(),act=PROGRAMS_BASE.filter(p=>programState(p).st==='în desfășurare').length;
+ const enrolled=S.members.filter(m=>m.program&&m.plan!=='none').flatMap(kids).length,L=S.lib;
+ return `<div class="grid g-4 cp-section">
+  ${kpi({icon:'layers',label:'Programe în desfășurare',value:act,sub:`din ${PROGRAMS_BASE.length} programe pe grupe`})}
+  ${kpi({icon:'users',label:'Copii în programe',value:enrolled,tone:'sage',sub:'din familiile cu abonament'})}
+  ${kpi({icon:'user-plus',label:'Părinți pentru Mastermind',value:`${S.interest.length}<small>/10</small>`,tone:'beige',sub:S.interest.length>=10?'pragul a fost atins':'până la pornire'})}
+  ${kpi({icon:'play-circle',label:'Lecții online',value:L.loaded&&L.lessons.length?L.lessons.length:'—',tone:'mustard',sub:L.sections.length?`în ${nr(L.sections.length,'secțiune','secțiuni')}`:'se încarcă din Wix'})}</div>
+ <section class="cp-section"><div class="section-title"><h2 class="h3">Programe pe grupe de vârstă</h2><span class="small muted">${[1,2,3].map(g=>`<span class="nowrap">Grupa ${g} · ${gShort[g]}</span>`).join(' &nbsp;·&nbsp; ')}</span></div>
+ ${PROGRAMS_BASE.map(progCard).join('')}</section>
+ <section class="cp-section"><div class="section-title"><h2 class="h3">Întâlniri recurente</h2><button type="button" class="link-arrow" data-act="go" data-v="calendar">Vezi în calendar${icon('arrow-right')}</button></div>
+ ${clubCard()}${mmCard()}</section>
+ <div class="notice sage mt-4">${ic('info')}<div class="small grow">Copiii își dezvoltă comunicarea și public speaking-ul prin discuțiile de grup, socializarea, atenția și concentrarea prin lecturarea în grup. Înscrierile din timp permit trimiterea ghidului cu fișe de lucru înainte de start.</div></div>`};
 
 const paneMastermind=()=>{
  const n=S.interest.length,p=Math.min(100,n*10);
  return `<div class="head"><div><h1>Mastermind pentru părinți</h1><p>Comunicare și dezvoltare personală · pornește când ai 10 părinți interesați</p></div><button class="btn primary" data-act="addInterest">${icon('plus')}Adaugă interes</button></div>
  <div class="grid mm-grid">
- <div class="card" style="text-align:center"><div class="ring lg" style="--p:${p};margin:0 auto 14px"><span>${n}/10<small>părinți</small></span></div>
+ <div class="card mm-card"><div class="ring lg" style="--p:${p}"><span>${n}/10<small>părinți</small></span></div>
   <p style="margin-bottom:14px">${n>=10?'Pragul a fost atins! Poți porni sesiunile.':`Mai ai nevoie de <b>${10-n}</b> părinți.`}</p>
-  <button class="btn primary" data-act="mmStart" ${n>=10?'':'disabled'}>Pornește mastermind-ul</button><br><br>
+  <button class="btn primary" data-act="mmStart" ${n>=10?'':'disabled'}>Pornește mastermind-ul</button>
   <button class="btn sm" data-act="mmCopy">Copiază lista de emailuri</button></div>
  <div class="tbl-wrap"><table><thead><tr><th>Nume</th><th>Email</th><th>Notă</th><th>Din</th><th></th></tr></thead><tbody>${S.interest.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.email)}</td><td>${esc(i.note)||'—'}</td><td>${fmt(i.date)}</td><td><div class="row-actions"><button class="btn sm danger" data-act="delInterest" data-id="${i.id}" aria-label="Elimină ${esc(i.name)}" title="Elimină">${icon('trash')}</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Încă nu s-a înscris nimeni.</td></tr>'}</tbody></table></div></div>`};
 
@@ -2589,77 +3314,306 @@ function paneOnline(){
  const L=S.lib,secs=L.sections.slice().sort((a,b)=>(a.position??0)-(b.position??0));
  if(!secs.length)return libWait('book-open','secțiunile programului online');
  const by=id=>L.lessons.filter(l=>l.section_id===id).sort((a,b)=>(a.position??0)-(b.position??0));
- const nV=L.lessons.filter(l=>l.kind==='video').length;
- return `<section class="tabpane"><div class="head"><div><h2>${esc(secs[0].program_name||'Programul online')}</h2><p>${nr(secs.length,'secțiune','secțiuni')} · ${nr(L.lessons.length,'lecție','lecții')}, din care ${nr(nV,'video','video')} · doar citire, importat din Wix</p></div></div>${demoNote()}
- ${secs.map(s=>{const ls=by(s.id),vid=ls.some(l=>l.kind==='video');return `<details class="acc"><summary><span class="thumb thumb-sm${vid?' sage':''}">${icon(vid?'play-circle':'book-open')}</span><span class="grow">${esc(s.title)}<span class="li-meta">${nr(ls.length,'lecție','lecții')}</span></span>${icon('chevron-down','chev')}</summary>
-  <div class="acc-body"><ul class="list">${ls.map(l=>`<li class="list-item"><span class="thumb thumb-sm ${l.kind==='video'?'sage':'beige'}">${icon(l.kind==='video'?'video':'file-text')}</span><div class="li-body"><div class="li-title">${esc(l.title)}</div><div class="li-meta">${l.kind==='video'?'Video':'Articol'}${l.duration_sec?' · '+durTxt(l.duration_sec):''}</div></div></li>`).join('')||'<li class="list-item muted">Nicio lecție în această secțiune.</li>'}</ul></div></details>`}).join('')}</section>`}
+ const nV=L.lessons.filter(l=>l.kind==='video').length,nA=L.lessons.length-nV,hrs=Math.round(L.lessons.reduce((a,l)=>a+(+l.duration_sec||0),0)/3600);
+ const row=l=>{const v=l.kind==='video';return `<li class="list-item" data-kind="${v?'V':'A'}" data-t="${esc(String(l.title||'').toLowerCase())}"><span class="thumb thumb-sm ${v?'sage':'beige'}">${icon(v?'play-circle':'file-text')}</span><div class="li-body"><div class="li-title">${esc(l.title)}</div><div class="li-meta">${v?'Video':'Articol'}${l.duration_sec?' · '+durTxt(l.duration_sec):''}</div></div>${/^https?:\/\//.test(l.video_url||'')?`<a class="lesson-link" href="${esc(l.video_url)}" target="_blank" rel="noopener noreferrer">Deschide pe Wix${icon('external-link')}</a>`:''}</li>`};
+ return `<section class="tabpane on-acc"><div class="card card-lg"><div class="online-head"><div class="online-cover" aria-hidden="true">${icon('play-circle')}</div>
+ <div class="online-info"><div class="row-sm wrap">${badge('Importat din Wix','badge-neutral')}${badge('Doar citire','badge-neutral')}</div><h3>${esc(secs[0].program_name||'Programul online')}</h3>
+ <p class="small muted mt-0">Lecțiile și video-urile sunt importate din site-ul actual; video-urile rămân găzduite pe Wix. Aici le poți doar consulta.</p>
+ <div class="online-stats"><span>${icon('layers')}<em><b>${secs.length}</b> ${secs.length===1?'secțiune':'secțiuni'}</em></span><span>${icon('list')}<em><b>${L.lessons.length}</b> ${L.lessons.length===1?'lecție':'lecții'}</em></span><span>${icon('file-text')}<em><b>${nA}</b> ${nA===1?'articol':'articole'}</em></span><span>${icon('play-circle')}<em><b>${nV}</b> video</em></span>${hrs?`<span>${icon('clock')}<em>~<b>${hrs}</b> ${hrs===1?'oră':'ore'} video</em></span>`:''}</div></div></div>
+ ${demoNote()}
+ <div class="acc-tools"><label class="search-field">${ic('search')}<input class="input" id="lq" type="search" placeholder="Caută o lecție…" aria-label="Caută o lecție" value="${esc(ui.onq||'')}"></label>
+  <div class="chips" role="group" aria-label="Tip lecție">${[['all','Toate',''],['A','Articole','file-text'],['V','Video','play-circle']].map(([k,l,i])=>`<button type="button" class="chip${(ui.onKind||'all')===k?' active':''}" aria-pressed="${(ui.onKind||'all')===k}" data-act="onKind" data-v="${k}">${i?icon(i):''}${l}</button>`).join('')}</div>
+  <span class="small muted" id="lcount" aria-live="polite"></span></div>
+ <div id="onacc">${secs.map(s=>{const ls=by(s.id),vid=ls.some(l=>l.kind==='video');return `<details class="acc" data-n="${ls.length}"><summary><span class="thumb thumb-sm${vid?' sage':''}">${icon(vid?'play-circle':'book-open')}</span><span class="grow">${esc(s.title)}<span class="li-meta">${nr(ls.length,'lecție','lecții')}</span></span>${icon('chevron-down','chev')}</summary>
+  <div class="acc-body"><ul class="list">${ls.map(row).join('')||'<li class="list-item muted">Nicio lecție în această secțiune.</li>'}</ul><p class="small muted lq-none" hidden>Nicio lecție nu se potrivește căutării.</p></div></details>`}).join('')}</div></div></section>`}
+// filtrare locală (fără re-randare, ca să nu se piardă cursorul din căutare)
+function applyOnline(){const root=document.getElementById('onacc');if(!root)return;
+ const q=(ui.onq||'').trim().toLowerCase(),k=ui.onKind||'all',on=!!q||k!=='all';let tot=0;
+ root.querySelectorAll('details.acc').forEach(d=>{let n=0;
+  d.querySelectorAll('li[data-kind]').forEach(li=>{const ok=(k==='all'||li.dataset.kind===k)&&(!q||li.dataset.t.includes(q));li.hidden=!ok;if(ok)n++});
+  d.hidden=on&&!n;tot+=n;
+  if(on){if(n&&!d.open){d.open=true;d.dataset.auto='1'}}else if(d.dataset.auto){d.open=false;delete d.dataset.auto}});
+ const c=document.getElementById('lcount');if(c)c.textContent=on?nr(tot,'lecție găsită','lecții găsite'):''}
 
+/* pagina groups: Grupe (3 grupe de vârstă, copiii cu părinții și planul, sesiunile și linkul Zoom din calendar) */
+const GRP_LOOK={1:['smile','mustard'],2:['book-open','sage'],3:['sparkles','']};
+const ZOOM_TXT=z=>String(z).replace(/^https?:\/\//,'');
+function grpSelected(){const n=ui.gsel;if([1,2,3].includes(n))return n;const f=[1,2,3].find(g=>S.members.some(m=>kids(m).some(c=>grpOf(c.age)==g)));return f||1}
+function grpData(g){
+ const ch=S.members.flatMap(m=>kids(m).map((c,i)=>({...c,m,sibs:kids(m).filter((_,j)=>j!==i).map(x=>x.name).filter(Boolean)})).filter(c=>grpOf(c.age)==g)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ro'));
+ const T=new Date(),ses=S.sessions.filter(s=>s.start&&s.type!=='gratuită'&&s.type!=='mastermind'&&(s.group==g||s.group==='toate')&&parse(s.start)>=T).sort((a,b)=>a.start.localeCompare(b.start));
+ const fam=new Set(ch.map(c=>c.m.id)).size,live=ch.filter(c=>isLive(c.m)).length;
+ return {g,ch,fam,live,ses,nx:ses[0],zs:ses.find(s=>s.zoom)}}
+function grpProgram(g){
+ const l=PROGRAMS_BASE.map(p=>({p,st:programState(p)})),a=l.find(x=>x.st.st==='în desfășurare')||l.sort((x,y)=>x.st.d-y.st.d)[0];
+ if(!a)return null;
+ const n=progKids(a.p.id,g).length;
+ return {name:a.p.name,n,sub:a.st.st==='în desfășurare'?`în desfășurare · ${a.st.pct}% parcurs`:`începe peste ${nr(a.st.d,'zi','zile')}`}}
+const grpDateChip=(s,cls='terra')=>{const d=parse(s.start);return `<div class="date-chip ${cls}"><span class="dc-day">${dayNames[d.getDay()]}</span><span class="dc-num">${d.getDate()}</span><span class="dc-mon">${monNames[d.getMonth()]}</span></div>`};
+const dayNames=['Dum','Lun','Mar','Mie','Joi','Vin','Sâm'],monNames=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'];
+const zoomLine=(s,gl)=>s&&s.zoom?`<span class="ev-zoom"><a href="${esc(s.zoom)}" target="_blank" rel="noopener noreferrer">${esc(ZOOM_TXT(s.zoom))}</a><button type="button" class="icon-btn" data-act="copyZoom" data-id="${s.id}" aria-label="Copiază linkul Zoom${gl?' pentru '+esc(gl):''}" title="Copiază linkul">${icon('copy')}</button></span>`:'';
+function grpCard(d,sel,pr){
+ const {g,ch,fam,live,nx,zs}=d,[ik,tone]=GRP_LOOK[g];
+ return `<article class="card grp-card${g===sel?' is-selected':''}" data-act="grpSel" data-v="${g}" data-group="${g}">
+  ${g===sel?`<span class="badge badge-terra grp-sel">Selectată</span>`:''}
+  <div class="grp-top"><span class="grp-art ${tone}" aria-hidden="true">${icon(ik)}</span><div><h3>Grupa ${g}</h3><p>${gShort[g]}</p></div></div>
+  <div class="grp-count"><b>${ch.length}</b><span>${ch.length===1?'copil':'copii'} · ${nr(fam,'familie','familii')} · ${live} cu acces</span></div>
+  <dl class="ev-facts grp-facts">
+   <div>${ic('book-open')}<dt>Program curent</dt><dd>${pr?`${esc(pr.name)}<small>${pr.sub} · ${nr(pr.n,'copil din grupă','copii din grupă')}</small>`:'—'}</dd></div>
+   <div>${ic('calendar')}<dt>Următoarea sesiune</dt><dd>${nx?`${fmtDT(nx.start)}<small>${esc(nx.title)}</small>`:'Nicio sesiune programată<small>Adaugă una din Calendar</small>'}</dd></div>
+   <div>${ic('video')}<dt>Link Zoom</dt><dd>${zs?zoomLine(zs,'Grupa '+g)+(zs!==nx&&nx?'<small>din sesiunea următoare cu link</small>':''):'<span class="muted">Încă fără link în calendar</span>'}</dd></div>
+  </dl>
+  <div class="grp-foot"><button type="button" class="link-arrow" data-act="grpSel" data-v="${g}">Vezi grupa${icon('arrow-right')}</button></div></article>`}
+function grpKidRows(d){
+ return d.ch.map(c=>{const m=c.m,st=status(m);
+  return `<tr data-live="${isLive(m)?1:0}" data-t="${esc([c.name,m.parent,m.email,m.phone].join(' ').toLowerCase())}"><td><div class="row-sm"><span class="avatar avatar-sm ${avCls(c.name)}" aria-hidden="true">${esc(initials(c.name))}</span><div><b>${esc(c.name)}</b><small>${c.age!==''&&c.age!=null?c.age+' ani':'vârstă necunoscută'}${c.sibs.length?` · cu ${esc(c.sibs.join(', '))}`:''}</small></div></div></td>
+   <td><button type="button" class="link-btn" data-act="fisa" data-id="${m.id}">${esc(m.parent)}</button><small>${esc(m.phone||m.email||'')}</small></td>
+   <td>${planBadge(m.plan)}</td><td>${badge(st,STATUS_B[st])}</td><td>${m.expires?fmt(m.expires):'—'}</td></tr>`}).join('')}
+function grpSide(d){
+ const {g,nx,ses}=d;
+ const next=nx?`<div class="card"><div class="card-head"><div><h3 class="card-title">${icon('calendar')}Următoarea sesiune</h3><p class="card-sub">${GROUPS[g]}</p></div></div>
+  <div class="next-when">${grpDateChip(nx)}<div><h3>${esc(nx.title)}</h3><p>${fmtDT(nx.start)}${nx.group==='toate'?' · toate grupele':''}</p></div></div>
+  <ul class="next-meta"><li>${ic('users')}<div><b>${nr(attendees(nx).length,'familie cu acces','familii cu acces')}</b><small>primesc reminderul</small></div></li>
+   <li>${ic('video')}<div>${nx.zoom?zoomLine(nx,'Grupa '+g):'<span class="muted">Fără link Zoom. Adaugă-l în fișa sesiunii.</span>'}</div></li></ul>
+  <div class="next-actions"><button type="button" class="btn btn-primary" data-act="remind" data-id="${nx.id}">${icon('mail')}${nx.reminded?'Retrimite':'Pregătește'} reminder</button><button type="button" class="btn" data-act="evOpen" data-id="${nx.id}">${icon('eye')}Detalii sesiune</button></div></div>`
+  :`<div class="card">${emptyState('calendar','Nicio sesiune programată',`Nu există sesiuni viitoare pentru ${GROUPS[g]}.`,`<button type="button" class="btn btn-primary" data-act="addSession">${icon('plus')}Sesiune nouă</button>`)}</div>`;
+ const more=ses.slice(1,5);
+ return `${next}${more.length?`<div class="card"><div class="card-head" style="margin-bottom:6px"><h3 class="card-title">${icon('clock')}Apoi</h3><button type="button" class="link-arrow" data-act="go" data-v="calendar">Calendar${icon('arrow-right')}</button></div>
+  ${more.map(s=>`<button type="button" class="agenda-item grp-more" data-act="evOpen" data-id="${s.id}">${grpDateChip(s,s.group==='toate'?'':'sage')}<div class="li-body"><div class="li-title">${esc(s.title)}</div><div class="li-meta">${hhmm(s.start)} · ${s.group==='toate'?'toate grupele':gShort[s.group]}</div></div></button>`).join('')}</div>`:''}`}
 pages.groups=()=>{
- const gs=[1,2,3].map(g=>{const ch=S.members.flatMap(m=>kids(m).filter(c=>grpOf(c.age)==g).map(c=>({...c,m}))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ro'));
-  const ses=S.sessions.filter(s=>(s.group==g||s.group==='toate')&&parse(s.start)>=new Date()).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
-  return {g,ch,live:ch.filter(c=>isLive(c.m)).length,ses}});
- const noAge=S.members.flatMap(kids).filter(c=>!grpOf(c.age)).length;
- return `${pageHead('Grupe','Copiii pe grupe de vârstă, cu părinții lor și sesiunile care urmează')}
- <div class="grid cols3">${gs.map(({g,ch,live,ses})=>`<div class="card"><div class="card-head"><div><h3 class="card-title">${icon('layers')}${GROUPS[g]}</h3><div class="card-sub">${nr(ch.length,'copil','copii')} · ${live} cu acces</div></div></div>
-  <div class="sec-title" style="margin-top:0"><h4>Următoarele sesiuni</h4></div>
-  <div class="list">${ses.map(s=>`<div class="item"><div><div class="t">${esc(s.title)}</div><div class="d">${fmtDT(s.start)}${s.group==='toate'?' · toate grupele':''}</div></div></div>`).join('')||'<p class="muted small">Nicio sesiune programată.</p>'}</div>
-  <div class="sec-title"><h4>Copii</h4></div>
-  <ul class="list">${ch.map(c=>{const st=status(c.m);return `<li class="list-item"><span class="avatar avatar-sm ${avCls(c.name)}">${esc(initials(c.name))}</span><div class="li-body"><div class="li-title">${esc(c.name)}${c.age!==''&&c.age!=null?`, ${c.age} ani`:''}</div><div class="li-meta">${esc(c.m.parent)} · ${planBadge(c.m.plan)}</div></div>${badge(st,STATUS_B[st])}</li>`}).join('')||'<li class="list-item muted">Niciun copil în această grupă.</li>'}</ul></div>`).join('')}</div>
- <div class="note" style="margin-top:18px">${icon('info')}<div>Prezența la sesiuni nu se înregistrează încă în CRM; aici vezi lista copiilor din fiecare grupă.${noAge?` ${nr(noAge,'copil nu are','copii nu au')} vârsta trecută, deci nu apar în nicio grupă.`:''}</div></div>`};
+ const gs=[1,2,3].map(grpData),sel=grpSelected(),d=gs[sel-1],tot=gs.reduce((a,x)=>a+x.ch.length,0);
+ const noAge=S.members.flatMap(kids).filter(c=>!grpOf(c.age)).length,nLive=d.live,f=ui.gf||'toti';
+ const sub=`${nr(tot,'copil','copii')} în 3 grupe de vârstă${gs.some(x=>x.nx)?'':' · nicio sesiune programată'}. Părinții, planurile și sesiunile pe Zoom ale fiecărei grupe.`;
+ return `${pageHead('Grupe',sub,`<button class="btn" data-act="zoomAll">${icon('video')}Linkurile Zoom</button><button class="btn btn-primary" data-act="addSession">${icon('plus')}Sesiune nouă</button>`)}
+ <div class="grp-grid" id="grpGrid">${gs.map(x=>grpCard(x,sel,grpProgram(x.g))).join('')}</div>
+ <div class="gd-head"><div><h2>${GROUPS[sel]}</h2><p>Copiii grupei, cu părintele și planul lor.</p></div>
+  <div class="tabs tabs-pill" role="tablist" aria-label="Alege grupa">${[1,2,3].map(g=>`<button type="button" class="tab${g===sel?' active':''}" role="tab" aria-selected="${g===sel}" data-act="grpSel" data-v="${g}">Grupa ${g}</button>`).join('')}</div></div>
+ <div class="gd-layout"><div class="gd-main"><div class="card card-flush">
+  <div class="card-head gd-card-head"><div><h3 class="card-title">${icon('users')}Copiii din grupă</h3><p class="card-sub" id="gdCount">${nr(d.ch.length,'copil','copii')} · ${nr(d.fam,'familie','familii')} · ${nLive} cu acces</p></div></div>
+  ${d.ch.length?`<div class="toolbar gd-toolbar"><label class="search-field">${ic('search')}<input class="input input-sm" id="gdq" type="search" placeholder="Caută copil sau părinte…" aria-label="Caută copil sau părinte" value="${esc(ui.gq||'')}"></label>
+   <div class="chips" role="group" aria-label="Filtru acces">${[['toti','Toți'],['acces','Cu acces'],['fara','Fără acces']].map(([k,l])=>`<button type="button" class="chip${f===k?' active':''}" aria-pressed="${f===k}" data-act="grpF" data-v="${k}">${l}</button>`).join('')}</div></div>
+   <div class="tbl-wrap gd-tbl"><table id="gdTable"><thead><tr><th>Copil</th><th>Părinte</th><th>Plan</th><th>Stare</th><th>Acces până la</th></tr></thead><tbody>${grpKidRows(d)}</tbody></table></div>
+   <p class="small muted gd-none" id="gdNone" hidden>Niciun copil nu se potrivește căutării.</p>`
+  :`<div class="gd-empty">${emptyState('smile','Niciun copil în această grupă',noAge?`${nr(noAge,'copil nu are','copii nu au')} vârsta trecută, deci nu apar în nicio grupă.`:'Copiii apar aici după vârsta trecută în fișa familiei.',`<button type="button" class="btn btn-primary" data-act="go" data-v="members">${icon('users')}Participanți</button>`)}</div>`}
+  </div>
+  <div class="notice mt-4">${ic('info')}<div class="small">Prezența la sesiuni nu se înregistrează încă în CRM, așa că aici vezi doar lista copiilor din fiecare grupă.${noAge&&d.ch.length?` ${nr(noAge,'copil nu are','copii nu au')} vârsta trecută, deci nu apar în nicio grupă.`:''}</div></div></div>
+  <div class="gd-side">${grpSide(d)}</div></div>`};
+function applyGroups(){const t=document.getElementById('gdTable');if(!t)return;
+ const q=(ui.gq||'').trim().toLowerCase(),f=ui.gf||'toti';let n=0;
+ t.querySelectorAll('tbody tr').forEach(r=>{const ok=(!q||r.dataset.t.includes(q))&&(f==='toti'||(f==='acces')===(r.dataset.live==='1'));r.hidden=!ok;if(ok)n++});
+ const none=document.getElementById('gdNone');if(none)none.hidden=n>0}
 
-pages.calendar=()=>{const t=curTab('calendar');
- return `${pageHead('Calendar','Sesiunile pe Zoom, reminderele pentru abonați și rezervările la sesiunea gratuită')}${tabsBar('calendar',{rezervari:S.bookings.filter(b=>b.status==='nou').length})}${asPane(t==='rezervari'?paneRezervari():paneCalendar())}`};
+pages.calendar=()=>{const t=curTab('calendar'),T=today(),pre=iso(T).slice(0,7),nm=S.sessions.filter(s=>s.start&&s.start.slice(0,7)===pre).length,nb=S.bookings.filter(b=>b.status==='nou').length;
+ const sub=`${nr(nm,'sesiune','sesiuni')} în ${T.toLocaleDateString('ro-RO',{month:'long'})}${nb?` · ${nr(nb,'rezervare nouă','rezervări noi')}`:''}. Sesiunile pe Zoom, reminderele și rezervările la sesiunea gratuită.`;
+ return `${pageHead('Calendar',sub,`<button class="btn" data-act="zoomAll">${icon('video')}Linkurile Zoom</button><button class="btn btn-primary" data-act="addSession">${icon('plus')}Sesiune nouă</button>`)}${tabsBar('calendar',{rezervari:nb})}${t==='rezervari'?asPane(paneRezervari()):`<section class="tabpane">${paneCalendar()}</section>`}`};
 
-pages.library=()=>{const t=curTab('library');
- return `${pageHead('Materiale','Planul de conținut, articolele de pe blog și fișierele importate din Wix')}${tabsBar('library',{articole:S.lib.posts.length,fisiere:S.lib.media.length})}${t==='articole'?paneArticole():t==='fisiere'?paneFisiere():asPane(panePlan())}`};
-function paneArticole(){
- const ps=S.lib.posts;if(!ps.length)return libWait('file-text','articolele');
- return `<section class="tabpane">${demoNote()}<div class="tbl-wrap"><table><thead><tr><th>Articol</th><th>Categorii</th><th>Publicat</th><th>Citire</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><b>${esc(p.title)}</b>${p.excerpt?`<small>${esc(String(p.excerpt).slice(0,140))}${String(p.excerpt).length>140?'…':''}</small>`:''}</td><td>${(Array.isArray(p.categories)?p.categories:[]).map(c=>badge(c,'badge-neutral')).join(' ')||'—'}</td><td class="nowrap">${p.published_at?fmt(String(p.published_at).slice(0,10)):'—'}</td><td class="nowrap">${p.minutes?p.minutes+' min':'—'}</td><td><div class="row-actions">${p.url?`<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${icon('external-link')}Deschide</a>`:''}</div></td></tr>`).join('')}</tbody></table></div></section>`}
+pages.library=()=>{const t=curTab('library'),items=libItems();
+ if(ui.matTab!==t){ui.matTab=t;ui.matLimit=MAT_PAGE}
+ const n=k=>items.filter(x=>x.type===k).length;
+ const counts={toate:items.length,articole:n('text'),video:n('video'),pdf:n('doc'),imagini:n('img')};
+ const sub=items.length?`${nr(items.length,'material','materiale')} importate din Wix: articole, video, documente și imagini. Aici le consulți; nu se modifică nimic în Wix.`:'Articole, video, documente și imagini importate din Wix, plus planul de conținut.';
+ const head=pageHead('Materiale',sub)+tabsBar('library',counts);
+ if(t==='plan')return head+asPane(panePlan());
+ if(!items.length)return head+`<section class="tabpane">${libWait('folder','materiale')}</section>`;
+ return `${head}<div class="mat-layout"><section class="card lib" aria-label="Biblioteca de materiale">${demoNote()}
+  <div class="toolbar"><label class="search-field">${ic('search')}<input class="input" id="mq" type="search" placeholder="Caută un material…" aria-label="Caută materiale" value="${esc(ui.matq||'')}"></label>
+   <select class="select" id="mf-sort" aria-label="Ordonare">${[['noi','Cele mai noi'],['az','Alfabetic'],['mare','Cele mai mari']].map(([k,l])=>`<option value="${k}"${(ui.matSort||'noi')===k?' selected':''}>${l}</option>`).join('')}</select>
+   <div class="view-toggle" role="group" aria-label="Mod de afișare">${[['grid','Grilă','grid'],['list','Listă','list']].map(([k,l,i])=>`<button type="button" class="${(ui.matView||'grid')===k?'active':''}" aria-pressed="${(ui.matView||'grid')===k}" data-act="matView" data-v="${k}" aria-label="${l}">${icon(i)}</button>`).join('')}</div></div>
+  <div id="matList">${matList()}</div></section>
+  <div class="mat-side">${matStore()}${matImport()}</div></div>`};
+/* materiale: lista unificată (articole, video, documente, imagini) din S.lib; doar citire */
+const MAT_PAGE=24;
+const MAT_TYPES={text:['Articol','file-text','terra'],video:['Video','play-circle','sage'],doc:['Document','file-text','mustard'],img:['Imagine','image','beige']};
+const MAT_TAB={articole:'text',video:'video',pdf:'doc',imagini:'img'};
 const MEDIA_T={IMAGE:['Imagine','image','badge-terra'],VIDEO:['Video','video','badge-sage'],DOCUMENT:['Document','file-text','badge-mustard'],ARCHIVE:['Arhivă','archive','badge-neutral']};
-function paneFisiere(){
- const all=S.lib.media;if(!all.length)return libWait('folder','fișierele');
- const ft=ui.mediaType||'toate',list=all.filter(f=>ft==='toate'||f.media_type===ft);
- const cnt=k=>all.filter(f=>f.media_type===k).length;
- return `<section class="tabpane">${demoNote()}<div class="tabs tabs-pill" role="group" aria-label="Tip de fișier">${[['toate','Toate',all.length],...Object.entries(MEDIA_T).map(([k,[l]])=>[k,l,cnt(k)])].filter(([k,,n])=>k==='toate'||n).map(([k,l,n])=>`<button type="button" class="tab${ft===k?' active':''}" aria-pressed="${ft===k}" data-act="mediaType" data-v="${k}">${l} <span class="count-pill">${n}</span></button>`).join('')}</div>
- <div class="tbl-wrap"><table><thead><tr><th>Fișier</th><th>Tip</th><th>Mărime</th><th>Detalii</th><th></th></tr></thead><tbody>${list.slice(0,300).map(f=>{const [l,ico,cls]=MEDIA_T[f.media_type]||['Fișier','file','badge-neutral'];
-  const th=f.media_type==='IMAGE'&&CLOUD&&f.storage_path?`<img class="media-thumb" data-signed="${esc(f.storage_path)}" alt="">`:`<span class="thumb thumb-sm beige">${icon(ico)}</span>`;
-  return `<tr><td><div class="cell-user">${th}<div style="min-width:0"><b class="truncate" style="display:block">${esc(f.name)}</b><small>${esc(f.mime||'')}</small></div></div></td><td>${badge(l,cls)}</td><td class="nowrap">${sizeTxt(f.size_bytes)}</td><td class="nowrap">${f.duration_sec?durTxt(f.duration_sec):f.width&&f.height?f.width+' × '+f.height:'—'}</td><td><div class="row-actions"><button class="btn sm" data-act="openMedia" data-id="${esc(f.id)}">${icon('external-link')}Deschide</button></div></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Niciun fișier de acest tip.</td></tr>'}</tbody></table></div>
- ${list.length>300?`<p class="hint" style="margin-top:10px">Se văd primele 300 din ${list.length}.</p>`:''}</section>`}
+const isHttp=u=>/^https?:\/\//i.test(String(u||''));
+const extOf=f=>{const m=String(f.name||'').match(/\.([a-z0-9]{2,5})$/i);return m?m[1].toUpperCase():String(f.mime||'').split('/')[1]?.toUpperCase()||''};
+let MAT_CACHE={lib:null,items:[]};
+function libItems(){
+ const L=S.lib;if(MAT_CACHE.lib===L)return MAT_CACHE.items;
+ const sec=Object.fromEntries(L.sections.map(s=>[s.id,s.title])),out=[];
+ L.posts.forEach(p=>out.push({id:'p:'+p.id,raw:p.id,src:'post',type:'text',kind:'Articol',title:p.title||'Fără titlu',
+  sub:(Array.isArray(p.categories)?p.categories:[]).join(' · '),date:p.published_at?String(p.published_at).slice(0,10):'',corner:p.minutes?p.minutes+' min':'',size:0,url:isHttp(p.url)?p.url:'',p}));
+ L.lessons.filter(l=>l.kind==='video').forEach(l=>out.push({id:'l:'+l.id,raw:l.id,src:'lesson',type:'video',kind:'Lecție video',title:l.title||'Fără titlu',
+  sub:sec[l.section_id]||'Programul online',date:'',corner:durTxt(l.duration_sec),size:0,url:isHttp(l.video_url)?l.video_url:'',l}));
+ L.media.forEach(f=>{const type=f.media_type==='IMAGE'?'img':f.media_type==='VIDEO'?'video':'doc';
+  out.push({id:'m:'+f.id,raw:f.id,src:'media',type,kind:(MEDIA_T[f.media_type]||['Fișier'])[0],title:f.name||'Fără nume',sub:[extOf(f),f.width&&f.height?f.width+' × '+f.height:''].filter(Boolean).join(' · '),
+   date:'',corner:f.duration_sec?durTxt(f.duration_sec):'',size:Number(f.size_bytes)||0,url:'',f})});
+ MAT_CACHE={lib:L,items:out};return out}
+function matFiltered(){
+ const t=curTab('library'),want=MAT_TAB[t],q=(ui.matq||'').trim().toLowerCase(),s=ui.matSort||'noi';
+ let l=libItems().filter(x=>(!want||x.type===want)&&(!q||(x.title+' '+x.sub+' '+x.kind).toLowerCase().includes(q)));
+ const cmp={noi:(a,b)=>(b.date||'').localeCompare(a.date||''),az:(a,b)=>String(a.title).localeCompare(String(b.title),'ro'),mare:(a,b)=>b.size-a.size}[s];
+ return l.slice().sort(cmp)}
+// butonul „Deschide”: fișierele trec prin linkul semnat (openMedia), restul au un link Wix
+const matOpenBtn=(x,cls='btn btn-sm')=>x.src==='media'?`<button type="button" class="${cls}" data-act="openMedia" data-id="${esc(x.raw)}">${icon('external-link')}Deschide</button>`
+ :x.url?`<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${icon('external-link')}Deschide</a>`:'';
+function matThumb(x){const [,ico,tone]=MAT_TYPES[x.type];let im='';
+ if(x.src==='media'&&x.type==='img'&&CLOUD&&x.f.storage_path)im=`<img class="mat-img" data-signed="${esc(x.f.storage_path)}" data-ph alt="">`;
+ else if(x.src==='media'&&isHttp(x.f.thumb_url))im=`<img class="mat-img" src="${esc(x.f.thumb_url)}" loading="lazy" referrerpolicy="no-referrer" alt="" onerror="this.remove()">`;
+ return `<span class="mat-ico">${icon(ico)}</span>${im}`}
+function matCard(x){const [lbl,ico,tone]=MAT_TYPES[x.type],meta=x.sub||x.kind,foot=x.size?sizeTxt(x.size):x.date?fmt(x.date):'';
+ return `<article class="mat-card" tabindex="0" data-act="matOpen" data-id="${esc(x.id)}" data-type="${x.type}" aria-label="${esc(x.title)}">
+  <div class="mat-thumb tone-${tone}">${matThumb(x)}<span class="mat-type">${icon(ico)}${esc(x.src==='media'?x.kind:lbl)}</span>${x.type==='video'?`<span class="play">${icon('play-circle')}</span>`:''}${x.corner?`<span class="mat-corner">${esc(x.corner)}</span>`:''}</div>
+  <div class="mat-body"><h3 class="mat-title">${esc(x.title)}</h3><p class="mat-meta">${esc(meta)}</p></div>
+  <div class="mat-foot"><span class="mat-date">${foot||'&nbsp;'}</span><span class="mat-act">${matOpenBtn(x)}</span></div></article>`}
+function matList(){
+ const t=curTab('library'),all=matFiltered(),lim=ui.matLimit||MAT_PAGE,q=(ui.matq||'').trim(),shown=all.slice(0,lim);
+ if(!all.length){
+  if(q)return emptyState('search','Niciun material găsit',`Nimic nu se potrivește cu „${esc(q)}”. Încearcă alt cuvânt sau șterge căutarea.`,`<button type="button" class="btn" data-act="matReset">Șterge căutarea</button>`);
+  return emptyState(MAT_TYPES[MAT_TAB[t]||'doc'][1],'Niciun material de acest tip','Când vor fi importate din Wix, apar aici automat.')}
+ return `${q?`<p class="filter-note">${nr(all.length,'rezultat','rezultate')} pentru „${esc(q)}” <button type="button" data-act="matReset">Șterge căutarea</button></p>`:''}
+  <div class="mat-grid${(ui.matView||'grid')==='list'?' is-list':''}">${shown.map(matCard).join('')}</div>
+  <div class="lib-foot"><span aria-live="polite">Afișez ${shown.length} din ${nr(all.length,'material','materiale')}</span>${all.length>shown.length?`<button type="button" class="btn btn-sm" data-act="matMore">${icon('chevron-down')}Arată mai multe</button>`:''}</div>`}
+function refreshMat(){const el=$('matList');if(!el)return;el.innerHTML=matList();hydrateSigned(el)}
+// spațiul ocupat: suma size_bytes pe tip; video-urile fără cale în bucket rămân pe Wix
+function matStoreData(){
+ const g={img:{n:0,b:0,w:0},doc:{n:0,b:0,w:0},video:{n:0,b:0,w:0}};
+ S.lib.media.forEach(f=>{const t=f.media_type==='IMAGE'?'img':f.media_type==='VIDEO'?'video':'doc',sz=Number(f.size_bytes)||0;g[t].n++;if(f.storage_path)g[t].b+=sz;else g[t].w+=sz});
+ return g}
+function matStore(){
+ const g=matStoreData(),seg=[['img','Imagini','donut-a'],['doc','Documente și arhive','donut-b'],['video','Video','donut-d']];
+ const tot=seg.reduce((a,[k])=>a+g[k].b,0),wix=seg.reduce((a,[k])=>a+g[k].w,0),C=100;let off=0;
+ const arcs=tot?seg.map(([k,,c])=>{const len=g[k].b/tot*C;if(!len)return '';const s=`<circle class="${c}" cx="21" cy="21" r="15.9155" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 21 21)"/>`;off+=len;return s}).join(''):'';
+ const desc={img:n=>nr(n,'fișier','fișiere'),doc:n=>nr(n,'fișier','fișiere'),video:n=>nr(n,'fișier','fișiere')};
+ return `<section class="card side-store"><div class="card-head"><h2 class="card-title">${icon('archive')}Spațiu de stocare</h2></div>
+  <div class="donut" role="img" aria-label="Spațiu folosit: ${sizeTxt(tot)}"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="donut-bg" cx="21" cy="21" r="15.9155"/>${arcs}</svg><div class="donut-c"><b>${sizeTxt(tot)}</b><span>în bibliotecă</span></div></div>
+  <div class="store-rows">${seg.map(([k,l,c])=>`<div><i class="sw-${c}"></i><span>${l}<small>${desc[k](g[k].n)}${g[k].w&&k!=='img'?' · '+sizeTxt(g[k].w)+' pe Wix':''}</small></span><b>${sizeTxt(g[k].b)}</b></div>`).join('')}</div>
+  ${wix?`<p class="hint store-wix">${icon('link')}<span>${sizeTxt(wix)} de video și fișiere rămân găzduite pe Wix și nu se numără mai sus.</span></p>`:''}</section>`}
+function matImport(){
+ const L=S.lib,m=L.media,cnt=t=>m.filter(f=>f.media_type===t).length,nV=L.lessons.filter(l=>l.kind==='video').length,nA=L.lessons.length-nV;
+ const hrs=m.filter(f=>f.media_type==='VIDEO').reduce((a,f)=>a+(+f.duration_sec||0),0)/3600;
+ const row=(ok,ico,t,s,n)=>`<li><span class="ok${ok?'':' link'}">${icon(ico)}</span><span>${t}<small>${s}</small></span><span class="n">${n}</span></li>`;
+ const seen={},dup=[];m.forEach(f=>{const k=String(f.name||'').trim().toLowerCase();if(!k)return;if(seen[k]===1)dup.push(f.name);seen[k]=(seen[k]||0)+1});
+ return `<section class="card side-imp"><div class="card-head"><h2 class="card-title">${icon('download')}Import din Wix</h2>${badge('Doar citire','badge-neutral')}</div>
+  <ul class="imp-list">
+   ${row(1,'file-text','Articole de blog','povești și articole pentru părinți',L.posts.length)}
+   ${row(1,'book-open','Programul online',nr(L.sections.length,'secțiune','secțiuni')+' · '+nr(nA,'articol','articole')+' · '+nr(nV,'video','video'),nr(L.lessons.length,'lecție','lecții'))}
+   ${row(0,'play-circle','Video-uri',hrs?`rămân pe Wix, ~${Math.round(hrs)} h`:'rămân găzduite pe Wix',cnt('VIDEO'))}
+   ${row(1,'image','Imagini','în biblioteca privată',cnt('IMAGE'))}
+   ${row(1,'archive','PDF-uri și arhive','documente și fișiere atașate',cnt('DOCUMENT')+cnt('ARCHIVE'))}
+   ${row(0,'mail','Campanii email',`în <button type="button" class="link-btn" data-act="go" data-v="messages">Mesaje</button>`,L.campaigns.length)}
+  </ul>
+  ${dup.length?`<div class="notice mustard">${icon('alert-circle')}<div><b>${nr(dup.length,'nume apare','nume apar')} de mai multe ori.</b> De exemplu „${esc(dup[0])}”.</div></div>`:''}
+  ${L.err?`<div class="notice danger">${icon('alert-triangle')}<div>Unele date nu s-au putut citi acum. Restul CRM-ului funcționează normal.</div></div>`:''}</section>`}
+// sertarul unui material: detalii și „Deschide”
+function matDrawer(x){
+ const f=x.f||{},p=x.p||{},l=x.l||{},[,ico,tone]=MAT_TYPES[x.type];
+ const facts=(x.src==='post'?[[x.corner,'de citit'],[x.date?fmt(x.date):'','publicat'],[(p.categories||[]).length?String(p.categories.length):'',(p.categories||[]).length===1?'categorie':'categorii']]
+  :x.src==='lesson'?[[durTxt(l.duration_sec),'durată'],[l.position!=null?String(l.position):'','poziția în secțiune']]
+  :[[x.size?sizeTxt(x.size):'','mărime'],[f.duration_sec?durTxt(f.duration_sec):f.width&&f.height?f.width+' × '+f.height:'',f.duration_sec?'durată':'dimensiuni'],[extOf(f),'format']]).filter(([v])=>v);
+ const rows=[x.src==='media'&&['Tip',f.mime||x.kind],x.src==='post'&&p.excerpt&&['Rezumat',String(p.excerpt)],x.src==='post'&&x.sub&&['Categorii',x.sub],x.src==='lesson'&&['Secțiune',x.sub],
+  x.src==='lesson'&&['Tip','Lecție video din programul online'],x.src==='media'&&['Stocare',f.storage_path?'Bucket privat (link semnat, 1 oră)':f.wix_url||f.mp4_720_url?'Găzduit pe Wix':'Fără link în CRM'],x.url&&['Link',x.url]].filter(Boolean);
+ const big=x.src==='media'&&x.type==='img'&&CLOUD&&f.storage_path?`<img class="mat-img" data-signed="${esc(f.storage_path)}" data-ph alt="">`:'';
+ const d=drawer(x.title,`<div class="mat-thumb det-thumb tone-${tone}"><span class="mat-ico">${icon(ico)}</span>${big}</div>
+  ${facts.length?`<div class="det-facts">${facts.map(([v,lb])=>`<div><b>${esc(v)}</b><span>${esc(lb)}</span></div>`).join('')}</div>`:''}
+  <dl class="mat-dl">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${k==='Link'?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>`:esc(v)}</dd></div>`).join('')}</dl>
+  <p class="hint">Materialul vine din Wix și aici e doar în citire. Accesul pe portal se stabilește în etapa următoare.</p>`,
+  {sub:esc(x.kind),foot:`<button type="button" class="btn" data-drawer-close>Închide</button>${matOpenBtn(x,'btn btn-primary')}`});
+ hydrateSigned(d)}
 // miniaturile din bucket-ul privat: linkul semnat se cere doar când imaginea ajunge în ecran
 let signIO=null;
 function hydrateSigned(root){
  const imgs=root.querySelectorAll('img[data-signed]:not([src])');if(!imgs.length)return;
- const load=img=>signedUrl(img.dataset.signed).then(u=>{if(u)img.src=u;else img.replaceWith(Object.assign(document.createElement('span'),{className:'thumb thumb-sm beige',innerHTML:icon('image')}))});
+ const load=img=>signedUrl(img.dataset.signed).then(u=>{if(u)img.src=u;else if(img.hasAttribute('data-ph'))img.remove();else img.replaceWith(Object.assign(document.createElement('span'),{className:'thumb thumb-sm beige',innerHTML:icon('image')}))});
  if(!('IntersectionObserver' in window)){imgs.forEach(load);return}
  signIO||=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){signIO.unobserve(e.target);load(e.target)}}),{rootMargin:'200px'});
  imgs.forEach(i=>signIO.observe(i))}
 
-pages.messages=()=>{const t=curTab('messages');
- return `${pageHead('Mesaje','Campaniile email importate din Wix, textele pregătite pentru remindere și regulile de notificare')}
- <div class="note" style="margin-bottom:18px">${icon('info')}<div>Trimiterea automată a mesajelor nu există încă în CRM. Textele de aici se copiază și se trimit manual, pe email sau pe WhatsApp.</div></div>
- ${tabsBar('messages',{campanii:S.lib.campaigns.length})}${t==='sabloane'?paneSabloane():t==='reguli'?paneReguli():paneCampanii()}`};
-const CAMP_ST={ACTIVE:['publicată','badge-activ'],PUBLISHED:['publicată','badge-activ'],DRAFT:['ciornă','badge-neutral'],SCHEDULED:['programată','badge-expira'],ARCHIVED:['arhivată','badge-outline']};
+pages.messages=()=>{const t=curTab('messages'),L=S.lib,T=today();
+ const up7=S.sessions.filter(s=>{const d=parse(s.start);return d>=new Date()&&d<=addDays(T,7)}),toRemind=up7.filter(s=>!s.reminded).length;
+ const renew=S.members.filter(m=>['expiră curând','expirat'].includes(status(m))).length;
+ const sent=L.campaigns.filter(c=>!['DRAFT','SCHEDULED'].includes(c.status)).length;
+ const lastC=L.campaigns.map(c=>String(c.updated_at||'').slice(0,10)).filter(Boolean).sort().pop();
+ return `${pageHead('Mesaje','Campaniile email importate din Wix, textele pregătite pentru remindere și notificările recomandate',`<button class="btn" type="button" data-act="go" data-v="calendar">${icon('calendar')}Deschide calendarul</button>`)}
+ <div class="grid g-4 msg-kpis">
+  ${kpi({icon:'mail',label:'Campanii în arhivă',value:L.campaigns.length,sub:L.campaigns.length?`${nr(sent,'trimisă','trimise')}${lastC?' · ultima pe '+fmt(lastC):''}`:'se încarcă din Wix, doar citire'})}
+  ${kpi({icon:'video',tone:'sage',label:'Remindere de trimis',value:toRemind,sub:`din ${nr(up7.length,'sesiune','sesiuni')} în următoarele 7 zile`})}
+  ${kpi({icon:'refresh',tone:'beige',label:'Reînnoiri de anunțat',value:renew,sub:'abonamente care expiră în 14 zile sau au expirat'})}
+  ${kpi({icon:'sparkles',tone:'mustard',label:'Părinți interesați de Mastermind',value:S.interest.length,sub:'lista de așteptare, pentru anunțuri'})}
+ </div>
+ <div class="notice mustard msg-note">${icon('info')}<div class="small"><b>Trimiterea automată: în curând.</b> Deocamdată CRM-ul nu trimite singur niciun mesaj și nu are inbox. Textele se copiază și se trimit manual, pe email sau pe WhatsApp.</div></div>
+ ${tabsBar('messages',{campanii:L.campaigns.length,reguli:MSG_RULES().length})}${t==='sabloane'?paneSabloane():t==='reguli'?paneReguli():paneCampanii()}`};
+const CAMP_ST={ACTIVE:['Publicată','badge-activ',2],PUBLISHED:['Publicată','badge-activ',2],DRAFT:['Ciornă','badge-neutral',1],SCHEDULED:['Programată','badge-mustard badge-dot',1],ARCHIVED:['Arhivată','badge-outline',2]};
+const campSt=c=>CAMP_ST[c.status]||[String(c.status||'—').toLowerCase(),'badge-neutral',2];
+const campF=c=>c.status==='DRAFT'?'ciorna':c.status==='SCHEDULED'?'programata':'publicata';
+function campRow(c,i){const [l,cls]=campSt(c),subj=String(c.subject||'').trim(),tone=['terra','sage','mustard','beige'][i%4];
+ return `<tr><td class="cell-main"><div class="camp-cell"><span class="env ${tone}">${icon('mail')}</span><div><b>${esc(subj||c.title||'(fără subiect)')}</b><small>${c.updated_at?'Actualizată pe '+fmt(String(c.updated_at).slice(0,10)):'fără dată'}${c.title&&subj&&c.title!==subj?' · '+esc(c.title):''}</small>${subj?'':`<span class="badge badge-mustard">${icon('alert-circle')}Subiect necompletat</span>`}</div></div></td><td>${badge(l,cls)}</td><td class="nowrap">${c.distribution?esc(String(c.distribution).toLowerCase()==='email'?'email':String(c.distribution).toLowerCase()):'—'}</td><td class="t-actions">${c.landing_url?`<a class="btn sm" href="${esc(c.landing_url)}" target="_blank" rel="noopener noreferrer">${icon('external-link')}Deschide</a>`:''}</td></tr>`}
 function paneCampanii(){
  const cs=S.lib.campaigns;if(!cs.length)return libWait('mail','campaniile email');
- return `<section class="tabpane">${demoNote()}<div class="tbl-wrap"><table><thead><tr><th>Subiect</th><th>Stare</th><th>Actualizată</th><th></th></tr></thead><tbody>${cs.map(c=>{const [l,cls]=CAMP_ST[c.status]||[String(c.status||'—').toLowerCase(),'badge-neutral'];return `<tr><td><b>${esc(c.subject||c.title||'(fără subiect)')}</b>${c.title&&c.title!==c.subject?`<small>${esc(c.title)}</small>`:''}</td><td>${badge(l,cls)}</td><td class="nowrap">${c.updated_at?fmt(String(c.updated_at).slice(0,10)):'—'}</td><td><div class="row-actions">${c.landing_url?`<a class="btn sm" href="${esc(c.landing_url)}" target="_blank" rel="noopener">${icon('external-link')}Vezi</a>`:''}</div></td></tr>`}).join('')}</tbody></table></div></section>`}
+ const F=['toate','publicata','programata','ciorna'].includes(ui.campF)?ui.campF:'toate',n=k=>k==='toate'?cs.length:cs.filter(c=>campF(c)===k).length;
+ const chip=(k,l)=>`<button class="chip${F===k?' active':''}" type="button" data-act="campF" data-v="${k}" aria-pressed="${F===k}">${l} <span class="count-pill">${n(k)}</span></button>`;
+ const shown=cs.filter(c=>F==='toate'||campF(c)===F),sorted=[...shown].sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
+ const work=sorted.filter(c=>campSt(c)[2]===1),done=sorted.filter(c=>campSt(c)[2]!==1);
+ const grp=(ico,txt,list)=>list.length?`<tr class="camp-group-row"><td colspan="4"><div class="camp-group">${icon(ico)}${txt} · ${list.length}</div></td></tr>`:'';
+ const rows=work.length?grp('edit','În lucru',work)+work.map(campRow).join('')+grp('download','Importate din Wix',done)+done.map((c,i)=>campRow(c,i+work.length)).join(''):sorted.map(campRow).join('');
+ const live=S.members.filter(isLive),withMail=a=>a.filter(m=>m.email).length;
+ const bookBuyers=[...new Set(S.payments.filter(p=>p.kind==='produs'&&!p.memberId&&p.buyerEmail).map(p=>String(p.buyerEmail).toLowerCase()))];
+ const lists=[['live','mail','Membri cu acces activ','abonament activ, trial sau care expiră curând',withMail(live),''],
+  ['trial','clock','Familii în perioada de probă','Trial 7 zile',withMail(live.filter(m=>m.plan==='trial')),'mustard'],
+  ['books','book','Cumpărători de e-book-uri','fără cont de membru',bookBuyers.length,'beige'],
+  ['mm','sparkles','Lista Mastermind','părinți interesați',S.interest.filter(i=>i.email).length,'sage']];
+ return `<section class="tabpane">${demoNote()}<div class="camp-layout">
+ <div class="card card-flush"><div class="card-head camp-head"><div><h2 class="card-title">${icon('mail')}Campanii email</h2><div class="card-sub">Arhiva campaniilor trimise din Wix. Aici se citesc, nu se trimit.</div></div>
+  <div class="chips" role="group" aria-label="Stare campanie">${chip('toate','Toate')}${chip('publicata','Publicate')}${chip('programata','Programate')}${chip('ciorna','Ciorne')}</div></div>
+  ${rows?`<div class="tbl-wrap"><table class="camp-table"><thead><tr><th>Campanie</th><th>Stare</th><th>Canal</th><th><span class="sr-only">Acțiuni</span></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="camp-none">${emptyState('mail','Nicio campanie în această stare')}</div>`}</div>
+ <div class="camp-side">
+  <div class="card"><div class="card-head"><h2 class="card-title">${icon('users')}Liste de destinatari</h2></div>
+   ${lists.map(([k,ic,t,d,c,tn])=>`<div class="rcpt"><span class="thumb thumb-sm ${tn}">${icon(ic)}</span><div class="li-body"><div class="li-title">${t}</div><div class="li-meta">${d}</div></div><span class="num rcpt-n">${c}</span><button type="button" class="icon-btn" data-act="copyList" data-v="${k}" aria-label="Copiază emailurile: ${t}" title="Copiază emailurile"${c?'':' disabled'}>${icon('copy')}</button></div>`).join('')}
+   <p class="small muted rcpt-note">Doar adresele care există în CRM. Abonații din formularul site-ului rămân în Wix.</p></div>
+  <div class="notice sage">${icon('info')}<div class="small">Deschiderile și clicurile nu se importă din Wix, de aceea nu apar aici cifre de performanță.</div></div>
+ </div></div></section>`}
 const renewText=m=>{const d=m.expires?daysTo(m.expires):null;return `Bună, ${m.parent}!\n\nAbonamentul ${planLabel(m.plan)}${kidNames(m)?' pentru '+kidNames(m):''} ${d==null?'nu are o dată de expirare':d<0?'a expirat pe '+fmt(m.expires):'expiră pe '+fmt(m.expires)}. Dacă vreți să continuați, îți trimit cu drag detaliile de plată.\n\nCu drag,\nRomina`};
 function paneSabloane(){
  const up=S.sessions.filter(s=>parse(s.start)>=new Date()).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,5);
  const exp=S.members.filter(m=>['expiră curând','expirat'].includes(status(m))).sort((a,b)=>a.expires.localeCompare(b.expires)).slice(0,8);
- return `<div class="grid cols2">
- <div class="card"><h3><span class="row-sm">${icon('video')}Reminder pentru sesiune</span></h3><p class="small muted" style="margin:-6px 0 10px">Mesaj + link Zoom + lista destinatarilor. Butonul din Calendar îl marchează și ca trimis.</p>
-  <div class="list">${up.map(s=>`<div class="item"><div><div class="t">${esc(s.title)}</div><div class="d">${fmtDT(s.start)} · ${nr(attendees(s).length,'destinatar','destinatari')}</div></div><button class="btn sm" data-act="copyReminder" data-id="${s.id}">${icon('copy')}Copiază</button></div>`).join('')||'<div class="empty">Nicio sesiune programată.</div>'}</div></div>
- <div class="card"><h3><span class="row-sm">${icon('refresh')}Reînnoire abonament</span></h3><p class="small muted" style="margin:-6px 0 10px">Pentru familiile al căror acces expiră în 14 zile sau a expirat.</p>
-  <div class="list">${exp.map(m=>`<div class="item"><div><div class="t">${esc(m.parent)}</div><div class="d">${planLabel(m.plan)} · ${daysTo(m.expires)<0?'expirat din '+fmt(m.expires):'expiră pe '+fmt(m.expires)}</div></div><button class="btn sm" data-act="copyRenew" data-id="${m.id}">${icon('copy')}Copiază</button></div>`).join('')||'<div class="empty">Nicio expirare apropiată.</div>'}</div></div>
- <div class="card"><h3><span class="row-sm">${icon('users')}Mastermind părinți</span></h3><p class="small muted" style="margin:-6px 0 12px">${nr(S.interest.length,'părinte interesat','părinți interesați')}. Copiază adresele și anunță-i pe email.</p><button class="btn sm" data-act="mmCopy">${icon('copy')}Copiază lista de emailuri</button></div>
- </div>`}
+ const zoomN=S.sessions.filter(s=>s.start&&s.zoom&&parse(s.start)>=new Date()).length;
+ const row=(ico,tone,t,d,btn)=>`<div class="list-item"><span class="thumb thumb-sm ${tone}">${icon(ico)}</span><div class="li-body"><div class="li-title">${t}</div><div class="li-meta">${d}</div></div>${btn}</div>`;
+ const cp=(act,id,lbl)=>`<button type="button" class="btn sm" data-act="${act}" data-id="${id}" aria-label="${lbl}">${icon('copy')}Copiază textul</button>`;
+ return `<section class="tabpane"><div class="grid cols2 tpl-grid">
+ <div class="card"><div class="card-head"><div><h2 class="card-title">${icon('video')}Reminder pentru sesiune</h2><div class="card-sub">Mesaj + link Zoom + lista destinatarilor. Butonul din Calendar îl marchează și ca trimis.</div></div></div>
+  <div class="list">${up.map(s=>row(s.reminded?'check':'clock',s.reminded?'sage':'mustard',esc(s.title),`${fmtDT(s.start)} · ${nr(attendees(s).length,'destinatar','destinatari')}${s.reminded?' · trimis':''}`,cp('copyReminder',s.id,'Copiază textul reminderului pentru '+esc(s.title)))).join('')||emptyState('calendar','Nicio sesiune programată','Adaugă una în Calendar și textul apare aici.')}</div></div>
+ <div class="card"><div class="card-head"><div><h2 class="card-title">${icon('refresh')}Reînnoire abonament</h2><div class="card-sub">Pentru familiile al căror acces expiră în 14 zile sau a expirat.</div></div></div>
+  <div class="list">${exp.map(m=>row('user','beige',esc(m.parent),`${planLabel(m.plan)} · ${daysTo(m.expires)<0?'expirat din '+fmt(m.expires):'expiră pe '+fmt(m.expires)}`,cp('copyRenew',m.id,'Copiază textul de reînnoire pentru '+esc(m.parent)))).join('')||emptyState('check-circle','Nicio expirare apropiată')}</div></div>
+ <div class="card"><div class="card-head"><div><h2 class="card-title">${icon('users')}Mastermind părinți</h2><div class="card-sub">${nr(S.interest.length,'părinte interesat','părinți interesați')}. Copiază adresele și anunță-i pe email.</div></div></div>
+  <button class="btn sm" type="button" data-act="mmCopy">${icon('copy')}Copiază lista de emailuri</button></div>
+ <div class="card"><div class="card-head"><div><h2 class="card-title">${icon('link')}Linkurile Zoom</h2><div class="card-sub">${nr(zoomN,'sesiune viitoare are','sesiuni viitoare au')} link Zoom. Le copiezi pe toate odată, cu data și titlul.</div></div></div>
+  <button class="btn sm" type="button" data-act="zoomAll"${zoomN?'':' disabled'}>${icon('copy')}Copiază linkurile</button></div>
+ </div></section>`}
+// notificările recomandate: informativ, cu numere reale; trimiterea automată NU există încă
+function MSG_RULES(){
+ const T=today(),bk=S.bookings.filter(b=>b.status==='nou'),
+  next=S.sessions.filter(s=>parse(s.start)>=new Date()).sort((a,b)=>a.start.localeCompare(b.start))[0],
+  up7=S.sessions.filter(s=>{const d=parse(s.start);return d>=new Date()&&d<=addDays(T,7)}),
+  e7=S.members.filter(m=>m.plan!=='none'&&m.plan!=='trial'&&m.expires&&daysTo(m.expires)>=0&&daysTo(m.expires)<=7),
+  tr=S.members.filter(m=>status(m)==='trial');
+ return [
+  {ico:'calendar-check',tone:'',t:'Rezervare nouă la sesiunea gratuită',when:'la fiecare rezervare',wb:'badge-terra',d:'Familia primește o confirmare cu data și linkul Zoom. Acum ajunge doar la clopoțel, iar confirmarea o trimiți tu.',
+   meta:[['bell','clopoțel și Prezentare generală']],next:bk.length?`${nr(bk.length,'rezervare nouă așteaptă','rezervări noi așteaptă')} confirmarea`:'Nicio rezervare nouă acum',btn:['go','bookings','Rezervări']},
+  {ico:'video',tone:'sage',t:'Reminder înainte de sesiune',when:'cu 24 h înainte',wb:'badge-sage',d:'Fiecare familie cu acces primește ora, titlul și linkul Zoom. Acum îl pregătești din Calendar.',
+   meta:[['copy','text gata de copiat']],next:next?`Următoarea: ${esc(next.title)} · ${fmtDT(next.start)} · ${nr(attendees(next).length,'destinatar','destinatari')}`:'Nicio sesiune programată',btn:['go','calendar','Calendar']},
+  {ico:'clock',tone:'mustard',t:'Abonamentul expiră în 7 zile',when:'cu 7 zile înainte',wb:'badge-mustard',d:'Un mesaj blând, cu data expirării și detaliile de reînnoire. Textul e pregătit în „Texte pregătite”.',
+   meta:[['bell','clopoțel']],next:e7.length?`${nr(e7.length,'familie are','familii au')} expirarea în 7 zile`:'Nicio expirare în 7 zile',btn:['tab','sabloane','Texte pregătite']},
+  {ico:'sparkles',tone:'beige',t:'Sfârșitul perioadei de probă',when:'la finalul celor 7 zile',wb:'badge-neutral',d:'Familiile în trial primesc o invitație de a alege un abonament. Acum apar în „Necesită atenție”.',
+   meta:[['users','Prezentare generală']],next:tr.length?`${nr(tr.length,'familie în probă acum','familii în probă acum')}`:'Nicio familie în probă',btn:['go','members','Participanți']},
+  {ico:'mail',tone:'',t:'Campanii email',when:'după calendarul tău',wb:'badge-neutral',d:'Scrisoarea se trimite din Wix. Aici rămâne arhiva importată, doar pentru citire.',
+   meta:[['download','import din Wix']],next:`${nr(S.lib.campaigns.length,'campanie în arhivă','campanii în arhivă')}`,btn:['tab','campanii','Arhiva']}]}
 function paneReguli(){
- const R=[['bell','Rezervare nouă la sesiunea gratuită','Apare la clopoțel și în Prezentare generală. Confirmarea către părinte se trimite manual.'],
-  ['clock','Abonament care expiră în 7 zile','Apare la clopoțel; textul de reînnoire e în „Texte pregătite”.'],
-  ['video','Reminder înainte de sesiune','Butonul „Trimite reminder” din Calendar copiază mesajul, linkul Zoom și destinatarii.'],
-  ['sparkles','Sfârșitul perioadei de probă','Familiile în trial apar în „Necesită atenție”, cu buton de conversie.'],
-  ['mail','Campanii email','Se trimit din Wix; aici vezi doar arhiva importată.']];
- return `<div class="card">${R.map(([i,t,d])=>`<div class="setting-row"><span class="thumb thumb-sm">${icon(i)}</span><div class="li-body"><div class="li-title">${t}</div><div class="li-meta">${d}</div></div>${badge('manual','badge-outline')}</div>`).join('')}</div>`}
+ const R=MSG_RULES(),T=today(),up=S.sessions.filter(s=>{const d=parse(s.start);return d>=new Date()&&d<=addDays(T,7)}).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,4);
+ const dayN=['Dum','Lun','Mar','Mie','Joi','Vin','Sâm'];
+ return `<section class="tabpane"><div class="auto-layout">
+ <div class="card"><div class="card-head"><div><h2 class="card-title">${icon('bell')}Notificări recomandate</h2><div class="card-sub">Mesajele pe care merită să le primească familiile, la momentul potrivit. Acum le trimiți tu, manual.</div></div></div>
+  ${R.map(r=>`<div class="rule"><span class="thumb ${r.tone}">${icon(r.ico)}</span><div class="rule-body"><h3>${r.t} ${badge(r.when,r.wb)}</h3><p>${r.d}</p>
+   <div class="rule-meta">${r.meta.map(([i,x])=>`<span>${icon(i)}${x}</span>`).join('')}</div><span class="rule-next">${icon('clock')}${r.next}</span></div>
+   <div class="rule-end">${badge('trimitere automată: în curând','badge-outline')}<button type="button" class="btn sm" data-act="${r.btn[0]}" data-v="${r.btn[1]}">${r.btn[2]}</button></div></div>`).join('')}</div>
+ <div class="auto-side">
+  <div class="card"><div class="card-head"><h2 class="card-title">${icon('calendar')}Sesiuni în 7 zile</h2></div>
+   ${up.map(s=>{const d=parse(s.start);return `<div class="sched"><div class="date-chip"><span class="dc-day">${dayN[d.getDay()]}</span><span class="dc-num">${d.getDate()}</span></div><div class="li-body"><div class="li-title">${esc(s.title)}</div><div class="li-meta">${s.start.slice(11,16)} · ${nr(attendees(s).length,'destinatar','destinatari')}</div></div>${s.reminded?badge('Reminder trimis','badge-sage'):badge('De trimis','badge-mustard')}</div>`}).join('')||emptyState('calendar','Nicio sesiune în 7 zile')}</div>
+  <div class="card"><div class="card-head"><h2 class="card-title">${icon('sliders')}Cum se trimit acum</h2></div>
+   <div class="setting-row"><div class="li-body"><div class="li-title">Trimitere automată</div><div class="li-meta">nu există încă în CRM</div></div>${badge('în curând','badge-outline')}</div>
+   <div class="setting-row"><div class="li-body"><div class="li-title">Cine trimite</div><div class="li-meta">tu, pe email sau WhatsApp</div></div>${badge('manual','badge-neutral')}</div>
+   <div class="setting-row"><div class="li-body"><div class="li-title">Textele</div><div class="li-meta">se copiază din „Texte pregătite”</div></div><button type="button" class="btn sm btn-ghost" data-act="tab" data-v="sabloane">Deschide</button></div></div>
+ </div></div></section>`}
 
 // rapoarte: ultimele 12 luni din încasări și donații
 function reportMonths(){
@@ -2760,6 +3714,8 @@ function render(){
  $nav.innerHTML=NAV.map(([k,i,l])=>`<button type="button" class="side-link${view===k?' active':''}" data-act="go" data-v="${k}"${view===k?' aria-current="page"':''}>${ic(i)}<span>${l}</span>${k==='calendar'&&newB?`<span class="count" title="Rezervări noi">${newB}</span>`:''}</button>`).join('');
  $app.innerHTML=pages[view]();
  if(view==='members')refreshMembers();
+ if(view==='courses')applyOnline();
+ if(view==='groups')applyGroups();
  refreshFisa();
  renderTop();hydrateSigned($app);
 }
@@ -2786,24 +3742,35 @@ if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener
 
 /* ============ evenimente ============ */
 $app.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;refreshMembers();const g=$('gq');if(g)g.value=ui.q}
- if(e.target.id==='pq'){ui.payq=e.target.value;ui.payLimit=PAY_PAGE;refreshPays()}});
+ if(e.target.id==='pq'){ui.payq=e.target.value;ui.payLimit=PAY_PAGE;refreshPays()}
+ if(e.target.id==='lq'){ui.onq=e.target.value;applyOnline()}
+ if(e.target.id==='gdq'){ui.gq=e.target.value;applyGroups()}
+ if(e.target.id==='mq'){ui.matq=e.target.value;ui.matLimit=MAT_PAGE;refreshMat()}});
 $app.addEventListener('change',e=>{
  if(e.target.id==='fg'){ui.group=e.target.value;refreshMembers()}
  if(e.target.id==='fp'){ui.prog=e.target.value;refreshMembers()}
  if(e.target.id==='fpl'){ui.plan=e.target.value;refreshMembers()}
+ if(e.target.id==='mf-sort'){ui.matSort=e.target.value;ui.matLimit=MAT_PAGE;refreshMat()}
  if(e.target.id==='dashPer'){ui.dashPer=+e.target.value;render();document.getElementById('dashPer')?.focus()}
  if(e.target.id==='pm'){ui.payMeth=e.target.value;ui.payLimit=PAY_PAGE;refreshPays()}
  if(e.target.dataset.act==='guide'){S.programs.find(p=>p.id===e.target.dataset.id).guide=e.target.checked;commit('Ghid '+programName(e.target.dataset.id)+(e.target.checked?' trimis':' netrimis'))}});
 const A={
  go:(d)=>{closeDrawer();goTo(d.v,d.tab);if(d.prog){ui.q='';ui.status='toate';ui.group='toate';ui.plan='toate';ui.prog=d.prog}render();window.scrollTo(0,0)},
  tab:d=>{ui.tab[view]=d.v;render()},
+ pgGrp:d=>{ui.pg[d.id]=+d.v;render()},
+ grpSel:d=>{ui.gsel=+d.v;render()},
+ grpF:d=>{ui.gf=d.v;document.querySelectorAll('[data-act=grpF]').forEach(b=>{const a=b.dataset.v===d.v;b.classList.toggle('active',a);b.setAttribute('aria-pressed',a)});applyGroups()},
+ onKind:d=>{ui.onKind=d.v;document.querySelectorAll('[data-act=onKind]').forEach(b=>{const a=b.dataset.v===d.v;b.classList.toggle('active',a);b.setAttribute('aria-pressed',a)});applyOnline()},
  navOpen:()=>{document.body.classList.add('nav-open');$nav.querySelector('.active')?.focus()},
  navClose:()=>document.body.classList.remove('nav-open'),
  dd:d=>{const el=$(d.v),open=!el.classList.contains('open');el.classList.toggle('open',open);el.querySelector('[aria-expanded]')?.setAttribute('aria-expanded',String(open))},
  theme:()=>setTheme(effTheme()==='dark'?'light':'dark'),
  setTheme:d=>setTheme(d.v),
  searchMobile:()=>{if(view!=='members'){goTo('members');render()}document.body.classList.remove('nav-open');$('q')?.focus()},
- mediaType:d=>{ui.mediaType=d.v;render()},
+ matView:d=>{ui.matView=d.v;document.querySelectorAll('[data-act=matView]').forEach(b=>{const a=b.dataset.v===d.v;b.classList.toggle('active',a);b.setAttribute('aria-pressed',a)});document.querySelector('.mat-grid')?.classList.toggle('is-list',d.v==='list')},
+ matMore:()=>{ui.matLimit=(ui.matLimit||MAT_PAGE)+MAT_PAGE;refreshMat()},
+ matReset:()=>{ui.matq='';ui.matLimit=MAT_PAGE;const q=$('mq');if(q)q.value='';refreshMat();q?.focus()},
+ matOpen:d=>{const x=libItems().find(i=>i.id===d.id);if(x)matDrawer(x)},
  openMedia:d=>{const f=S.lib.media.find(x=>String(x.id)===d.id);if(!f)return;
   const direct=f.media_type==='VIDEO'?(f.mp4_720_url||f.wix_url):'';
   if(direct){window.open(direct,'_blank','noopener');return}
@@ -2822,7 +3789,7 @@ const A={
  delMember:d=>{const m=S.members.find(x=>x.id===d.id);confirmBox(`Ștergi membrul ${m.parent}? Acțiunea nu poate fi anulată.`,()=>{S.members=S.members.filter(x=>x.id!==m.id);commit('Membru șters: '+m.parent)})},
  fisa:d=>openFisa(d.id),
  mst:d=>{ui.status=d.v;refreshMembers()},
- famPays:d=>{const m=S.members.find(x=>x.id===d.id);closeDrawer();goTo('payments','incasari');ui.payq=m?m.parent:'';render();window.scrollTo(0,0)},
+ famPays:d=>{const m=S.members.find(x=>x.id===d.id);closeDrawer();goTo('payments','incasari');ui.payq=m?m.parent:'';ui.payType='toate';ui.payMeth='toate';ui.payLimit=PAY_PAGE;render();window.scrollTo(0,0)},
  pay:d=>payForm(d.id),
  sellProduct:d=>payForm(null,{mode:'produs',productId:d.id}),
  addProduct:()=>productForm(),
@@ -2853,10 +3820,15 @@ const A={
   else goTo(v);
   render();window.scrollTo(0,0)},
  attF:d=>{ui.attF=d.v;render()},
+ campF:d=>{ui.campF=d.v;render()},
+ copyList:d=>{const live=S.members.filter(isLive),L={live:live,trial:live.filter(m=>m.plan==='trial')}[d.v];
+  const mails=d.v==='books'?[...new Set(S.payments.filter(p=>p.kind==='produs'&&!p.memberId&&p.buyerEmail).map(p=>String(p.buyerEmail).toLowerCase()))]:d.v==='mm'?S.interest.map(i=>i.email):(L||[]).map(m=>m.email);
+  const e=[...new Set(mails.filter(Boolean))];if(!e.length){toast('Nicio adresă de email în această listă.');return}copy(e.join(', '),nr(e.length,'adresă copiată','adrese copiate')+'.')},
  dashMet:d=>{ui.dashMet=d.v;render()},
  bkFilter:d=>{ui.bk=d.v;render()},
- bkSet:d=>{const b=S.bookings.find(x=>x.id===d.id);b.status=d.v;commit(`Rezervare ${b.parent}: ${d.v}`)},
- bkConvert:d=>{const b=S.bookings.find(x=>x.id===d.id);
+
+ bkSet:d=>{closeDrawer();const b=S.bookings.find(x=>x.id===d.id);b.status=d.v;commit(`Rezervare ${b.parent}: ${d.v}`)},
+ bkConvert:d=>{closeDrawer();const b=S.bookings.find(x=>x.id===d.id);
   S.members.push({id:uid(),parent:b.parent,email:b.contact.includes('@')?b.contact.split(' ')[0]:'',phone:'',child:b.child,age:b.age,group:grpOf(b.age),children:[{name:b.child,age:numOr(b.age)}],plan:'trial',expires:plusDays(7),program:'',source:'Sesiune gratuită',notes:'Contact: '+b.contact,created:iso(new Date())});
   b.status='convertit';commit(`${b.parent} → membru cu trial 7 zile`);toast('Membru creat cu trial de 7 zile')},
  addBooking:()=>modal('Rezervare manuală',[
@@ -2865,10 +3837,23 @@ const A={
   S.bookings.push({id:uid(),...o,age:numOr(o.age),status:'nou',created:iso(new Date())});commit('Rezervare nouă: '+o.parent)}),
  selDay:d=>{ui.sel=d.v;render()},
  mon:d=>{const v=+d.v;ui.month=v===0?new Date(new Date().getFullYear(),new Date().getMonth(),1):new Date(ui.month.getFullYear(),ui.month.getMonth()+v,1);render()},
- addSession:()=>sessionForm(),
- editSession:d=>sessionForm(S.sessions.find(s=>s.id===d.id)),
- delSession:d=>confirmBox('Ștergi sesiunea?',()=>{S.sessions=S.sessions.filter(s=>s.id!==d.id);commit('Sesiune ștearsă')}),
- remind:d=>{const s=S.sessions.find(x=>x.id===d.id);copy(reminderText(s),'Reminder copiat (mesaj + Zoom + destinatari). Lipește-l în email/WhatsApp.');s.reminded=true;commit('Reminder pregătit: '+s.title)},
+ addSession:d=>{closeDrawer();sessionForm(d&&d.v?{start:d.v+'T18:30'}:undefined)},
+ editSession:d=>{closeDrawer();sessionForm(S.sessions.find(s=>s.id===d.id))},
+ delSession:d=>confirmBox('Ștergi sesiunea?',()=>{closeDrawer();S.sessions=S.sessions.filter(s=>s.id!==d.id);commit('Sesiune ștearsă')}),
+ evOpen:d=>{const e=calEvents().find(x=>x.id===d.id);if(e)evDrawer(e)},
+ cvView:d=>{ui.cv=d.v;if(d.v!=='sapt')ui.month=new Date(parse(ui.sel).getFullYear(),parse(ui.sel).getMonth(),1);render()},
+ cvType:d=>{ui.cvOff=ui.cvOff.includes(d.v)?ui.cvOff.filter(x=>x!==d.v):[...ui.cvOff,d.v];render()},
+ cvNav:d=>{const v=+d.v,T=new Date();
+  if(v===0){ui.sel=iso(T);ui.month=new Date(T.getFullYear(),T.getMonth(),1)}
+  else if(ui.cv==='sapt'){const x=parse(ui.sel);x.setDate(x.getDate()+7*v);ui.sel=iso(x);ui.month=new Date(x.getFullYear(),x.getMonth(),1)}
+  else ui.month=new Date(ui.month.getFullYear(),ui.month.getMonth()+v,1);
+  render()},
+ calDay:d=>{ui.sel=d.v;const x=parse(d.v);ui.month=new Date(x.getFullYear(),x.getMonth(),1);if(ui.cv==='lista')ui.cv='luna';render();window.scrollTo(0,0)},
+ copyZoom:d=>{const s=S.sessions.find(x=>x.id===d.id);if(s&&s.zoom)copy(s.zoom,'Linkul Zoom a fost copiat.')},
+ zoomAll:()=>{const up=S.sessions.filter(s=>s.start&&s.zoom&&parse(s.start)>=new Date()).sort((a,b)=>a.start.localeCompare(b.start));
+  if(!up.length){toast('Nicio sesiune viitoare cu link Zoom.');return}
+  copy(up.map(s=>`${fmtDT(s.start)} · ${s.title}\n${s.zoom}`).join('\n\n'),'Linkurile Zoom ale sesiunilor viitoare au fost copiate.')},
+ remind:d=>{closeDrawer();const s=S.sessions.find(x=>x.id===d.id);copy(reminderText(s),'Reminder copiat (mesaj + Zoom + destinatari). Lipește-l în email/WhatsApp.');s.reminded=true;commit('Reminder pregătit: '+s.title)},
  addInterest:()=>modal('Părinte interesat de mastermind',[{k:'name',label:'Nume',req:1},{k:'email',label:'Email',type:'email',req:1},{k:'note',label:'Notă',full:1}],{},o=>{S.interest.push({id:uid(),...o,date:iso(new Date())});commit('Interes mastermind: '+o.name)}),
  delInterest:d=>{S.interest=S.interest.filter(i=>i.id!==d.id);commit('Interes eliminat')},
  mmCopy:()=>copy(S.interest.map(i=>i.email).join(', '),'Emailuri copiate'),
@@ -2889,8 +3874,11 @@ const A={
  reset:()=>{if(CLOUD)return;confirmBox('Resetezi tot și încarci datele demo? Datele curente se pierd.',()=>{S=seed();commit()})},
  logout:async()=>{if(pending&&!confirm('Încă se salvează. Ieși oricum?'))return;await sb.auth.signOut();location.reload()}};
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT')return;A[t.dataset.act]?.(t.dataset)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT')return;if(t.matches('.mat-card')&&e.target.closest('a[href]'))return;A[t.dataset.act]?.(t.dataset)});
 $app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-act=fisa]'))A.fisa(e.target.dataset)});
+$app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.mat-card[data-act]')){e.preventDefault();A.matOpen(e.target.dataset)}});
+$app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cal-day[data-act]')){e.preventDefault();A.selDay(e.target.dataset)}});
+$app.addEventListener('change',e=>{if(e.target.id==='cvGroup'){ui.cvGroup=e.target.value;render()}});
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  let j,raw;try{raw=JSON.parse(await f.text());j=normalize(raw)}catch{}
  if(!j){toast('Fișier invalid');return}
