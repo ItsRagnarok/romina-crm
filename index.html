@@ -1297,6 +1297,13 @@ button.cal-more:hover { color: var(--terra); }
 .auth-form .notice { margin: 0; }
 .auth-form .af-deco { position: absolute; right: -20px; bottom: -14px; width: 170px; height: 128px; color: var(--sage); opacity: .3; pointer-events: none; transform: scaleX(-1); }
 .auth-msg { width: 100%; max-width: 460px; }
+/* la reîncărcare cu sesiune deja deschisă: ecran neutru, fără panoul de login; apare doar dacă încărcarea durează */
+.boot-splash { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); animation: splashIn .25s ease .5s both; }
+.boot-splash .bs-in { display: flex; flex-direction: column; align-items: center; gap: 18px; color: var(--muted); font-weight: 600; }
+.boot-splash .bs-dot { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line-strong); border-top-color: var(--terra); animation: bsSpin .9s linear infinite; }
+@keyframes splashIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes bsSpin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .boot-splash .bs-dot { animation: none; } }
 .auth-msg h2 { margin-bottom: 10px; }
 .auth-msg p { color: var(--muted); margin-bottom: 14px; }
 @media (max-width: 900px) {
@@ -4237,8 +4244,11 @@ function showLogin(err,email=''){
  $('forgot').addEventListener('click',async()=>{const email=f.email.value.trim();if(!email){toast('Scrie întâi emailul');f.email.focus();return}
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   toast(error?error.message:'Ți-am trimis pe email un link pentru parolă nouă')})}
-async function boot(){
- showMessage(`<h2>Se încarcă datele…</h2><p>Un moment, aducem familiile, sesiunile și plățile.</p>`);
+function showSplash(){
+ $('shell').hidden=true;const a=$('auth');a.hidden=false;
+ a.innerHTML=`<div class="boot-splash" role="status" aria-live="polite"><div class="bs-in">${logo()}<span class="bs-dot" aria-hidden="true"></span><span>Se încarcă…</span></div></div>`}
+async function boot(fromSession){
+ if(fromSession)showSplash();else showMessage(`<h2>Se încarcă datele…</h2><p>Un moment, aducem familiile, sesiunile și plățile.</p>`);
  try{
   const {data:ok,error}=await sb.rpc('is_crm_admin');if(error)throw error;
   if(!ok){
@@ -4265,7 +4275,7 @@ async function start(){
   const p=prompt('Alege o parolă nouă (minim 8 caractere):');
   if(p){const {error}=await sb.auth.updateUser({password:p});toast(error?error.message:'Parola a fost schimbată')}}});
  const {data:{session}}=await sb.auth.getSession();
- if(session)boot();else showLogin()}
+ if(session)boot(true);else showLogin()}
 start();
 </script>
 </body>
