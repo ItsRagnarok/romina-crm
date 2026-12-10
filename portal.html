@@ -2610,7 +2610,7 @@ const href=(page,arg)=>'#/'+page+(arg!=null&&arg!==''?'/'+encodeURIComponent(arg
 function go(page,arg){const h=href(page,arg);if(location.hash===h)route();else location.hash=h}
 async function route(){
  if(!P.ready)return;
- let {page,arg}=parseHash();if(!PAGES[page]){page='acasa';arg=''}
+ let {page,arg}=parseHash();if(!Object.prototype.hasOwnProperty.call(PAGES,page)){page='acasa';arg=''}
  const def=PAGES[page],tok=++P.tok,main=$('main');
  closeModal(true);closeDropdowns();setActiveNav(def.nav||page);
  document.title=(def.title||'Portal')+' · Portalul familiei';
@@ -2912,7 +2912,7 @@ function leMeet(S){
  const s=S.v.filter(x=>sessionUpcoming(x)).sort((p,q)=>parse(p.start_at)-parse(q.start_at))[0];if(!s)return '';
  const d=parse(s.start_at),zoom=isHttps(s.zoom);
  return `<section class="card card-warm le-meet"><span class="badge badge-online">Online</span><h3>${esc(s.title)}</h3><p>${esc(SESSION_TYPES[s.type]||'Sesiune')} · ${esc(sessionGroupLabel(s.group_no))}</p>
-  <div class="le-when"><div class="date-chip terra"><span class="dc-day">${esc(d.toLocaleDateString('ro-RO',{weekday:'short'}))}</span><span class="dc-num">${d.getDate()}</span><span class="dc-mon">${esc(d.toLocaleDateString('ro-RO',{month:'short'}))}</span></div><div class="w"><b>${esc(fmtTime(s.start_at))}</b>${zoom?'pe Zoom':'online'}</div></div>
+  <div class="le-when"><div class="date-chip terra"><span class="dc-day">${esc(clCap(d.toLocaleDateString('ro-RO',{weekday:'short'}).replace('.','')))}</span><span class="dc-num">${d.getDate()}</span><span class="dc-mon">${esc(d.toLocaleDateString('ro-RO',{month:'short'}).replace('.',''))}</span></div><div class="w"><b>${esc(fmtTime(s.start_at))}</b>${zoom?'pe Zoom':'online'}</div></div>
   <a class="btn btn-outline btn-sm" href="${href('calendar')}">${icon('calendar-plus')}Vezi în calendar</a></section>`}
 PAGES.lectie={title:'Lecție',nav:'cursuri',render:async id=>{
  const a=accessInfo();
@@ -2927,7 +2927,7 @@ PAGES.lectie={title:'Lecție',nav:'cursuri',render:async id=>{
  const media=vid?(isHttps(l.video_url)
    ?`<section class="card le-player" aria-label="Înregistrarea lecției"><div class="video-box"><video controls preload="metadata" playsinline aria-label="${esc(l.title)}"${isHttps(l.image_url)?` poster="${esc(l.image_url)}"`:''} src="${esc(l.video_url)}"></video></div><div class="le-vbar">${icon('video')}<span>Înregistrare video${dur?' · '+esc(dur):''}</span></div></section>`
    :`<section class="card le-player"><div class="video-ph"><div>${icon('play-circle')}<p>Înregistrarea nu e disponibilă acum.</p></div></div></section>`)
-  :isHttps(l.image_url)?`<section class="le-cover" aria-hidden="true"><img src="${esc(l.image_url)}" alt="" loading="lazy"></section>`:'';
+  :isHttps(l.image_url)?`<section class="le-cover" aria-hidden="true"><img src="${esc(l.image_url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></section>`:'';
  const text=safeHtml(l.html)||'<p class="muted">Lecția nu are text.</p>';
  const body=vid?`<section class="card le-body"><div class="card-head le-body-h"><h3 class="card-title">${icon('info')}Despre lecție</h3></div><div class="prose">${text}</div></section>`
   :`<article class="card card-lg le-body is-article"><div class="prose">${text}</div></article>`;
