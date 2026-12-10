@@ -1460,8 +1460,8 @@ button.link-arrow { background: none; border: 0; padding: 0; cursor: pointer; fo
   .fam-table td.cell-main, .tbl-wrap table.fam-table:not(.matrix) td.cell-main[data-label] { display: block; text-align: left !important; justify-items: start; }
   .fam-table td.cell-main::before, .tbl-wrap table.fam-table:not(.matrix) td.cell-main[data-label]::before { display: none; }
 }
-/* fișa familiei (sertar); la 1400px+ stă fixată lângă listă, fără întunecare */
-@media (min-width: 1400px) {
+/* fișa familiei (sertar); la 1600px+ stă fixată lângă listă, fără întunecare */
+@media (min-width: 1600px) {
   .drawer.fisa.docked { top: var(--topbar-h); width: 400px; z-index: 20; box-shadow: none; border-left: 1px solid var(--line); transition: none; }
   body:has(.drawer.fisa.docked) .app-main { padding-right: 400px; }
 }
@@ -2395,10 +2395,6 @@ async function loadLib(){
   catch(e){errs.push(t+': '+(e.message||e))}}));
  L.loaded=true;L.err=errs.join('; ');if(errs.length)console.warn('Conținutul importat nu s-a putut încărca complet:',L.err);
  LIB=L;return LIB}
-// textul HTML al unui articol / lecții / secțiuni, cerut doar la nevoie (nu se încarcă la pornire)
-async function libHtml(table,id){
- if(!CLOUD||!sb)return '';
- try{const {data,error}=await sb.from(table).select('html').eq('id',id).limit(1);if(error)throw error;return data?.[0]?.html||''}catch(e){console.warn(e);return ''}}
 // link semnat (1 oră) pentru un fișier din bucket-ul privat wix-media; cache în memorie; în demo întoarce ''
 const SIGNED=new Map();
 function signedUrl(path,ttl=3600){
@@ -2888,7 +2884,7 @@ function fisaParts(m){
   <section class="fs"><div class="fs-h"><h4>${icon('receipt')}Istoric plăți</h4>${pays.length?`<button class="link-btn" type="button" data-act="famPays" data-id="${m.id}">Toate plățile${icon('arrow-right')}</button>`:''}</div>${pays.length?`<ul class="list pay-list">${pays.slice(0,5).map(p=>{const [ic_,th]=payIcon(p);return `<li class="list-item"><span class="thumb thumb-sm ${th}">${icon(ic_)}</span><div class="li-body"><div class="li-title">${esc(payWhat(p))}</div><div class="li-meta">${fmt(p.date)}${p.method?' · '+esc(p.method):''}${p.discount>0||p.couponCode?' · '+esc(p.couponCode?p.couponCode+' ':'')+'−'+ron(p.discount||0):''}</div></div><div class="pay-amt"><b>${ron(p.amount)}</b></div></li>`}).join('')}</ul>${pays.length>5?`<p class="xs muted mt-3">Se afișează ultimele 5 din ${pays.length}.</p>`:''}`:'<p class="small muted">Nicio plată înregistrată încă.</p>'}</section>`;
  const foot=`<button class="btn danger sm fisa-del" type="button" data-act="delMember" data-id="${m.id}" aria-label="Șterge ${esc(m.parent)}">${icon('trash')}Șterge</button><button class="btn primary" type="button" data-act="editMember" data-id="${m.id}">${icon('edit')}Editează familia</button>`;
  return {title:m.parent,sub:badges,body,foot}}
-const dockOK=()=>window.matchMedia('(min-width:1400px)').matches;
+const dockOK=()=>window.matchMedia('(min-width:1600px)').matches;
 function openFisa(id,auto){
  const m=S.members.find(x=>x.id===id);if(!m)return;
  const f=fisaParts(m);ui.fisa=id;ui.fisaOff=false;
@@ -3218,7 +3214,7 @@ const pgBadge=st=>st.st==='în desfășurare'?badge('În desfășurare','badge-a
 const progCard=p=>{const st=programState(p),cfg=S.programs.find(x=>x.id===p.id)||{},look=PROG_LOOK[p.id]||['book-open','',[1,2,3]],g=ui.pg[p.id]||0;
  const n=progKids(p.id,g).length,fam=S.members.filter(m=>m.program===p.id&&m.plan!=='none').length;
  return `<article class="card prog" data-prog="${p.id}" aria-label="${esc(p.name)}"><div class="prog-art ${look[1]}">${icon(look[0])}</div>
- <div class="prog-body"><div class="row-sm wrap">${pgBadge(st)}<span class="badge badge-neutral">${st.st==='în desfășurare'?`${st.pct}% parcurs`:st.d!=null?`începe peste ${nr(st.d,'zi','zile')}`:''}</span></div>
+ <div class="prog-body"><div class="row-sm wrap">${pgBadge(st)}${st.st==='în desfășurare'?`<span class="badge badge-neutral">${st.pct}% parcurs</span>`:''}</div>
   <h3 class="prog-title">${esc(p.name)}</h3><p class="prog-desc">${esc(p.info)}</p>
   <ul class="prog-meta"><li>${icon('calendar')}${fmt(iso(st.s))} – ${fmt(iso(st.e))}</li><li>${icon('users')}${nr(fam,'familie înscrisă','familii înscrise')}</li></ul>
   <div class="chips grp-chips" role="group" aria-label="Grupa">${[0,1,2,3].map(x=>`<button type="button" class="chip${g===x?' active':''}" aria-pressed="${g===x}" data-act="pgGrp" data-id="${p.id}" data-v="${x}">${x?gShort[x]:'Toate grupele'}</button>`).join('')}</div>
@@ -3893,7 +3889,7 @@ pages.settings=()=>{
     <div class="chips set-counts">${counts.map(([n,o,m])=>`<span class="chip">${nr(n,o,m)}</span>`).join('')}</div>
     ${setRow('download','Salvează backup','Descarcă un fișier JSON cu toate datele de mai sus.',`<button class="btn btn-sm" type="button" data-act="export">${icon('download')}Salvează</button>`)}
     ${setRow('upload','Încarcă backup',CLOUD?'Înlocuiește datele din baza de date cu cele din fișier. Îți cerem confirmarea.':'Înlocuiește datele din acest browser cu cele din fișier.',`<button class="btn btn-sm" type="button" data-act="import">${icon('upload')}Încarcă</button>`)}
-    ${CLOUD?'':setRow('refresh','Reset date demo','Șterge tot și pune la loc datele de exemplu.',`<button class="btn btn-sm danger" type="button" data-act="reset" id="resetBtn">Reset</button>`)}</section>
+    ${CLOUD?'':setRow('refresh','Reset date demo','Șterge tot și pune la loc datele de exemplu.',`<button class="btn btn-sm danger" type="button" data-act="reset" id="resetBtn">Resetează</button>`)}</section>
    <section class="card card-lg set-sec" id="set-aspect">${setHead(dark?'moon':'sun','mustard','Aspect','Se păstrează în acest browser; nu se schimbă pentru ceilalți.')}
     <div class="set-switches">${setSwitch('swAuto','themeAuto',pref==='auto','Urmează setarea dispozitivului')}${setSwitch('swDark','themeDark',dark,'Temă întunecată',pref==='auto')}</div>
     <p class="hint">${pref==='auto'?`Acum: ${dark?'întunecată':'luminoasă'}, după dispozitiv.`:`Acum: ${dark?'întunecată':'luminoasă'}, aleasă de tine.`} Comutatorul din bara de sus face același lucru.</p></section>
@@ -3950,7 +3946,7 @@ function render(){
  if(view==='courses')applyOnline();
  if(view==='groups')applyGroups();
  refreshFisa();
- // la 1400px+ fișa primei familii din listă stă permanent lângă tabel (ca în mock); se închide cu X / Escape
+ // la 1600px+ fișa primei familii din listă stă permanent lângă tabel (ca în mock); se închide cu X / Escape
  if(view==='members'&&dockOK()&&!ui.fisaOff&&!document.querySelector('.drawer,.modal-bg')){const r=$('rows')&&$('rows').querySelector('tr[data-id]');if(r)openFisa(r.dataset.id,true)}
  renderTop();hydrateSigned($app);
  if(view==='settings'){if(!setSpyOn){setSpyOn=true;window.addEventListener('scroll',setSpy,{passive:true})}setSpy()}
