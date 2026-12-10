@@ -27,8 +27,13 @@ Totul e un singur fișier static, `index.html`, fără build.
      insert into public.crm_admins (email) values ('emailul.rominei@exemplu.ro');
      ```
      Emailul trebuie scris cu litere mici.
-4. **Închizi înregistrările publice.** *Authentication* → *Sign In / Providers* → dezactivezi
-   *Allow new users to sign up*.
+4. **Închizi înregistrările publice (obligatoriu, înainte de a pune emailul Rominei în `crm_admins`).**
+   *Authentication* → *Sign In / Providers* → dezactivezi *Allow new users to sign up* și
+   *Allow anonymous sign-ins*. Conturile le creează doar adminul (din dashboard sau prin funcția
+   `parent-access`). Motiv: baza de date consideră admin orice cont cu email confirmat din
+   `crm_admins`; dacă înscrierea publică e pornită și emailul adminului nu are încă cont, oricine
+   și-ar putea crea cont cu acel email. Conturile de părinte nu sunt afectate: portalul cere
+   marcajul `app_metadata.portal = 'parinte'`, pe care îl scrie doar `service_role`.
 5. **Conectezi aplicația.** Iei *Project URL* și *Publishable key* (butonul *Connect* sau
    *Project Settings → API Keys*) și le pui la începutul scriptului din `index.html`:
    ```js
