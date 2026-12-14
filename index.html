@@ -2073,6 +2073,39 @@ body:has(.drawer.fisa) .modal-bg { z-index: 100; }
     var(--surface);
 }
 .tabs.tabs-pill { background: none; }
+/* ===== Cupoane (Plăți → Cupoane) și datele importate din Wix (Mesaje → Formular / Comentarii / Contacte) ===== */
+.cpn-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; overflow-wrap: anywhere; }
+.cpn-tools, .wx-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 18px 14px; }
+.cpn-tools .search-field, .wx-tools .search-field { flex: 1 1 220px; min-width: 0; }
+.cpn-notes { display: grid; gap: 12px; margin-bottom: 16px; }
+.cpn-hist { display: flex; flex-direction: column; }
+.cpn-hist .list-item:last-child { border-bottom: 0; }
+.form label.chk { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; }
+.form label.chk input { width: 18px; height: 18px; accent-color: var(--terra); flex: none; }
+.cpn-checks { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.cpn-checks.col { flex-direction: column; max-height: 180px; overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.wx-pane .link-btn, .cpn-pane .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--terra-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-align: left; }
+.wx-pane .link-btn:hover, .cpn-pane .link-btn:hover { color: var(--terra); }
+.wx-list { display: flex; flex-direction: column; gap: 12px; padding: 0 18px 18px; }
+.wx-item { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 14px 16px; min-width: 0; }
+.wx-item.is-off { background: var(--surface-2); }
+.wx-item.is-off .wx-text { color: var(--muted); }
+.wx-top { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.wx-top .li-body { flex: 1; min-width: 0; }
+.wx-top .li-title { overflow-wrap: anywhere; }
+.wx-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex: none; max-width: 50%; }
+.wx-text { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wx-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.wx-meta > * { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.wx-meta .pc-icon { width: 14px; height: 14px; flex: none; }
+.wx-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.wx-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 0 18px 18px; font-size: 13.5px; color: var(--muted); }
+.wx-stars { color: var(--mustard-ink); letter-spacing: 1px; }
+@media (max-width: 640px) {
+  .cpn-tools, .wx-tools, .wx-list, .wx-foot { padding-left: 14px; padding-right: 14px; }
+  .wx-top { flex-wrap: wrap; }
+  .wx-badges { max-width: none; justify-content: flex-start; }
+}
 </style>
 </head>
 <body>
@@ -2438,6 +2471,52 @@ function demoLib(){
   ['sesiune-bucuria-21-01.mp4','VIDEO','video/mp4',182000000],['ghid-parinti-rabdare.pdf','DOCUMENT','application/pdf',988000],['activitati-cooperare.zip','ARCHIVE','application/zip',5400000]]
   .map(([name,media_type,mime,size_bytes],i)=>({id:'demo-media-'+(i+1),name,media_type,mime,size_bytes,wix_url:'',mp4_720_url:'',thumb_url:'',width:null,height:null,duration_sec:media_type==='VIDEO'?3420:null,storage_path:media_type==='VIDEO'?'':'demo/'+name}));
  return {posts,sections,lessons,campaigns,media,loaded:true,demo:true,err:''}}
+/* ============ oamenii importați din Wix: mesaje, contacte, comentarii (doar adminii; RLS is_crm_admin) ============
+   WX = {msgs, contacts, comments, loaded, demo, err}: form_messages (formularul de contact de pe site-ul vechi),
+   wix_contacts (toate contactele Wix) și blog_comments (comentariile de pe blog). Ca S.lib: se încarcă după login
+   (loadWix), NU intră în S / TABLES / doSync / backup / localStorage. Mesajele și contactele sunt doar de citit.
+   La comentarii adminul poate ascunde (status HIDDEN ↔ PUBLISHED) sau șterge un comentariu: un singur rând, scris
+   direct (wxCommentSet / wxCommentDel). În demo: câteva exemple fictive (wxDemo). */
+const wxEmpty=()=>({msgs:[],contacts:[],comments:[],loaded:false,demo:false,err:'',bad:[]});
+let WX=wxEmpty();
+// [cheie în WX, tabel, coloane, ordonare, limită]
+const WX_Q=[
+ ['msgs','form_messages','id,form_name,contact_id,member_id,first_name,last_name,email,phone,message,status,submitted_at',['submitted_at',false],2000],
+ ['contacts','wix_contacts','id,member_id,first_name,last_name,email,phone,source_type,email_subscription,created_at,last_activity_at',['created_at',false],5000],
+ ['comments','blog_comments','id,post_id,parent_wix_id,member_id,contact_id,author_name,message,rating,likes,status,created_at',['created_at',false],2000]];
+async function loadWix(){
+ if(!CLOUD){WX=wxDemo();return WX}
+ const W=wxEmpty(),errs=[];
+ await Promise.all(WX_Q.map(async([k,t,cols,[ob,asc],lim])=>{
+  try{let q=sb.from(t).select(cols);if(q.order)q=q.order(ob,{ascending:asc});if(q.limit)q=q.limit(lim);
+   const {data,error}=await q;if(error)throw error;W[k]=Array.isArray(data)?data:[]}
+  catch(e){errs.push(t+': '+(e.message||e));W.bad.push(k)}}));
+ W.loaded=true;W.err=errs.join('; ');if(errs.length)console.warn('Mesajele / contactele / comentariile din Wix nu s-au putut încărca complet:',W.err);
+ WX=W;return WX}
+// exemple fictive pentru modul demo (legate de primele familii demo, unde e cazul)
+function wxDemo(){
+ const ms=S&&Array.isArray(S.members)?S.members:[],mid=i=>ms[i]?ms[i].id:null;
+ const at=(n,h)=>plusDays(n)+'T'+h;
+ const split=m=>{const p=String(m?.parent||'').trim().split(/\s+/);return [p[0]||'',p.slice(1).join(' ')]};
+ const fromM=(i,x)=>{const m=ms[i],[fn,ln]=split(m);return {member_id:m?m.id:null,first_name:fn,last_name:ln,email:m?m.email:'',phone:m?m.phone:'',...x}};
+ const msgs=[
+  {id:'demo-fm-1',form_name:'Formular de contact',contact_id:'demo-wc-4',member_id:null,first_name:'Mirela',last_name:'Test',email:'mirela.t@exemplu.test',phone:'0700 000 111',message:'Bună ziua! Fetița mea are 6 ani. Când începe următorul program și cum ne putem înscrie?',status:'nou',submitted_at:at(-2,'09:40:00')},
+  {id:'demo-fm-2',form_name:'Formular de contact',contact_id:'demo-wc-1',...fromM(0,{message:'Bună! Se poate ca Matei să treacă în grupa de la 18:30? Vă mulțumesc!',status:'citit',submitted_at:at(-20,'18:05:00')})},
+  {id:'demo-fm-3',form_name:'Formular de contact',contact_id:'demo-wc-3',...fromM(2,{message:'Am plătit prin transfer abonamentul pe luna aceasta. Vă trimit dovada pe email.',status:'rezolvat',submitted_at:at(-48,'12:30:00')})},
+  {id:'demo-fm-4',form_name:'Formular de contact',contact_id:'demo-wc-5',member_id:null,first_name:'Dan',last_name:'Exemplu',email:'dan.e@exemplu.test',phone:'',message:'Ebook-urile se pot cumpăra și fără abonament?',status:'citit',submitted_at:at(-95,'21:15:00')}];
+ const C=(id,x)=>({id,member_id:null,first_name:'',last_name:'',email:'',phone:'',source_type:'WIX_SITE_MEMBERS',email_subscription:'NOT_SET',created_at:null,last_activity_at:null,...x});
+ const contacts=[
+  C('demo-wc-1',{...fromM(0,{}),source_type:'WIX_SITE_MEMBERS',email_subscription:'SUBSCRIBED',created_at:at(-300,'10:00:00'),last_activity_at:at(-20,'18:05:00')}),
+  C('demo-wc-2',{...fromM(1,{}),source_type:'WIX_STORES',email_subscription:'SUBSCRIBED',created_at:at(-210,'11:00:00'),last_activity_at:at(-30,'09:00:00')}),
+  C('demo-wc-3',{...fromM(2,{}),source_type:'WIX_SITE_MEMBERS',email_subscription:'UNSUBSCRIBED',created_at:at(-180,'08:00:00'),last_activity_at:at(-48,'12:30:00')}),
+  C('demo-wc-4',{first_name:'Mirela',last_name:'Test',email:'mirela.t@exemplu.test',phone:'0700 000 111',source_type:'WIX_FORMS',created_at:at(-2,'09:40:00'),last_activity_at:at(-2,'09:40:00')}),
+  C('demo-wc-5',{first_name:'Dan',last_name:'Exemplu',email:'dan.e@exemplu.test',source_type:'WIX_FORMS',created_at:at(-95,'21:15:00'),last_activity_at:at(-95,'21:15:00')}),
+  C('demo-wc-6',{first_name:'Carmen',last_name:'Fictiv',email:'carmen.f@exemplu.test',source_type:'WIX_STORES',email_subscription:'SUBSCRIBED',created_at:at(-140,'16:20:00'),last_activity_at:at(-140,'16:20:00')})];
+ const comments=[
+  {id:'demo-bc-1',post_id:'demo-post-1',parent_wix_id:null,member_id:null,contact_id:'demo-wc-6',author_name:'Carmen Fictiv',message:'O poveste minunată! Am citit-o seara cu fetița și am vorbit apoi despre ce simte când i se pare că ceva e nedrept.',rating:5,likes:2,status:'PUBLISHED',created_at:at(-12,'20:10:00')},
+  {id:'demo-bc-2',post_id:'demo-post-1',parent_wix_id:'demo-bc-1',member_id:mid(0),contact_id:'demo-wc-1',author_name:'',message:'Și noi! Mulțumim pentru poveste.',rating:null,likes:0,status:'PUBLISHED',created_at:at(-11,'08:45:00')},
+  {id:'demo-bc-3',post_id:'demo-post-3',parent_wix_id:null,member_id:null,contact_id:null,author_name:'Vizitator Test',message:'Foarte util, mulțumesc!',rating:5,likes:0,status:'PUBLISHED',created_at:at(-100,'14:00:00')}];
+ return {msgs,contacts,comments,loaded:true,demo:true,err:'',bad:[]}}
 let view='dashboard';
 const ui={pg:{},onq:'',onKind:'all',tab:{},q:'',status:'toate',group:'toate',prog:'',bk:'toate',month:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:iso(new Date()),cv:'luna',cvOff:[],cvGroup:'toate',module:'m1',payq:'',plan:'toate',payType:'toate',payMeth:'toate',payLimit:50,repPer:12};
 function save(){if(CLOUD){cloudSync();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
@@ -2586,8 +2665,8 @@ const TABS={
  courses:[['programe','Programe'],['online','Programul online'],['mastermind','Mastermind părinți']],
  calendar:[['calendar','Calendar și Zoom'],['rezervari','Rezervări gratuite']],
  library:[['toate','Toate'],['articole','Articole'],['video','Video'],['pdf','PDF și documente'],['imagini','Imagini'],['plan','Plan de conținut']],
- payments:[['incasari','Încasări'],['abonamente','Abonamente'],['produse','Produse'],['ajuta','Ajută un copil']],
- messages:[['campanii','Campanii email'],['sabloane','Texte pregătite'],['reguli','Notificări recomandate']]};
+ payments:[['incasari','Încasări'],['abonamente','Abonamente'],['produse','Produse'],['cupoane','Cupoane'],['ajuta','Ajută un copil']],
+ messages:[['campanii','Campanii email'],['formular','Formular de contact'],['comentarii','Comentarii blog'],['contacte','Contacte Wix'],['sabloane','Texte pregătite'],['reguli','Notificări recomandate']]};
 // cheile vechi de pagină → [pagina nouă, tab]; butoanele data-act="go" vechi merg mai departe
 const ROUTES={bookings:['calendar','rezervari'],programs:['courses','programe'],mastermind:['courses','mastermind'],content:['library','plan'],products:['payments','produse'],campaigns:['payments','ajuta']};
 const curTab=p=>ui.tab[p]||TABS[p]?.[0][0]||'';
@@ -2937,6 +3016,7 @@ function fisaParts(m){
    <dl class="fdls">${dl('Plan',planBadge(m.plan))}${dl('Preț listă',PAID_PLANS.includes(m.plan)?(lp==null?'fără preț':ron(lp)+' / lună'):planPriceTxt(m.plan)||'—')}${dl('Preț special',sp!=null?`<b>${ron(sp)} / lună</b>${lp!=null?` <span class="muted">(în loc de ${ron(lp)})</span>`:''}`:'')}${dl('Acces până la',m.expires?fmt(m.expires):'')}</dl>
    ${err?`<div class="notice mustard plan-note">${icon('alert-triangle')}<div>${esc(err)} Folosește „Editează” ca să corectezi planul.</div></div>`:''}${days}</section>
   ${accessSection(m)}
+  ${famWixSec(m)}
   <section class="fs"><div class="fs-h"><h4>${icon('receipt')}Istoric plăți</h4>${pays.length?`<button class="link-btn" type="button" data-act="famPays" data-id="${esc(m.id)}">Toate plățile${icon('arrow-right')}</button>`:''}</div>${pays.length?`<ul class="list pay-list">${pays.slice(0,5).map(p=>{const [ic_,th]=payIcon(p);return `<li class="list-item"><span class="thumb thumb-sm ${th}">${icon(ic_)}</span><div class="li-body"><div class="li-title">${esc(payWhat(p))}</div><div class="li-meta">${fmt(p.date)}${p.method?' · '+esc(p.method):''}${p.discount>0||p.couponCode?' · '+esc(p.couponCode?p.couponCode+' ':'')+'−'+ron(p.discount||0):''}</div></div><div class="pay-amt"><b>${ron(p.amount)}</b></div></li>`}).join('')}</ul>${pays.length>5?`<p class="xs muted mt-3">Se afișează ultimele 5 din ${pays.length}.</p>`:''}`:'<p class="small muted">Nicio plată înregistrată încă.</p>'}</section>`;
  const foot=`<button class="btn danger sm fisa-del" type="button" data-act="delMember" data-id="${esc(m.id)}" aria-label="Șterge ${esc(m.parent)}">${icon('trash')}Șterge</button><button class="btn primary" type="button" data-act="editMember" data-id="${esc(m.id)}">${icon('edit')}Editează familia</button>`;
  return {title:m.parent,sub:badges,body,foot}}
@@ -2997,8 +3077,104 @@ function memberForm(m={}){
    if(e.target.name==='plan'){note='';if(e.target.value==='trial'&&prevPlan!=='trial')f.elements.expires.value=plusDays(7);prevPlan=e.target.value}
    refresh()});refresh()})}
 const r2=x=>Math.round(x*100)/100;
-// coduri de reducere de pe vechea platformă: procent și, unde e cazul, abonamentele la care se aplică
-const COUPONS={FIIDE10:{pct:100},ACCES10:{pct:100},AUGUST21:{pct:100},CLUB10:{pct:50,plans:['materiale']}};
+/* ============ cupoane (tabelul public.coupons) ============
+   Cupoanele stau în baza de date, în afara lui S: nu intră în TABLES / doSync / snapshot / backup.
+   loadCoupons() le citește la pornire, odată cu datele CRM; adminul le adaugă, editează, activează / dezactivează
+   din Plăți → Cupoane și fiecare modificare se scrie direct, un rând (saveCoupon / delCoupon).
+   Demo: exemplele de mai jos (codurile vechi din CRM + 2 exemple), păstrate doar în acest browser.
+   Bază de date fără tabel (fără migrarea 20261210185000_coupons_wix.sql): codurile vechi, doar citire.
+   Un cod care nu (mai) e cupon (ex. AUGUST21, CARTE1) rămâne doar text pe încasările vechi; nimic nu se schimbă la ele.
+   Când se aplică singur un cupon la o încasare (couponBlock): activ; data ÎNCASĂRII între starts_at și expires_at
+   (zile calendaristice, inclusiv); tipul încasării în scope (all / plans = abonamente / products = ebook-uri);
+   abonamentul în plans (gol = toate; dacă plans e gol și offer_ids nu, produsul abonamentului în offer_ids);
+   ebook-ul în offer_ids (gol = toate); sub limita totală, sub limita pe client și sub numărul de luni cu reducere.
+   Utilizări (limita totală): folosit = max(times_used, încasările din CRM cu acest cod). times_used e numărul de pe
+   Wix de la import și include deja comenzile Wix importate (care au și ele coupon_code), deci cele două nu se adună
+   (s-ar număra de două ori); încasările noi din CRM cresc numărul imediat ce îl depășesc pe cel din Wix.
+   Limita pe client și lunile cu reducere (discounted_cycles): încasările cu acest cod ale aceleiași familii
+   (memberId) sau, la cumpărătorii fără cont, ale aceluiași email. O încasare editată nu se numără pe ea însăși. */
+const CPN_COLS='id,code,name,discount_type,value,scope,plans,offer_ids,starts_at,expires_at,usage_limit,limit_per_customer,times_used,discounted_cycles,active,notes,wix_id,source,created_at';
+const CPN_KEY='romina_crm_cupoane_demo';
+let CPN={list:[],loaded:false,err:'',mode:'db'};
+const numN=v=>v===''||v==null||isNaN(+v)?null:+v;
+function normCoupon(r){
+ const arr=v=>Array.isArray(v)?v.map(String):[];
+ return {id:String(r.id??''),code:String(r.code??'').trim().toUpperCase(),name:String(r.name??''),discount_type:r.discount_type==='fixed'?'fixed':'percent',value:Number(r.value)||0,
+  scope:['plans','products'].includes(r.scope)?r.scope:'all',plans:arr(r.plans),offer_ids:arr(r.offer_ids),starts_at:r.starts_at||null,expires_at:r.expires_at||null,
+  usage_limit:numN(r.usage_limit),limit_per_customer:numN(r.limit_per_customer),times_used:Math.max(0,Number(r.times_used)||0),discounted_cycles:numN(r.discounted_cycles),
+  active:r.active!==false,notes:String(r.notes??''),wix_id:r.wix_id||null,source:r.source==='wix'?'wix':'crm',created_at:r.created_at||null}}
+// codurile din CRM de dinainte de tabelul coupons (procent, eventual doar la Materiale)
+function legacyCoupons(){
+ const C=(code,value,x={})=>normCoupon({id:'legacy-'+code.toLowerCase(),code,discount_type:'percent',value,scope:'all',active:true,source:'crm',notes:'cod vechi din CRM',...x});
+ return [C('ACCES10',100),C('AUGUST21',100),C('CLUB10',50,{scope:'plans',plans:['materiale']}),C('FIIDE10',100)]}
+function demoCouponsDefault(){
+ const ts=(n,h)=>new Date(plusDays(n)+'T'+h).toISOString();
+ return [...legacyCoupons().map(c=>({...c,id:'demo-'+c.code.toLowerCase(),notes:'exemplu: cod vechi din CRM'})),
+  normCoupon({id:'demo-ebook5',code:'EBOOK5',name:'5 lei la un ebook',discount_type:'fixed',value:5,scope:'products',limit_per_customer:1,active:true,source:'crm',notes:'exemplu'}),
+  normCoupon({id:'demo-vara20',code:'VARA20',name:'Reducere de vară',discount_type:'percent',value:20,scope:'plans',plans:['standard','family'],starts_at:ts(-170,'00:00:00'),expires_at:ts(-110,'23:59:59'),usage_limit:20,times_used:7,discounted_cycles:1,active:true,source:'wix',notes:'exemplu expirat'})]
+  .sort((a,b)=>a.code.localeCompare(b.code))}
+function demoCoupons(){
+ try{const l=JSON.parse(localStorage.getItem(CPN_KEY)||'null');if(Array.isArray(l))return l.map(normCoupon).filter(c=>c.id&&c.code)}catch{}
+ return demoCouponsDefault()}
+function saveDemoCoupons(){try{localStorage.setItem(CPN_KEY,JSON.stringify(CPN.list))}catch{}}
+async function loadCoupons(){
+ if(!CLOUD){CPN={list:demoCoupons(),loaded:true,err:'',mode:'demo'};return CPN}
+ try{let q=sb.from('coupons').select(CPN_COLS);if(q.order)q=q.order('code',{ascending:true});if(q.limit)q=q.limit(1000);
+  const {data,error}=await q;if(error)throw error;
+  CPN={list:(Array.isArray(data)?data:[]).map(normCoupon).filter(c=>c.id&&c.code),loaded:true,err:'',mode:'db'}}
+ catch(e){
+  // tabelul lipsește (migrarea nu e rulată): codurile vechi, doar citire; altă eroare: fără cupoane, cu mesaj
+  const code=String(e&&e.code||''),msg=String(e&&e.message||e);
+  const missing=code!=='42703'&&(/^(42P01|PGRST205)$/.test(code)||/relation .*does not exist|could not find the table/i.test(msg));
+  console.warn('Cupoanele nu s-au putut încărca:',msg);
+  CPN={list:missing?legacyCoupons():[],loaded:true,err:missing?'':msg,mode:missing?'legacy':'db'}}
+ return CPN}
+// data (zi calendaristică, ora locală) a unui timestamptz; '' dacă lipsește
+const dayOf=ts=>!ts?'':String(ts).length<=10?String(ts):iso(new Date(ts));
+const couponByCode=code=>{const k=String(code||'').trim().toUpperCase();return k&&CPN.list.find(c=>c.code===k)||null};
+const cpnPayCnt=(code,skip)=>S.payments.filter(p=>p.couponCode===code&&p.id!==skip).length;
+const couponUsed=(c,skip)=>Math.max(c.times_used,cpnPayCnt(c.code,skip));
+const custKey=(memberId,email)=>memberId?'m:'+memberId:String(email||'').trim()?'e:'+String(email).trim().toLowerCase():'';
+function custUses(c,ctx){const k=custKey(ctx.memberId,ctx.buyerEmail);if(!k)return 0;
+ return S.payments.filter(p=>p.couponCode===c.code&&p.id!==ctx.payId&&custKey(p.memberId,p.buyerEmail)===k).length}
+// starea unui cupon la o dată: on | soon | expired | full | off
+function couponState(c,d=iso(new Date())){
+ if(!c.active)return 'off';
+ if(c.expires_at&&d>dayOf(c.expires_at))return 'expired';
+ if(c.starts_at&&d<dayOf(c.starts_at))return 'soon';
+ if(c.usage_limit!=null&&couponUsed(c)>=c.usage_limit)return 'full';
+ return 'on'}
+const CPN_ST={on:['Activ','badge-activ'],soon:['Programat','b-blue'],expired:['Expirat','badge-expirat'],full:['Epuizat','badge-expira'],off:['Dezactivat','badge-fara']};
+const couponOff=c=>c.discount_type==='fixed'?'−'+lei(c.value):'−'+new Intl.NumberFormat('ro-RO').format(c.value)+'%';
+const cyclesTxt=n=>n===1?'doar prima lună':`primele ${n} luni`;
+function couponScope(c){
+ if(c.scope==='plans')return c.plans.length?'Abonamente: '+c.plans.map(planLabel).join(', '):c.offer_ids.length?'Abonamente: '+c.offer_ids.map(id=>{const p=S.products.find(x=>x.id===id);return p?p.name:'produs șters'}).join(', '):'Toate abonamentele';
+ if(c.scope==='products')return c.offer_ids.length?'Ebook-uri: '+c.offer_ids.map(id=>{const p=S.products.find(x=>x.id===id);return p?p.name:'produs șters'}).join(', '):'Toate ebook-urile';
+ return 'Abonamente și ebook-uri'}
+const couponDisc=(c,l)=>c.discount_type==='fixed'?r2(Math.min(c.value,l)):r2(l*c.value/100);
+// de ce NU se aplică singur cuponul la încasarea descrisă de ctx; '' = se aplică
+// ctx = {kind:'abonament'|'produs', plan, productId, date, memberId, buyerEmail, payId}
+function couponBlock(c,ctx){
+ const k=c.code,d=ctx.date||iso(new Date()),prod=ctx.kind==='produs';
+ if(!c.active)return `Codul ${k} e dezactivat; reducerea nu a fost aplicată.`;
+ if(c.starts_at&&d<dayOf(c.starts_at))return `Codul ${k} e valabil abia de pe ${fmt(dayOf(c.starts_at))}; reducerea nu a fost aplicată.`;
+ if(c.expires_at&&d>dayOf(c.expires_at))return `Codul ${k} a expirat pe ${fmt(dayOf(c.expires_at))}; reducerea nu a fost aplicată.`;
+ if(c.scope==='plans'&&prod)return `Codul ${k} se aplică doar la abonamente, nu la ebook-uri; reducerea nu a fost aplicată.`;
+ if(c.scope==='products'&&!prod)return `Codul ${k} se aplică doar la ebook-uri, nu la abonamente; reducerea nu a fost aplicată.`;
+ if(!prod&&c.plans.length&&!c.plans.includes(ctx.plan))return `Codul ${k} se aplică doar la abonamentul ${c.plans.map(planLabel).join(', ')}; reducerea nu a fost aplicată.`;
+ if(!prod&&!c.plans.length&&c.offer_ids.length&&!c.offer_ids.includes(planProduct(ctx.plan)?.id))return `Codul ${k} nu se aplică la abonamentul ${planLabel(ctx.plan)}; reducerea nu a fost aplicată.`;
+ if(prod&&c.offer_ids.length&&!c.offer_ids.includes(ctx.productId))return `Codul ${k} nu se aplică la acest ebook; reducerea nu a fost aplicată.`;
+ if(c.usage_limit!=null&&couponUsed(c,ctx.payId)>=c.usage_limit)return `Codul ${k} a ajuns la limita de ${nr(c.usage_limit,'utilizare','utilizări')}; reducerea nu a fost aplicată.`;
+ const u=custUses(c,ctx);
+ if(c.limit_per_customer!=null&&u>=c.limit_per_customer)return `${prod?'Cumpărătorul':'Familia'} a folosit deja codul ${k} (cel mult ${c.limit_per_customer} pe client); reducerea nu a fost aplicată.`;
+ if(!prod&&c.discounted_cycles!=null&&u>=c.discounted_cycles)return `Codul ${k} dă reducere doar ${c.discounted_cycles===1?'la prima lună':'la primele '+c.discounted_cycles+' luni'}, iar familia l-a folosit deja; reducerea nu a fost aplicată.`;
+ return ''}
+// textul de sub câmpul „Cod cupon”: cupoanele active acum
+function couponHint(){
+ const on=CPN.list.filter(c=>couponState(c)==='on');
+ const one=c=>`<b>${esc(c.code)}</b> (${esc(couponOff(c))}${c.scope==='plans'&&c.plans.length?', '+esc(c.plans.map(planLabel).join(', ')):c.scope==='plans'?', abonamente':c.scope==='products'?', ebook-uri':''})`;
+ const t=on.length?`Cupoane active, aplicate singure: ${on.slice(0,6).map(one).join(', ')}${on.length>6?` și încă ${on.length-6}`:''}.`:CPN.err?'Cupoanele nu s-au putut încărca acum.':'Niciun cupon activ acum.';
+ return `<p class="hint" style="margin:-6px 0 0">${t} Alt cod se salvează ca text, fără reducere. Cupoanele se gestionează în Plăți → Cupoane.</p>`}
 // reducerea unei încasări: din prețul de listă și suma încasată; 0 lei doar cu reducere sau cupon
 function discOf(list,amount,coupon){
  const a=Number(amount),l=list===''||list==null?null:Number(list),code=String(coupon||'').trim().toUpperCase();
@@ -3030,7 +3206,7 @@ function payForm(memberId,opt={}){
   {k:'plan',label:'Abonament',type:'select',opts:PAID_PLANS.map(k=>[k,pOpt(k)]),sec:'abonament'},
   {k:'listPrice',label:'Preț de listă (lei)',type:'number',min:0,step:'0.01'},
   {k:'couponCode',label:'Cod cupon (opțional)'},
-  {type:'html',full:1,html:'<p class="hint" style="margin:-6px 0 0">Coduri cunoscute, aplicate singure: FIIDE10, ACCES10, AUGUST21 (−100%) și CLUB10 (−50%, doar la Materiale). Alt cod se salvează ca text, fără reducere.</p>'},
+  {type:'html',full:1,html:couponHint()},
   {k:'discount',label:'Reducere (lei)',type:'number',min:0,step:'0.01'},
   {type:'html',html:'<span class="lbl">Reducere rapidă</span><div class="seg disc-quick" role="group" aria-label="Reducere rapidă"><button type="button" data-pct="50">50%</button><button type="button" data-pct="100">100%</button></div>'},
   {k:'amount',label:'Sumă încasată (lei)',type:'number',min:0,step:'0.01',req:1},
@@ -3085,16 +3261,21 @@ function payForm(memberId,opt={}){
   dc.addEventListener('input',()=>{clearNote();calc()});
   lp.addEventListener('input',()=>{mark(lp,false);clearNote();calc()});
   amt.addEventListener('input',()=>{mark(amt,false);const l=val(lp),a=val(amt);if(l!=null&&a!=null){dc.value=a<l?r2(l-a):0;clearNote()}});
-  // cod cunoscut: reducerea se aplică singură; pe abonamentul greșit sau cod necunoscut se avertizează
+  // cupon din tabelul coupons: reducerea se aplică singură dacă e valabil pentru această încasare (couponBlock);
+  // altfel (abonament greșit, expirat, limită atinsă...) sau la un cod necunoscut se avertizează, iar codul se salvează ca text
   let autoCode='';
-  const coupon=final=>{const code=E.couponCode.value.trim().toUpperCase(),c=COUPONS[code],l=val(lp);
-   const ok=c&&l!=null&&(!c.plans||(mode==='abonament'&&c.plans.includes(E.plan.value)));
-   if(ok){clearNote();dc.value=r2(l*c.pct/100);calc();autoCode=code;note.textContent=`Cod ${code}: reducere ${c.pct}% aplicată (${lei(r2(l*c.pct/100))}).`;note.hidden=false;return}
+  const coupon=final=>{const code=E.couponCode.value.trim().toUpperCase(),c=couponByCode(code),l=val(lp);
+   const m=mode==='abonament'?S.members.find(x=>x.id===E.memberId.value):E.buyer.value!=='__other'?S.members.find(x=>x.id===E.buyer.value):null;
+   const why=c&&l!=null?couponBlock(c,{kind:mode,plan:E.plan.value,productId:E.productId.value,date:E.date.value,memberId:m?m.id:'',buyerEmail:m?m.email:E.buyerEmail.value,payId:ed?ed.id:''}):'';
+   if(c&&l!=null&&!why){clearNote();const v=couponDisc(c,l);dc.value=v;calc();autoCode=code;
+    note.textContent=`Cod ${code}: reducere ${c.discount_type==='fixed'?'de '+lei(v):new Intl.NumberFormat('ro-RO').format(c.value)+'%'} aplicată${c.discount_type==='fixed'?'':` (${lei(v)})`}.${mode==='abonament'&&c.discounted_cycles?` Pe site, reducerea ține ${cyclesTxt(c.discounted_cycles)}.`:''}`;note.hidden=false;return}
    if(autoCode){autoCode='';dc.value=0;calc()}
-   if(c&&l!=null){note.textContent=`Codul ${code} se aplică doar la abonamentul Materiale; reducerea nu a fost aplicată.`;note.classList.add('warn');note.hidden=false}
+   if(c&&l!=null){note.textContent=why;note.classList.add('warn');note.hidden=false}
    else if(code&&final&&!c){note.textContent=`Cod necunoscut: ${code}. Se salvează ca text, fără reducere; folosește 50% / 100% dacă e cazul.`;note.classList.add('warn');note.hidden=false}
    else clearNote()};
   E.couponCode.addEventListener('input',()=>coupon(false));E.couponCode.addEventListener('change',()=>coupon(true));
+  // altă dată a încasării: un cupon aplicat singur se verifică din nou (poate fi expirat la data nouă)
+  E.date.addEventListener('change',()=>{if(autoCode)coupon(true)});
   f.querySelector('.disc-quick').addEventListener('click',e=>{const b=e.target.closest('[data-pct]');if(!b)return;const l=val(lp);
    if(l==null){note.textContent='Completează mai întâi prețul de listă.';note.hidden=false;return}
    clearNote();dc.value=r2(l*b.dataset.pct/100);calc()});
@@ -3345,9 +3526,10 @@ pages.payments=()=>{const t=curTab('payments');
   incasari:`<button class="btn" data-act="csvPay">${icon('download')}Exportă CSV</button><button class="btn primary" data-act="pay">${icon('plus')}Încasare nouă</button>`,
   abonamente:`<button class="btn primary" data-act="pay">${icon('plus')}Încasare nouă</button>`,
   produse:`<button class="btn primary" data-act="addProduct">${icon('plus')}Produs nou</button>`,
+  cupoane:CPN.mode==='legacy'?'':`<button class="btn primary" data-act="addCpn"${CPN.loaded&&!CPN.err?'':' disabled'}>${icon('plus')}Cupon nou</button>`,
   ajuta:`<button class="btn primary" data-act="addCamp">${icon('plus')}Campanie nouă</button>`}[t];
- const body=t==='produse'?paneProduse():t==='ajuta'?paneAjuta():t==='abonamente'?paneAbonamente():paneIncasari();
- return `${pageHead('Plăți',`Tot ce intră în comunitate, în ${month}`,acts)}${tabsBar('payments',{incasari:S.payments.length,abonamente:S.members.filter(isLive).length,produse:nBooks,ajuta:S.campaigns.length})}<section class="tabpane pay-pane">${body}</section>`};
+ const body=t==='produse'?paneProduse():t==='ajuta'?paneAjuta():t==='abonamente'?paneAbonamente():t==='cupoane'?paneCupoane():paneIncasari();
+ return `${pageHead('Plăți',`Tot ce intră în comunitate, în ${month}`,acts)}${tabsBar('payments',{incasari:S.payments.length,abonamente:S.members.filter(isLive).length,produse:nBooks,cupoane:CPN.list.filter(c=>couponState(c)==='on').length,ajuta:S.campaigns.length})}<section class="tabpane pay-pane${t==='cupoane'?' cpn-pane':''}">${body}</section>`};
 
 /* ---------- Încasări ---------- */
 function payWho(p){
@@ -3448,7 +3630,112 @@ const paneAbonamente=()=>{
   <section class="card card-flush pay-card pay-sec" aria-label="Toți abonații"><div class="card-head"><div><h3 class="card-title">Toate abonamentele</h3><div class="card-sub">Familiile cu abonament, în ordinea expirării</div></div></div>
    <div class="tbl-wrap"><table><thead><tr><th>Părinte</th><th>Abonament</th><th>Copii</th><th>Acces până la</th><th>Stare</th><th aria-label="Acțiuni"></th></tr></thead><tbody>${all.map(m=>{const st=status(m);return `<tr><td class="cell-main"><b>${esc(m.parent)}</b><small>${esc(m.email)}</small></td><td>${planBadge(m.plan)}${hasCustom(m)?`<small>preț special ${ron(m.customPrice)} / lună</small>`:''}</td><td>${esc(kidNames(m))||'—'}</td><td class="nowrap">${fmt(m.expires)}</td><td>${badge(st,STATUS_B[st])}</td><td class="t-actions"><div class="row-actions"><button class="btn sm" data-act="pay" data-id="${esc(m.id)}">${icon('plus')}Plată</button><button class="btn sm" data-act="editMember" data-id="${esc(m.id)}">Editează</button></div></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Niciun abonament.</td></tr>'}</tbody></table></div></section>`};
 
-/* ---------- Produse (ebook-uri) ---------- */
+/* ---------- Cupoane (tabelul coupons) ---------- */
+const CPN_F=[['toate','Toate'],['active','Active acum'],['inactive','Expirate sau oprite']];
+function cpnFiltered(){
+ const F=CPN_F.some(([k])=>k===ui.cpnF)?ui.cpnF:'toate',q=(ui.cpnq||'').trim().toLowerCase();
+ return CPN.list.filter(c=>(F==='toate'||(F==='active')===(couponState(c)==='on'))&&(!q||[c.code,c.name,c.notes,couponScope(c)].join(' ').toLowerCase().includes(q)))}
+function cpnRows(){
+ const ro=CPN.mode!=='db'&&CPN.mode!=='demo';
+ const rows=cpnFiltered().map(c=>{const st=couponState(c),[sl,sc]=CPN_ST[st],used=couponUsed(c),n=cpnPayCnt(c.code);
+  const valid=c.starts_at||c.expires_at?`${c.starts_at?'de la '+fmt(dayOf(c.starts_at)):''}${c.starts_at&&c.expires_at?'<br>':''}${c.expires_at?'până la '+fmt(dayOf(c.expires_at)):''}`:'fără limită de timp';
+  const lim=[c.usage_limit!=null?`limită ${c.usage_limit}`:'',c.limit_per_customer!=null?`max. ${c.limit_per_customer} / client`:''].filter(Boolean).join(' · ');
+  return `<tr${st==='on'?'':' class="off"'}><td class="cell-main"><b class="cpn-code">${esc(c.code)}</b><small>${esc(c.name||(c.source==='wix'?'importat din Wix':'creat în CRM'))}</small></td>
+   <td><b>${esc(couponOff(c))}</b>${c.discounted_cycles!=null&&c.scope!=='products'?`<small>${esc(cyclesTxt(c.discounted_cycles))}</small>`:''}</td>
+   <td>${esc(couponScope(c))}</td><td class="nowrap"><small>${valid}</small></td>
+   <td><div class="tdv">${n?`<button type="button" class="link-btn" data-act="cpnPays" data-v="${esc(c.code)}" title="Vezi încasările cu acest cod">${used}${c.usage_limit!=null?' / '+c.usage_limit:''}</button>`:`<b>${used}${c.usage_limit!=null?' / '+c.usage_limit:''}</b>`}<small>${nr(n,'încasare','încasări')} în CRM${c.times_used>n?` · ${c.times_used} pe Wix`:''}${lim?' · '+lim:''}</small></div></td>
+   <td>${badge(sl,sc)}</td>
+   <td class="t-actions">${ro?'':`<div class="row-actions"><button class="btn sm" data-act="editCpn" data-id="${esc(c.id)}">Editează</button><button class="btn sm" data-act="toggleCpn" data-id="${esc(c.id)}">${c.active?'Dezactivează':'Activează'}</button>${used?'':`<button class="btn sm btn-icon danger" data-act="delCpn" data-id="${esc(c.id)}" aria-label="Șterge cuponul ${esc(c.code)}" title="Șterge">${icon('trash')}</button>`}</div>`}</td></tr>`}).join('');
+ return rows||`<tr><td colspan="7" class="empty">${CPN.list.length?'Niciun cupon pentru filtrele alese.':'Niciun cupon încă. Adaugă primul cu „Cupon nou”.'}</td></tr>`}
+function refreshCpn(){const r=$('cprows');if(r)r.innerHTML=cpnRows()}
+function paneCupoane(){
+ if(!CPN.loaded)return emptyState('percent','Se încarcă cupoanele…','');
+ const L=CPN.list,F=CPN_F.some(([k])=>k===ui.cpnF)?ui.cpnF:'toate',on=L.filter(c=>couponState(c)==='on');
+ const withCode=S.payments.filter(p=>p.couponCode),discSum=withCode.reduce((a,p)=>a+(Number(p.discount)||0),0);
+ const hist=Object.values(withCode.filter(p=>!couponByCode(p.couponCode)).reduce((a,p)=>{const x=a[p.couponCode]||(a[p.couponCode]={code:p.couponCode,n:0,v:0,last:''});x.n++;x.v+=Number(p.discount)||0;if(String(p.date)>x.last)x.last=String(p.date);return a},{})).sort((a,b)=>b.n-a.n||a.code.localeCompare(b.code));
+ const cnt=k=>k==='toate'?L.length:L.filter(c=>(k==='active')===(couponState(c)==='on')).length;
+ const notes=[
+  CPN.mode==='demo'?`<div class="note">${icon('info')}<div>Mod demo: cupoane de exemplu (codurile vechi din CRM și două exemple). Modificările rămân doar în acest browser.</div></div>`:'',
+  CPN.mode==='legacy'?`<div class="notice mustard">${ic('alert-triangle')}<div class="small"><b>Tabelul de cupoane nu există încă în baza de date.</b> Până la rularea migrării <b>20261210185000_coupons_wix.sql</b>, CRM-ul folosește codurile vechi de mai jos, doar pentru citire.</div></div>`:'',
+  CPN.err?`<div class="notice danger">${ic('alert-triangle')}<div class="small"><b>Nu am putut încărca cupoanele acum.</b> Încasările merg normal, dar niciun cod nu se aplică singur. Reîncarcă pagina mai târziu.</div></div>`:''].join('');
+ return `${notes?`<div class="cpn-notes">${notes}</div>`:''}
+ <div class="grid kpis pay-kpis">
+  ${kpi({icon:'percent',label:'Cupoane active acum',value:on.length,sub:'din '+nr(L.length,'cupon','cupoane')})}
+  ${kpi({icon:'repeat',tone:'sage',label:'Utilizări',value:L.reduce((a,c)=>a+couponUsed(c),0),sub:'pe Wix și în CRM'})}
+  ${kpi({icon:'wallet',tone:'mustard',label:'Reduceri prin coduri',value:ron(r2(discSum)),sub:nr(withCode.length,'încasare cu cod','încasări cu cod')})}
+  ${kpi({icon:'history',tone:'beige',label:'Coduri doar în istoric',value:hist.length,sub:'nu mai sunt cupoane'})}</div>
+ <section class="card card-flush pay-card pay-sec" aria-label="Cupoane"><div class="card-head"><div><h3 class="card-title">Cupoane</h3><div class="card-sub">Un cupon valabil se aplică singur la „Încasare nouă”, după data încasării. Modificările de aici nu schimbă nimic pe Wix.</div></div></div>
+  <div class="cpn-tools"><div class="chips" role="group" aria-label="Filtru cupoane">${CPN_F.map(([k,l])=>`<button type="button" class="chip${F===k?' active':''}" aria-pressed="${F===k}" data-act="cpnF" data-v="${k}">${l} <span class="count-pill">${cnt(k)}</span></button>`).join('')}</div>
+   <label class="search-field">${ic('search')}<input class="input" type="search" id="cpq" aria-label="Caută cupoane" placeholder="Caută cod, nume…" value="${esc(ui.cpnq||'')}"></label></div>
+  <div class="tbl-wrap"><table class="cpn-table"><thead><tr><th>Cod</th><th>Reducere</th><th>Se aplică la</th><th>Valabilitate</th><th>Folosit</th><th>Stare</th><th aria-label="Acțiuni"></th></tr></thead><tbody id="cprows">${cpnRows()}</tbody></table></div></section>
+ ${hist.length?`<section class="card pay-sec" aria-label="Coduri din istoric"><div class="card-head"><div><h3 class="card-title">${ic('history')}Coduri din istoricul încasărilor</h3><div class="card-sub">Apar la încasări mai vechi, dar nu mai sunt cupoane (de exemplu au fost scoase de pe Wix). Încasările rămân exact cum au fost.</div></div></div>
+  <ul class="list cpn-hist">${hist.map(h=>`<li class="list-item"><span class="thumb thumb-sm beige">${icon('tag')}</span><div class="li-body"><div class="li-title cpn-code">${esc(h.code)}</div><div class="li-meta">${nr(h.n,'încasare','încasări')} · reduceri ${lei(r2(h.v))}${h.last?' · ultima pe '+fmt(h.last):''}</div></div><button type="button" class="btn sm" data-act="cpnPays" data-v="${esc(h.code)}">Vezi încasările</button></li>`).join('')}</ul></section>`:''}
+ <div class="notice mt-4">${ic('info')}<div class="small grow"><b>Cum se numără utilizările:</b> cel mai mare dintre numărul de pe Wix (de la import, include comenzile Wix) și încasările din CRM cu acest cod. Limita pe client și lunile cu reducere se socotesc pe familie (sau pe emailul cumpărătorului, la ebook-uri fără cont).</div></div>`}
+const cpnNewId=()=>'crm-'+Date.now().toString(36)+'-'+uid();
+// rândul scris în coupons: fără times_used / wix_id / source / created_at (rămân cum sunt în baza de date)
+const cpnRow=c=>({id:c.id,code:c.code,name:c.name,discount_type:c.discount_type,value:c.value,scope:c.scope,plans:c.plans,offer_ids:c.offer_ids,starts_at:c.starts_at,expires_at:c.expires_at,
+ usage_limit:c.usage_limit,limit_per_customer:c.limit_per_customer,discounted_cycles:c.discounted_cycles,active:c.active,notes:c.notes});
+async function saveCoupon(row){
+ const prev=CPN.list.find(c=>c.id===row.id),full=normCoupon({...(prev||{source:'crm',times_used:0}),...row});
+ if(CLOUD){
+  if(!sb||CPN.mode!=='db')return {error:'Cupoanele nu se pot salva acum.'};
+  const {error}=await sb.from('coupons').upsert(row);
+  if(error){console.error(error);return {error:error.code==='23505'?`Există deja un cupon cu codul ${row.code}.`:'Cuponul nu s-a salvat: '+(error.message||error)}}}
+ const i=CPN.list.findIndex(c=>c.id===row.id);if(i<0)CPN.list.push(full);else CPN.list[i]=full;
+ CPN.list.sort((a,b)=>a.code.localeCompare(b.code));
+ if(!CLOUD)saveDemoCoupons();
+ return {ok:true}}
+async function delCoupon(c){
+ if(CLOUD){if(!sb||CPN.mode!=='db')return {error:'Cupoanele nu se pot modifica acum.'};
+  const {error}=await sb.from('coupons').delete().in('id',[c.id]);if(error){console.error(error);return {error:'Cuponul nu s-a șters: '+(error.message||error)}}}
+ CPN.list=CPN.list.filter(x=>x.id!==c.id);if(!CLOUD)saveDemoCoupons();return {ok:true}}
+function couponForm(c){
+ if(CPN.mode==='legacy'||CPN.err){toast('⚠ Cupoanele nu se pot modifica până nu se încarcă din baza de date.');return}
+ const ed=c||null,x=ed||normCoupon({code:'',value:0,active:true});
+ const used=ed?cpnPayCnt(ed.code):0;
+ const books=S.products.filter(p=>p.kind==='ebook').sort((a,b)=>a.name.localeCompare(b.name,'ro'));
+ x.offer_ids.filter(id=>x.scope==='products'&&!books.some(b=>b.id===id)).forEach(id=>books.push({id,name:'produs șters'}));
+ modal(ed?'Editează cuponul':'Cupon nou',[
+  {k:'code',label:'Cod (majuscule)',req:1},{k:'name',label:'Nume (opțional)'},
+  {k:'discount_type',label:'Tip reducere',type:'select',opts:[['percent','Procent din preț (%)'],['fixed','Sumă fixă (lei)']]},
+  {k:'value',label:'Valoarea reducerii',type:'number',min:0,step:'0.01',req:1},
+  {k:'scope',label:'Se aplică la',type:'select',opts:[['all','Abonamente și ebook-uri'],['plans','Doar abonamente'],['products','Doar ebook-uri']],full:1},
+  {type:'html',full:1,sec:'plans',html:`<span class="lbl">Abonamentele</span><div class="cpn-checks">${PAID_PLANS.map(k=>`<label class="chk"><input type="checkbox" name="cp_plan" value="${k}"${x.plans.includes(k)?' checked':''}>${esc(PLANS[k])}</label>`).join('')}</div><p class="hint" style="margin:4px 0 0">Nimic bifat = toate abonamentele.</p>`},
+  {type:'html',full:1,sec:'products',html:`<span class="lbl">Ebook-urile</span><div class="cpn-checks col">${books.map(b=>`<label class="chk"><input type="checkbox" name="cp_book" value="${esc(b.id)}"${x.offer_ids.includes(b.id)?' checked':''}>${esc(b.name)}</label>`).join('')||'<span class="hint">Niciun ebook în CRM.</span>'}</div><p class="hint" style="margin:4px 0 0">Nimic bifat = toate ebook-urile.</p>`},
+  {k:'starts',label:'Valabil de la (opțional)',type:'date'},{k:'expires',label:'Valabil până la, inclusiv (opțional)',type:'date'},
+  {k:'usage_limit',label:'Limită totală de utilizări (gol = fără)',type:'number',min:1,step:'1'},{k:'limit_per_customer',label:'Limită pe client (gol = fără)',type:'number',min:1,step:'1'},
+  {k:'discounted_cycles',label:'Luni cu reducere la abonament (gol = toate)',type:'number',min:1,step:'1',sec:'cycles'},
+  {k:'active',label:'Stare',type:'select',opts:[['1','Activ'],['0','Dezactivat']]},
+  {k:'notes',label:'Note (opțional)',type:'textarea',full:1},
+  {type:'html',full:1,html:`${ed&&used?`<p class="hint" style="margin:0">Codul apare la ${nr(used,'încasare','încasări')}, așa că nu se mai poate schimba.</p>`:''}${ed&&ed.source==='wix'?'<p class="hint" style="margin:4px 0 0">Importat din Wix: modificările rămân în CRM, nu ajung pe Wix.</p>':''}<p class="hint warn cpn-err" role="alert" style="margin:4px 0 0" hidden></p>`}],
+  {code:x.code,name:x.name,discount_type:x.discount_type,value:ed?x.value:'',scope:x.scope,starts:dayOf(x.starts_at),expires:dayOf(x.expires_at),usage_limit:x.usage_limit??'',limit_per_customer:x.limit_per_customer??'',discounted_cycles:x.discounted_cycles??'',active:x.active?'1':'0',notes:x.notes},
+  (o,f)=>{
+   const h=f.querySelector('.cpn-err'),err=t=>{h.textContent=t;h.hidden=false;return false};
+   const code=String(o.code||'').trim().toUpperCase().replace(/\s+/g,'');
+   if(!/^[A-Z0-9][A-Z0-9_-]{1,39}$/.test(code))return err('Codul are 2–40 de caractere: litere fără diacritice, cifre, „-” sau „_”.');
+   if(CPN.list.some(y=>y.code===code&&y.id!==ed?.id))return err(`Există deja un cupon cu codul ${code}.`);
+   if(ed&&used&&code!==ed.code)return err(`Codul ${ed.code} apare la ${nr(used,'încasare','încasări')} și nu se mai poate schimba. Poți crea un cupon nou.`);
+   const value=numN(o.value);if(value==null||value<=0)return err('Valoarea reducerii trebuie să fie mai mare decât 0.');
+   const type=o.discount_type==='fixed'?'fixed':'percent';if(type==='percent'&&value>100)return err('Un procent poate fi cel mult 100%.');
+   for(const k of ['usage_limit','limit_per_customer','discounted_cycles']){const v=numN(o[k]);if(v!=null&&(!Number.isInteger(v)||v<1))return err('Limitele și lunile cu reducere sunt numere întregi de la 1 în sus (gol = fără limită).')}
+   if(o.starts&&o.expires&&o.starts>o.expires)return err('Data de început e după data de expirare.');
+   const scope=['plans','products'].includes(o.scope)?o.scope:'all';
+   const plans=scope==='plans'?[...f.querySelectorAll('[name=cp_plan]:checked')].map(i=>i.value).filter(k=>PAID_PLANS.includes(k)):[];
+   const offer_ids=scope==='plans'?plans.map(k=>planProduct(k)?.id).filter(Boolean):scope==='products'?[...f.querySelectorAll('[name=cp_book]:checked')].map(i=>i.value):[];
+   // aceeași zi ca înainte: timestamp-ul original rămâne (ex. ora exactă din Wix)
+   const ts=(d,old,end)=>!d?null:old&&dayOf(old)===d?old:new Date(d+(end?'T23:59:59.999':'T00:00:00')).toISOString();
+   const row={id:ed?ed.id:cpnNewId(),code,name:String(o.name||'').trim(),discount_type:type,value:r2(value),scope,plans,offer_ids,
+    starts_at:ts(o.starts,ed?.starts_at,false),expires_at:ts(o.expires,ed?.expires_at,true),usage_limit:numN(o.usage_limit),limit_per_customer:numN(o.limit_per_customer),
+    discounted_cycles:scope==='products'?null:numN(o.discounted_cycles),active:o.active!=='0',notes:String(o.notes||'').trim()};
+   const btn=f.querySelector('.modal-foot .primary,.modal-foot [type=submit]');if(btn)btn.disabled=true;h.hidden=true;
+   saveCoupon(row).then(r=>{if(btn)btn.disabled=false;if(r.error){err(r.error);return}
+    f.querySelector('[data-close]')?.click();commit(`${ed?'Cupon modificat':'Cupon nou'}: ${code} (${couponOff(row)})`)});
+   return false},'Salvează',f=>{
+   const E=f.elements,sync=()=>{const s=E.scope.value;f.querySelectorAll('[data-sec]').forEach(el=>{const show=el.dataset.sec==='cycles'?s!=='products':el.dataset.sec===s;el.hidden=!show;el.querySelectorAll('input,select').forEach(i=>i.disabled=!show)})};
+   E.scope.addEventListener('change',sync);sync();
+   if(ed&&used)E.code.readOnly=true;
+   E.code.addEventListener('input',()=>{const p=E.code.selectionStart;E.code.value=E.code.value.toUpperCase();try{E.code.setSelectionRange(p,p)}catch{}})})}
+
 const paneProduse=()=>{
  const sales=id=>S.payments.filter(p=>p.kind==='produs'&&p.productId===id);
  const all=S.payments.filter(p=>p.kind==='produs'),mon=all.filter(p=>thisMonth(p.date)),total=sumOf(all);
@@ -3693,6 +3980,7 @@ function matImport(){
    ${row(1,'image','Imagini','în biblioteca privată',cnt('IMAGE'))}
    ${row(1,'archive','PDF-uri și arhive','documente și fișiere atașate',cnt('DOCUMENT')+cnt('ARCHIVE'))}
    ${row(0,'mail','Campanii email',`în <button type="button" class="link-btn" data-act="go" data-v="messages">Mesaje</button>`,L.campaigns.length)}
+   ${row(0,'message-square','Comentarii de pe blog',`în <button type="button" class="link-btn" data-act="go" data-v="messages" data-tab="comentarii">Mesaje</button>`,WX.comments.length)}
   </ul>
   ${dup.length?`<div class="notice mustard">${icon('alert-circle')}<div><b>${nr(dup.length,'nume apare','nume apar')} de mai multe ori.</b> De exemplu „${esc(dup[0])}”.</div></div>`:''}
   ${L.err?`<div class="notice danger">${icon('alert-triangle')}<div>Unele date nu s-au putut citi acum. Restul CRM-ului funcționează normal.</div></div>`:''}</section>`}
@@ -3708,6 +3996,7 @@ function matDrawer(x){
  const d=drawer(x.title,`<div class="mat-thumb det-thumb tone-${tone}"><span class="mat-ico">${icon(ico)}</span>${big}</div>
   ${facts.length?`<div class="det-facts">${facts.map(([v,lb])=>`<div><b>${esc(v)}</b><span>${esc(lb)}</span></div>`).join('')}</div>`:''}
   <dl class="mat-dl">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${k==='Link'?`<a href="${isHttp(v)?esc(v):'#'}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>`:esc(v)}</dd></div>`).join('')}</dl>
+  ${x.src==='post'?(n=>n?`<p><button type="button" class="btn btn-sm" data-act="bcPost" data-id="${esc(p.id)}">${icon('message-square')}${nr(n,'comentariu','comentarii')} la acest articol</button></p>`:'')(WX.comments.filter(c=>c.post_id===p.id).length):''}
   <p class="hint">Materialul vine din Wix și aici e doar în citire. Accesul pe portal se stabilește în etapa următoare.</p>`,
   {sub:esc(x.kind),foot:`<button type="button" class="btn" data-drawer-close>Închide</button>${matOpenBtn(x,'btn btn-primary')}`});
  hydrateSigned(d)}
@@ -3720,20 +4009,137 @@ function hydrateSigned(root){
  signIO||=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){signIO.unobserve(e.target);load(e.target)}}),{rootMargin:'200px'});
  imgs.forEach(i=>signIO.observe(i))}
 
-pages.messages=()=>{const t=curTab('messages'),L=S.lib,T=today();
+pages.messages=()=>{const t=curTab('messages'),L=S.lib,T=today(),W=WX;
  const up7=S.sessions.filter(s=>{const d=parse(s.start);return d>=new Date()&&d<=addDays(T,7)}),toRemind=up7.filter(s=>!s.reminded).length;
  const renew=S.members.filter(m=>['expiră curând','expirat'].includes(status(m))).length;
  const sent=L.campaigns.filter(c=>!['DRAFT','SCHEDULED'].includes(c.status)).length;
  const lastC=L.campaigns.map(c=>String(c.updated_at||'').slice(0,10)).filter(Boolean).sort().pop();
- return `${pageHead('Mesaje','Campaniile email importate din Wix, textele pregătite pentru remindere și notificările recomandate',`<button class="btn" type="button" data-act="go" data-v="calendar">${icon('calendar')}Deschide calendarul</button>`)}
+ return `${pageHead('Mesaje','Campaniile email, mesajele din formularul de contact, comentariile de pe blog și contactele importate din Wix, plus textele pregătite pentru remindere',`<button class="btn" type="button" data-act="go" data-v="calendar">${icon('calendar')}Deschide calendarul</button>`)}
  <div class="grid g-4 msg-kpis">
   ${kpi({icon:'mail',label:'Campanii în arhivă',value:L.campaigns.length,sub:L.campaigns.length?`${nr(sent,'trimisă','trimise')}${lastC?' · ultima pe '+fmt(lastC):''}`:'se încarcă din Wix, doar citire'})}
   ${kpi({icon:'video',tone:'sage',label:'Remindere de trimis',value:toRemind,sub:`din ${nr(up7.length,'sesiune','sesiuni')} în următoarele 7 zile`})}
   ${kpi({icon:'refresh',tone:'beige',label:'Reînnoiri de anunțat',value:renew,sub:'abonamente care expiră în 14 zile sau au expirat'})}
   ${kpi({icon:'sparkles',tone:'mustard',label:'Părinți interesați de Mastermind',value:S.interest.length,sub:'lista de așteptare, pentru anunțuri'})}
  </div>
- <div class="notice mustard msg-note">${icon('info')}<div class="small"><b>Trimiterea automată: în curând.</b> Deocamdată CRM-ul nu trimite singur niciun mesaj și nu are inbox. Textele se copiază și se trimit manual, pe email sau pe WhatsApp.</div></div>
- ${tabsBar('messages',{campanii:L.campaigns.length,reguli:MSG_RULES().length})}${t==='sabloane'?paneSabloane():t==='reguli'?paneReguli():paneCampanii()}`};
+ <div class="notice mustard msg-note">${icon('info')}<div class="small"><b>Trimiterea automată: în curând.</b> Deocamdată CRM-ul nu trimite singur niciun mesaj. Textele se copiază și se trimit manual, pe email sau pe WhatsApp. Mesajele primite prin formularul vechi (Wix) sunt în „Formular de contact”, doar pentru citit.</div></div>
+ ${tabsBar('messages',{campanii:L.campaigns.length,formular:W.msgs.length,comentarii:W.comments.length,contacte:W.contacts.length,reguli:MSG_RULES().length})}${t==='sabloane'?paneSabloane():t==='reguli'?paneReguli():t==='formular'?paneFormular():t==='comentarii'?paneComentarii():t==='contacte'?paneContacte():paneCampanii()}`};
+/* ---------- Mesaje → Formular de contact / Comentarii blog / Contacte Wix (WX, importate din Wix) ---------- */
+const WX_PAGE=30;
+const wxName=x=>[x.first_name,x.last_name].map(v=>String(v??'').trim()).filter(Boolean).join(' ');
+const wxMember=id=>id?S.members.find(m=>m.id===id)||null:null;
+const wxWhen=s=>{if(!s)return '';const d=parse(String(s));return isNaN(d)?'':d.toLocaleString('ro-RO',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const wxDay=s=>{if(!s)return '';const d=parse(String(s));return isNaN(d)?'':fmt(iso(d))};
+const wxSnip=(t,n=120)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-2)+'…':t};
+const telHref=v=>'tel:'+String(v||'').replace(/[^\d+]/g,'');
+const wxDemoNote=()=>WX.demo?`<div class="note" style="margin-bottom:16px">${icon('info')}<div>Mod demo: exemple fictive. Cu baza de date conectată apar mesajele, comentariile și contactele importate din Wix.</div></div>`:'';
+const wxWait=(k,ico,what)=>WX.loaded?emptyState(ico,WX.bad.includes(k)?`Nu am putut încărca ${what}`:`Nu există ${what}`,WX.bad.includes(k)?'Datele importate din Wix nu au putut fi citite acum. Încearcă din nou mai târziu; restul CRM-ului funcționează normal.':'Când vor exista, apar aici automat.'):emptyState(ico,`Se încarcă ${what}…`,'');
+const wxChip=(act,cur,k,l,n)=>`<button type="button" class="chip${cur===k?' active':''}" aria-pressed="${cur===k}" data-act="${act}" data-v="${k}">${l} <span class="count-pill">${n}</span></button>`;
+const wxFoot=(k,shown,all,one,many)=>`<div class="wx-foot"><span role="status">Afișez ${shown} din ${nr(all,one,many)}</span>${all>shown?`<button type="button" class="btn sm" data-act="wxMore" data-v="${k}">${icon('chevron-down')}Arată mai multe</button>`:''}</div>`;
+const famBtn=m=>m?`<button type="button" class="link-btn" data-act="fisa" data-id="${esc(m.id)}">${icon('user')}Familia ${esc(m.parent)}</button>`:'';
+// --- formularul de contact (form_messages), doar citire
+const FM_ST={nou:['Nou','badge-terra'],citit:['Citit','badge-neutral'],rezolvat:['Rezolvat','badge-sage']};
+const fmF=()=>['toate','nou','citit','rezolvat'].includes(ui.fmF)?ui.fmF:'toate';
+function fmFiltered(){
+ const F=fmF(),q=(ui.fmq||'').trim().toLowerCase(),mm=ui.fmMember||'';
+ return WX.msgs.filter(x=>(F==='toate'||x.status===F)&&(!mm||x.member_id===mm)&&(!q||[wxName(x),x.email,x.phone,x.message,x.form_name,wxMember(x.member_id)?.parent].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>String(b.submitted_at||'').localeCompare(String(a.submitted_at||'')))}
+function fmItem(x){
+ const m=wxMember(x.member_id),[sl,sc]=FM_ST[x.status]||[String(x.status||'—'),'badge-neutral'],name=wxName(x)||(m?m.parent:'')||'Fără nume',when=wxWhen(x.submitted_at);
+ return `<article class="wx-item"><div class="wx-top"><span class="avatar avatar-sm ${avCls(x.email||name)}" aria-hidden="true">${esc(initials(name))}</span><div class="li-body"><div class="li-title">${esc(name)}</div><div class="li-meta">${esc(x.form_name||'Formular')}${when?' · '+esc(when):''}</div></div><div class="wx-badges">${badge(sl,sc)}${m?'':badge('fără familie în CRM','badge-outline')}</div></div>
+  <p class="wx-text">${esc(String(x.message||'').trim()||'(mesaj fără text)')}</p>
+  <div class="wx-meta">${x.email?`<a href="mailto:${esc(x.email)}">${icon('mail')}${esc(x.email)}</a>`:''}${x.phone?`<a href="${esc(telHref(x.phone))}">${icon('phone')}${esc(x.phone)}</a>`:''}${famBtn(m)}</div></article>`}
+function fmList(){
+ const all=fmFiltered(),sh=all.slice(0,ui.fmLim||WX_PAGE),q=(ui.fmq||'').trim();
+ if(!all.length)return `<div class="wx-list">${emptyState('inbox','Niciun mesaj pentru filtrele alese',q?`Nimic nu se potrivește cu „${esc(q)}”.`:'')}</div>`;
+ return `<div class="wx-list">${sh.map(fmItem).join('')}</div>${wxFoot('fm',sh.length,all.length,'mesaj','mesaje')}`}
+function paneFormular(){
+ const L=WX.msgs;if(!L.length)return `<section class="tabpane wx-pane">${wxDemoNote()}${wxWait('msgs','inbox','mesaje din formularul de contact')}</section>`;
+ const F=fmF(),cnt=k=>k==='toate'?L.length:L.filter(x=>x.status===k).length,mm=ui.fmMember?wxMember(ui.fmMember):null;
+ return `<section class="tabpane wx-pane">${wxDemoNote()}<div class="card card-flush"><div class="card-head"><div><h2 class="card-title">${icon('inbox')}Formular de contact</h2><div class="card-sub">Mesajele trimise prin formularul de pe site-ul vechi (Wix), importate în CRM. Aici le citești; răspunsul îl trimiți pe email sau la telefon.</div></div></div>
+  <div class="wx-tools"><div class="chips" role="group" aria-label="Stare mesaj">${[['toate','Toate'],['nou','Noi'],['citit','Citite'],['rezolvat','Rezolvate']].map(([k,l])=>wxChip('fmF',F,k,l,cnt(k))).join('')}</div>
+   <label class="search-field">${ic('search')}<input class="input" type="search" id="fmq" aria-label="Caută în mesaje" placeholder="Caută nume, email, text…" value="${esc(ui.fmq||'')}"></label></div>
+  ${ui.fmMember?`<div class="wx-tools"><p class="filter-note" style="margin:0">Doar mesajele familiei ${esc(mm?mm.parent:'(ștearsă din CRM)')} <button type="button" data-act="fmAll">Arată toate mesajele</button></p></div>`:''}
+  <div id="fmList">${fmList()}</div></div></section>`}
+// --- comentariile de pe blog (blog_comments): ascunde / arată din nou / șterge
+const BC_ST={PUBLISHED:['Publicat','badge-sage'],HIDDEN:['Ascuns în CRM','badge-neutral'],PENDING:['În așteptare','badge-mustard'],DELETED:['Șters pe Wix','badge-expirat']};
+const BC_BUSY=new Set();
+const bcF=()=>['toate','vizibile','ascunse'].includes(ui.bcF)?ui.bcF:'toate';
+const bcPostOf=c=>c.post_id?S.lib.posts.find(p=>p.id===c.post_id)||null:null;
+function bcAuthor(c){const a=String(c.author_name||'').trim();if(a)return a;const m=wxMember(c.member_id);if(m)return m.parent;
+ const k=c.contact_id&&WX.contacts.find(x=>x.id===c.contact_id);return k&&wxName(k)||'Vizitator'}
+function bcFiltered(){
+ const F=bcF(),q=(ui.bcq||'').trim().toLowerCase(),post=ui.bcPost||'';
+ return WX.comments.filter(c=>(F==='toate'||(F==='ascunse')===(c.status==='HIDDEN'))&&(!post||c.post_id===post)&&(!q||[bcAuthor(c),c.message,bcPostOf(c)?.title].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))}
+function bcItem(c){
+ const [sl,sc]=BC_ST[c.status]||[String(c.status||'—'),'badge-neutral'],m=wxMember(c.member_id),a=bcAuthor(c),hid=c.status==='HIDDEN',busy=BC_BUSY.has(c.id),post=bcPostOf(c),when=wxWhen(c.created_at);
+ const r=Math.max(0,Math.min(5,Math.round(+c.rating||0))),likes=Math.max(0,Math.round(+c.likes||0));
+ return `<article class="wx-item${hid?' is-off':''}"><div class="wx-top"><span class="avatar avatar-sm ${avCls(a)}" aria-hidden="true">${esc(initials(a))}</span><div class="li-body"><div class="li-title">${esc(a)}</div><div class="li-meta">${c.parent_wix_id?'Răspuns la un comentariu':'Comentariu'}${when?' · '+esc(when):''}</div></div><div class="wx-badges">${badge(sl,sc)}${r?`<span class="wx-stars" role="img" aria-label="${r} din 5 stele">${'★'.repeat(r)}${'☆'.repeat(5-r)}</span>`:''}</div></div>
+  <p class="wx-text">${esc(String(c.message||'').trim()||'(comentariu fără text)')}</p>
+  <div class="wx-meta"><span>${icon('file-text')}${post?`<button type="button" class="link-btn" data-act="matOpen" data-id="${esc('p:'+post.id)}">${esc(post.title||'Articol fără titlu')}</button>`:c.post_id?'Articol care nu e în CRM':'Articol necunoscut'}</span>${likes?`<span>${icon('heart')}${nr(likes,'apreciere','aprecieri')}</span>`:''}${famBtn(m)}</div>
+  <div class="wx-acts"><button type="button" class="btn sm" data-act="bcHide" data-id="${esc(c.id)}"${busy?' disabled':''}>${icon(hid?'eye':'eye-off')}${hid?'Arată din nou':'Ascunde'}</button><button type="button" class="btn sm danger" data-act="bcDel" data-id="${esc(c.id)}"${busy?' disabled':''}>${icon('trash')}Șterge</button></div></article>`}
+function bcList(){
+ const all=bcFiltered(),sh=all.slice(0,ui.bcLim||WX_PAGE),q=(ui.bcq||'').trim();
+ if(!all.length)return `<div class="wx-list">${emptyState('message-square','Niciun comentariu pentru filtrele alese',q?`Nimic nu se potrivește cu „${esc(q)}”.`:'')}</div>`;
+ return `<div class="wx-list">${sh.map(bcItem).join('')}</div>${wxFoot('bc',sh.length,all.length,'comentariu','comentarii')}`}
+function paneComentarii(){
+ const L=WX.comments;if(!L.length)return `<section class="tabpane wx-pane">${wxDemoNote()}${wxWait('comments','message-square','comentarii de pe blog')}</section>`;
+ const F=bcF(),hidN=L.filter(c=>c.status==='HIDDEN').length,cnt={toate:L.length,vizibile:L.length-hidN,ascunse:hidN};
+ const post=ui.bcPost?S.lib.posts.find(p=>p.id===ui.bcPost):null;
+ return `<section class="tabpane wx-pane">${wxDemoNote()}<div class="card card-flush"><div class="card-head"><div><h2 class="card-title">${icon('message-square')}Comentarii de pe blog</h2><div class="card-sub">Comentariile lăsate la articolele de pe blogul vechi (Wix). „Ascunde” și „Șterge” se fac doar în CRM; pe Wix comentariul rămâne cum e.</div></div></div>
+  <div class="wx-tools"><div class="chips" role="group" aria-label="Vizibilitate">${[['toate','Toate'],['vizibile','Vizibile'],['ascunse','Ascunse']].map(([k,l])=>wxChip('bcF',F,k,l,cnt[k])).join('')}</div>
+   <label class="search-field">${ic('search')}<input class="input" type="search" id="bcq" aria-label="Caută în comentarii" placeholder="Caută autor, text, articol…" value="${esc(ui.bcq||'')}"></label></div>
+  ${ui.bcPost?`<div class="wx-tools"><p class="filter-note" style="margin:0">Doar comentariile la „${esc(post?post.title:'articolul ales')}” <button type="button" data-act="bcAll">Arată toate comentariile</button></p></div>`:''}
+  <div id="bcList">${bcList()}</div></div></section>`}
+async function wxCommentSet(id,status){
+ const c=WX.comments.find(x=>x.id===id);if(!c||BC_BUSY.has(id))return;
+ BC_BUSY.add(id);refreshWx('bc');let err=null;
+ if(CLOUD){try{const {error}=await sb.from('blog_comments').update({status}).eq('id',id);if(error)err=error}catch(e){err=e}}
+ BC_BUSY.delete(id);
+ if(err){console.error(err);toast('⚠ Comentariul nu s-a modificat: '+(err.message||err));refreshWx('bc');return}
+ c.status=status;commit(`Comentariu ${status==='HIDDEN'?'ascuns':'afișat din nou'}: ${bcAuthor(c)}`)}
+async function wxCommentDel(id){
+ const c=WX.comments.find(x=>x.id===id);if(!c||BC_BUSY.has(id))return;
+ if(!confirm(`Ștergi comentariul lui ${bcAuthor(c)}? Se șterge din CRM și nu poate fi recuperat.`))return;
+ BC_BUSY.add(id);refreshWx('bc');let err=null;
+ if(CLOUD){try{const {error}=await sb.from('blog_comments').delete().in('id',[id]);if(error)err=error}catch(e){err=e}}
+ BC_BUSY.delete(id);
+ if(err){console.error(err);toast('⚠ Comentariul nu s-a șters: '+(err.message||err));refreshWx('bc');return}
+ WX.comments=WX.comments.filter(x=>x.id!==id);commit(`Comentariu șters: ${bcAuthor(c)}`)}
+// --- contactele Wix (wix_contacts), doar citire; implicit cele fără familie în CRM
+const WC_SRC={WIX_SITE_MEMBERS:'Cont pe site',WIX_FORMS:'Formular',WIX_STORES:'Magazin',WIX_APP:'Aplicație Wix'};
+const WC_SUB={SUBSCRIBED:['abonat la emailuri','badge-sage'],UNSUBSCRIBED:['dezabonat','badge-neutral'],NOT_SET:['fără acord','badge-outline']};
+const WC_PAGE=50;
+const wcF=()=>['toate','fara','cu'].includes(ui.wcF)?ui.wcF:WX.contacts.some(c=>!wxMember(c.member_id))?'fara':'toate';
+function wcFiltered(){
+ const F=wcF(),q=(ui.wcq||'').trim().toLowerCase();
+ return WX.contacts.filter(c=>{const m=wxMember(c.member_id);return (F==='toate'||(F==='cu')===!!m)&&(!q||[wxName(c),c.email,c.phone,m?.parent,WC_SRC[c.source_type]].join(' ').toLowerCase().includes(q))})
+  .sort((a,b)=>String(b.last_activity_at||b.created_at||'').localeCompare(String(a.last_activity_at||a.created_at||'')))}
+function wcRows(){
+ const all=wcFiltered(),sh=all.slice(0,ui.wcLim||WC_PAGE);
+ const rows=sh.map(c=>{const m=wxMember(c.member_id),[bl,bc]=WC_SUB[c.email_subscription]||[c.email_subscription?String(c.email_subscription).toLowerCase():'—','badge-outline'];
+  return `<tr><td class="cell-main"><b>${esc(wxName(c)||'Fără nume')}</b><small>${c.email?esc(c.email):'fără email'}</small></td><td class="nowrap">${c.phone?`<a href="${esc(telHref(c.phone))}">${esc(c.phone)}</a>`:'—'}</td><td>${esc(WC_SRC[c.source_type]||String(c.source_type||'—').toLowerCase())}</td><td>${badge(bl,bc)}</td>
+   <td class="nowrap"><div class="tdv">${esc(wxDay(c.created_at)||'—')}${c.last_activity_at?`<small>activ ${esc(wxDay(c.last_activity_at))}</small>`:''}</div></td><td>${m?famBtn(m):badge('fără familie','badge-mustard')}</td></tr>`}).join('');
+ return {rows:rows||`<tr><td colspan="6" class="empty">Niciun contact pentru filtrele alese.</td></tr>`,foot:all.length?wxFoot('wc',sh.length,all.length,'contact','contacte'):''}}
+function paneContacte(){
+ const L=WX.contacts;if(!L.length)return `<section class="tabpane wx-pane">${wxDemoNote()}${wxWait('contacts','users','contacte importate din Wix')}</section>`;
+ const F=wcF(),un=L.filter(c=>!wxMember(c.member_id)).length,cnt={fara:un,cu:L.length-un,toate:L.length},r=wcRows();
+ return `<section class="tabpane wx-pane">${wxDemoNote()}${un?`<div class="notice mustard" style="margin-bottom:16px">${ic('user-x')}<div class="small"><b>${nr(un,'contact nu e legat','contacte nu sunt legate')} de nicio familie din CRM.</b> Sunt oameni care au scris pe formular, au cumpărat din magazin sau au cont pe site, dar nu apar în Participanți.</div></div>`:''}
+  <div class="card card-flush"><div class="card-head"><div><h2 class="card-title">${icon('users')}Contacte Wix</h2><div class="card-sub">Toate contactele importate de pe site-ul vechi, doar pentru citit. Legătura cu familia vine din import.</div></div></div>
+  <div class="wx-tools"><div class="chips" role="group" aria-label="Legătura cu familia">${[['fara','Fără familie'],['cu','Legate de o familie'],['toate','Toate']].map(([k,l])=>wxChip('wcF',F,k,l,cnt[k])).join('')}</div>
+   <label class="search-field">${ic('search')}<input class="input" type="search" id="wcq" aria-label="Caută contacte" placeholder="Caută nume, email, telefon…" value="${esc(ui.wcq||'')}"></label></div>
+  <div class="tbl-wrap"><table class="wc-table"><thead><tr><th>Contact</th><th>Telefon</th><th>Sursă</th><th>Emailuri</th><th>Creat</th><th>Familie în CRM</th></tr></thead><tbody id="wcrows">${r.rows}</tbody></table></div><div id="wcfoot">${r.foot}</div></div></section>`}
+function refreshWx(k){
+ if(k==='fm'){const el=$('fmList');if(el)el.innerHTML=fmList()}
+ if(k==='bc'){const el=$('bcList');if(el)el.innerHTML=bcList()}
+ if(k==='wc'){const r=wcRows(),b=$('wcrows'),f=$('wcfoot');if(b)b.innerHTML=r.rows;if(f)f.innerHTML=r.foot}}
+// fișa familiei: ce a trimis familia pe site-ul vechi (formular, comentarii)
+function famWixSec(m){
+ const fm=WX.msgs.filter(x=>x.member_id===m.id).sort((a,b)=>String(b.submitted_at||'').localeCompare(String(a.submitted_at||''))),bc=WX.comments.filter(c=>c.member_id===m.id);
+ if(!fm.length&&!bc.length)return '';
+ const last=fm[0],when=last?wxWhen(last.submitted_at):'';
+ return `<section class="fs" id="famWix"><div class="fs-h"><h4>${icon('message-square')}De pe site-ul vechi</h4>${fm.length?`<button class="link-btn" type="button" data-act="famMsgs" data-id="${esc(m.id)}">${nr(fm.length,'mesaj','mesaje')} din formular${icon('arrow-right')}</button>`:''}</div>
+  ${last?`<p class="small muted">Ultimul mesaj${when?', '+esc(when):''}: „${esc(wxSnip(last.message))}”</p>`:''}${bc.length?`<p class="small muted mt-2">${nr(bc.length,'comentariu','comentarii')} pe blog. <button class="link-btn" type="button" data-act="go" data-v="messages" data-tab="comentarii">Vezi comentariile</button></p>`:''}</section>`}
 const CAMP_ST={ACTIVE:['Publicată','badge-activ',2],PUBLISHED:['Publicată','badge-activ',2],DRAFT:['Ciornă','badge-neutral',1],SCHEDULED:['Programată','badge-mustard badge-dot',1],ARCHIVED:['Arhivată','badge-outline',2]};
 const campSt=c=>CAMP_ST[c.status]||[String(c.status||'—').toLowerCase(),'badge-neutral',2];
 const campF=c=>c.status==='DRAFT'?'ciorna':c.status==='SCHEDULED'?'programata':'publicata';
@@ -3939,7 +4345,7 @@ pages.settings=()=>{
     <div class="plan-extra">
      <div class="mini-box"><span class="lbl">${icon('hand-heart')}Ajută un copil să participe</span><span class="small muted">Plafon: <b>maximum 1.000 lei per copil</b>. ${nr(campOn,'campanie activă','campanii active')}.</span><button type="button" class="link-arrow" data-act="go" data-v="payments" data-tab="ajuta">Vezi campaniile${icon('arrow-right')}</button></div>
      <div class="mini-box"><span class="lbl">${icon('book')}E-book-uri și produse</span><span class="small muted">${nr(books.length,'e-book','e-book-uri')}${bp.length?`, între ${ron(Math.min(...bp))} și ${ron(Math.max(...bp))}`:''}. Se pot cumpăra și fără cont.</span><button type="button" class="link-arrow" data-act="go" data-v="payments" data-tab="produse">Editează prețurile${icon('arrow-right')}</button></div>
-     <div class="mini-box"><span class="lbl">${icon('percent')}Reduceri și cupoane</span><span class="small muted">${discN?`${nr(discN,'încasare cu reducere','încasări cu reducere')}, ${nr(codes,'cod folosit','coduri folosite')}.`:'Nicio reducere acordată încă.'} Reducerea se pune la fiecare încasare.</span><button type="button" class="link-arrow" data-act="go" data-v="reports">Vezi în Rapoarte${icon('arrow-right')}</button></div>
+     <div class="mini-box"><span class="lbl">${icon('percent')}Reduceri și cupoane</span><span class="small muted">${discN?`${nr(discN,'încasare cu reducere','încasări cu reducere')}, ${nr(codes,'cod folosit','coduri folosite')}.`:'Nicio reducere acordată încă.'} ${nr(CPN.list.filter(c=>couponState(c)==='on').length,'cupon activ','cupoane active')}.</span><button type="button" class="link-arrow" data-act="go" data-v="payments" data-tab="cupoane">Vezi cupoanele${icon('arrow-right')}</button></div>
     </div></section>
    <section class="card card-lg set-sec" id="set-backup">${setHead('archive','beige','Backup','Toate datele CRM-ului într-un fișier JSON, pe care îl poți păstra sau încărca la loc.')}
     <div class="chips set-counts">${counts.map(([n,o,m])=>`<span class="chip">${nr(n,o,m)}</span>`).join('')}</div>
@@ -4033,7 +4439,11 @@ $app.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;refr
  if(e.target.id==='pq'){ui.payq=e.target.value;ui.payLimit=PAY_PAGE;refreshPays()}
  if(e.target.id==='lq'){ui.onq=e.target.value;applyOnline()}
  if(e.target.id==='gdq'){ui.gq=e.target.value;applyGroups()}
- if(e.target.id==='mq'){ui.matq=e.target.value;ui.matLimit=MAT_PAGE;refreshMat()}});
+ if(e.target.id==='mq'){ui.matq=e.target.value;ui.matLimit=MAT_PAGE;refreshMat()}
+ if(e.target.id==='cpq'){ui.cpnq=e.target.value;refreshCpn()}
+ if(e.target.id==='fmq'){ui.fmq=e.target.value;ui.fmLim=WX_PAGE;refreshWx('fm')}
+ if(e.target.id==='bcq'){ui.bcq=e.target.value;ui.bcLim=WX_PAGE;refreshWx('bc')}
+ if(e.target.id==='wcq'){ui.wcq=e.target.value;ui.wcLim=WC_PAGE;refreshWx('wc')}});
 $app.addEventListener('change',e=>{
  if(e.target.id==='fg'){ui.group=e.target.value;refreshMembers()}
  if(e.target.id==='fp'){ui.prog=e.target.value;refreshMembers()}
@@ -4100,6 +4510,29 @@ const A={
  accCopyText:d=>{const r=(ACCESS[d.id]||{}).res;if(r)copy(accessText(r),'Textul pentru părinte a fost copiat.')},
  accHide:d=>{const a=ACCESS[d.id];if(a){a.res=null;refreshFisa()}},
  fisa:d=>openFisa(d.id),
+ // cupoane (Plăți → Cupoane)
+ addCpn:()=>couponForm(),
+ editCpn:d=>{const c=CPN.list.find(x=>x.id===d.id);if(c)couponForm(c)},
+ toggleCpn:async d=>{const c=CPN.list.find(x=>x.id===d.id);if(!c||c._busy)return;
+  if(CPN.mode!=='db'&&CPN.mode!=='demo'||CPN.err){toast('⚠ Cupoanele nu se pot modifica acum.');return}
+  c._busy=1;const r=await saveCoupon({...cpnRow(c),active:!c.active});c._busy=0;
+  if(r.error){toast('⚠ '+r.error);return}commit(`Cupon ${c.active?'dezactivat':'activat'}: ${c.code}`)},
+ delCpn:d=>{const c=CPN.list.find(x=>x.id===d.id);if(!c)return;
+  if(couponUsed(c)){toast(`Codul ${c.code} a fost folosit și nu se poate șterge. Îl poți dezactiva.`);return}
+  confirmBox(`Ștergi cuponul ${c.code}? Nu a fost folosit niciodată. Acțiunea nu poate fi anulată.`,async()=>{const r=await delCoupon(c);if(r.error){toast('⚠ '+r.error);return}commit('Cupon șters: '+c.code)})},
+ cpnF:d=>{ui.cpnF=d.v;render()},
+ cpnPays:d=>{closeDrawer();goTo('payments','incasari');ui.payq=d.v||'';ui.payType='toate';ui.payMeth='toate';ui.payLimit=PAY_PAGE;render();window.scrollTo(0,0)},
+ // mesaje, comentarii și contacte importate din Wix (Mesaje)
+ fmF:d=>{ui.fmF=d.v;ui.fmLim=WX_PAGE;render()},
+ fmAll:()=>{ui.fmMember='';render()},
+ famMsgs:d=>{closeDrawer();goTo('messages','formular');ui.fmMember=d.id;ui.fmF='toate';ui.fmq='';ui.fmLim=WX_PAGE;render();window.scrollTo(0,0)},
+ bcF:d=>{ui.bcF=d.v;ui.bcLim=WX_PAGE;render()},
+ bcAll:()=>{ui.bcPost='';render()},
+ bcPost:d=>{closeDrawer();goTo('messages','comentarii');ui.bcPost=d.id;ui.bcF='toate';ui.bcq='';ui.bcLim=WX_PAGE;render();window.scrollTo(0,0)},
+ bcHide:d=>{const c=WX.comments.find(x=>x.id===d.id);if(c)wxCommentSet(c.id,c.status==='HIDDEN'?'PUBLISHED':'HIDDEN')},
+ bcDel:d=>wxCommentDel(d.id),
+ wcF:d=>{ui.wcF=d.v;ui.wcLim=WC_PAGE;render()},
+ wxMore:d=>{const k=d.v;if(k==='wc')ui.wcLim=(ui.wcLim||WC_PAGE)+WC_PAGE;else ui[k+'Lim']=(ui[k+'Lim']||WX_PAGE)+WX_PAGE;refreshWx(k)},
  mst:d=>{ui.status=d.v;refreshMembers()},
  famPays:d=>{const m=S.members.find(x=>x.id===d.id);closeDrawer();goTo('payments','incasari');ui.payq=m?m.parent:'';ui.payType='toate';ui.payMeth='toate';ui.payLimit=PAY_PAGE;render();window.scrollTo(0,0)},
  pay:d=>payForm(d.id),
@@ -4183,7 +4616,7 @@ const A={
  delCamp:d=>confirmBox('Ștergi campania și donațiile ei?',()=>{S.campaigns=S.campaigns.filter(c=>c.id!==d.id);commit('Campanie ștearsă')}),
  export:()=>dl('crm-romina-backup-'+iso(new Date())+'.json',JSON.stringify(S,null,1),'application/json'),
  import:()=>$('file').click(),
- reset:()=>{if(CLOUD)return;confirmBox('Resetezi tot și încarci datele demo? Datele curente se pierd.',()=>{S=seed();commit()})},
+ reset:()=>{if(CLOUD)return;confirmBox('Resetezi tot și încarci datele demo? Datele curente se pierd.',()=>{S=seed();WX=wxDemo();CPN={list:demoCouponsDefault(),loaded:true,err:'',mode:'demo'};saveDemoCoupons();commit()})},
  logout:async()=>{if(pending&&!confirm('Încă se salvează. Ieși oricum?'))return;await sb.auth.signOut();location.reload()}};
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.tagName==='INPUT')return;if(t.matches('.mat-card')&&e.target.closest('a[href]'))return;A[t.dataset.act]?.(t.dataset)});
@@ -4257,9 +4690,11 @@ async function boot(fromSession){
    if(isParent){showMessage(`<h2>Te ducem în portal…</h2><p>Contul tău e de părinte, nu de administrator. Dacă nu se deschide singur, apasă butonul.</p><div class="pill-row"><a class="btn primary" href="portal.html">${icon('arrow-right')}Deschide portalul</a><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button></div>`);location.replace('portal.html');return}
    showMessage(`<h2>Fără acces</h2><p>Contul acesta nu e în lista de administratori ai CRM-ului.</p><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button>`);return}
   try{const {data}=await sb.auth.getSession();ADMIN_EMAIL=data?.session?.user?.email||''}catch{}
-  await cloudLoad();render();
-  // conținutul importat (doar citire) vine separat; paginile care îl folosesc se redesenează când sosește
-  loadLib().then(()=>{if(['courses','library','messages','settings'].includes(view)&&!$('shell').hidden&&!($app.contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()})}
+  // cupoanele (tabelul coupons) vin odată cu datele CRM: încasările le folosesc imediat; loadCoupons nu aruncă erori
+  await Promise.all([cloudLoad(),loadCoupons()]);render();
+  // conținutul importat (doar citire) și oamenii din Wix (mesaje, contacte, comentarii) vin separat;
+  // paginile care îi folosesc se redesenează când sosesc
+  Promise.all([loadLib(),loadWix()]).then(()=>{if(['courses','library','messages','settings'].includes(view)&&!$('shell').hidden&&!($app.contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render();refreshFisa()})}
  catch(e){console.error(e);
   if(e.schema){showMessage(`<h2>Baza de date nu e actualizată</h2><p>Versiunea aceasta a CRM-ului are nevoie de migrarea <b>20261210090000_plans_children_products.sql</b> (abonamente, mai mulți copii, ebook-uri).</p><p>Rulează-o în Supabase → SQL Editor, apoi reîncarcă pagina. Până atunci CRM-ul nu se deschide, ca să nu se piardă modificări.</p><div class="pill-row"><button class="btn" onclick="location.reload()">${icon('refresh')}Reîncarcă</button><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button></div>`);return}
   showMessage(`<h2>Nu am putut încărca datele</h2><p>${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">${icon('refresh')}Încearcă din nou</button>`)}}
@@ -4268,7 +4703,7 @@ async function start(){
  if(!CLOUD){
   try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch{}
   if(!S)S=seed();
-  LIB=demoLib();
+  LIB=demoLib();WX=wxDemo();loadCoupons();
   render();return}
  if(!sb){showMessage('<h2>Fără conexiune</h2><p>Nu s-a putut încărca biblioteca Supabase. Verifică internetul și reîncarcă pagina.</p>');return}
  sb.auth.onAuthStateChange(async ev=>{if(ev==='PASSWORD_RECOVERY'){

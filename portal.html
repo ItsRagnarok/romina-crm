@@ -980,6 +980,14 @@ button { cursor: pointer; }
 .portal-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
 .portal-main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 48px; min-width: 0; }
 .portal-main:focus { outline: none; }
+/* linkuri legale discrete: subsolul portalului și ecranele de autentificare */
+.legal-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 13px; line-height: 1.5; color: var(--faint); }
+.legal-links a { color: var(--muted); font-weight: 600; }
+.legal-links a:hover { color: var(--terra-ink); text-decoration: underline; text-underline-offset: 3px; }
+.portal-foot { max-width: 1240px; margin: 0 auto; padding: 0 24px 28px; }
+.portal-foot .legal-links { border-top: 1px solid var(--line); padding-top: 16px; }
+.auth-form .af-legal { justify-content: flex-start; margin-top: 22px; }
+@media (max-width: 480px) { .legal-links > span[aria-hidden] { display: none; } .legal-links { column-gap: 16px; } }
 body.has-tabbar { --sticky-top: 88px; }
 .demo-strip { background: var(--mustard-pal); color: var(--mustard-ink); font-size: 13px; font-weight: 700; text-align: center; padding: 6px 16px; line-height: 1.35; }
 .demo-strip .pc-icon { width: 15px; height: 15px; vertical-align: -3px; margin-right: 4px; }
@@ -1006,7 +1014,8 @@ body.has-tabbar { --sticky-top: 88px; }
   .portal-link.active { background: var(--beige-pal); color: var(--terra-ink); }
   .portal-link .lbl { overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
   .portal-right .user-name { display: none; }
-  .portal-main { padding: 20px 16px 110px; }
+  .portal-main { padding: 20px 16px 24px; }
+  .portal-foot { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
   body.has-tabbar { --sticky-top: 76px; }
 }
 @media (max-width: 560px) {
@@ -2022,6 +2031,7 @@ body.has-tabbar { --sticky-top: 88px; }
   <div class="demo-strip" id="demoStrip" role="note" hidden></div>
   <header class="portal-bar" id="bar"></header>
   <main class="portal-main" id="main" tabindex="-1"></main>
+  <footer class="portal-foot"><nav class="legal-links" aria-label="Informații legale"><a href="confidentialitate.html">Politica de Confidențialitate</a><span aria-hidden="true">·</span><a href="accesibilitate.html">Declarație de Accesibilitate</a></nav></footer>
 </div>
 <div id="auth" hidden></div>
 <noscript><p style="padding:24px;font-family:sans-serif">Portalul are nevoie de JavaScript. Activează-l în browser și reîncarcă pagina.</p></noscript>
@@ -2524,11 +2534,13 @@ function authArt(){
    <div class="art-card c1"><span class="mini-ic terra">${icon('calendar-check')}</span><div><b>Sesiunile grupei</b><small>Calendarul copiilor tăi, cu linkul Zoom</small></div></div>
    <div class="art-card c2"><span class="mini-ic">${icon('book-open')}</span><div><b>Povești și lecții</b><small>Programul online, de unde ați rămas</small></div></div></div>
   <div class="art-quote"><h2>Un pas mic în fiecare zi construiește <span class="c-terra">relații mari.</span></h2><p>Portalul familiei: lecțiile, sesiunile grupei, biblioteca și contul tău, într-un singur loc.</p></div></div>`}
+// linkuri discrete către paginile legale (aceeași filă: nu sunt în interiorul unui formular)
+const LEGAL_LINKS='<nav class="legal-links af-legal" aria-label="Informații legale"><a href="confidentialitate.html">Politica de Confidențialitate</a><span aria-hidden="true">·</span><a href="accesibilitate.html">Declarație de Accesibilitate</a></nav>';
 function showAuth(inner,title='Intră în cont'){
  P.ready=false;closeModal(true);closeDropdowns();
  $('shell').hidden=true;document.body.classList.remove('has-tabbar');
  const a=$('auth');a.hidden=false;
- a.innerHTML=`<div class="auth">${authArt()}<div class="auth-form"><span class="af-deco" aria-hidden="true">${illusLeaves()}</span><div class="af-wrap">${inner}</div></div></div>`;
+ a.innerHTML=`<div class="auth">${authArt()}<div class="auth-form"><span class="af-deco" aria-hidden="true">${illusLeaves()}</span><div class="af-wrap">${inner}${LEGAL_LINKS}</div></div></div>`;
  document.title=title+' · Portalul familiei';refreshThemeBtns()}
 // mesaj pe ecranul de autentificare: {ico, tone, title, text (HTML deja escape-uit), actions, who (email)}
 function showMessage({ico='info',tone='',title,text='',actions='',who=''},docTitle){
