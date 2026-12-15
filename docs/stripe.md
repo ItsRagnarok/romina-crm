@@ -6,7 +6,8 @@ proprietarul**. Nicio cheie Stripe nu stă în cod, în HTML sau în chat: toate
 
 > Stadiu: codul și migrarea sunt scrise și testate local. **Nimic nu e aplicat sau publicat încă**:
 > migrarea nu e rulată pe Romina DB, funcțiile nu sunt publicate, nu există cont / chei Stripe.
-> Butoanele de plată din `site.html` și `portal.html` nu sunt încă legate de aceste funcții (vezi „Ce urmează”).
+> Interfața e legată de funcții, dar **oprită**: în `site.html` și `portal.html` comutatorul `PAY` e pe `'wix'`, deci
+> site-ul și portalul se comportă exact ca înainte. Se trece pe `'stripe'` la pasul 3.14, după testul complet.
 
 ---
 
@@ -18,13 +19,16 @@ site.html / portal.html ──POST {offer_id}──▶ stripe-checkout ──▶
                                                                        ▼
 Stripe ──eveniment semnat──▶ stripe-webhook ──▶ Romina DB: payments, members, stripe_subscriptions, activity
                                                                        │
-după plata unui e-book: site.html?plata=ok&session_id=… ──▶ stripe-checkout-status ──▶ link de 10 minute spre PDF
+după plată: plata-reusita.html?plata=ok&tip=…&session_id=… ──▶ stripe-checkout-status (e-book) ──▶ link de 10 minute spre PDF
+plată anulată: site.html?plata=anulata ──▶ mesaj discret pe site, nimic încasat
 portal.html „Gestionează abonamentul” ──▶ stripe-portal ──▶ Stripe Customer Portal (card, facturi, anulare)
 CRM (admin) ──▶ stripe-sync-products ──▶ creează în Stripe produsele și prețurile din offers, salvează id-urile
 ```
 
 | Fișier | Rol |
 |---|---|
+| `supabase/migrations/20261215110000_stripe_portal.sql` | funcția `portal_stripe()`: portalul află dacă familia are client Stripe (fără id-uri Stripe în browser) |
+| `plata-reusita.html` | pagina de după plată: e-book → butonul de descărcare; abonament → pașii următori |
 | `supabase/migrations/20261215100000_stripe.sql` | coloane noi, tabelele `stripe_events` și `stripe_subscriptions`, funcțiile `stripe_*` (doar service_role) |
 | `supabase/functions/stripe-checkout/` | creează sesiunea de plată Stripe pentru o ofertă |
 | `supabase/functions/stripe-webhook/` | primește evenimentele Stripe și le scrie în CRM |
@@ -88,8 +92,10 @@ Toate cheile se pun **doar** în dashboard-urile Stripe și Supabase. Nu le trim
 4. Settings → Customer emails: pornește „Successful payments” (chitanța Stripe) și „Refunds”.
 
 ### 3.2 Migrarea bazei de date
-După review, în Supabase → SQL Editor rulează `supabase/migrations/20261215100000_stripe.sql` (se poate rula de
-mai multe ori fără efecte în plus). Nu depinde de migrarea portalului.
+După review, în Supabase → SQL Editor rulează `supabase/migrations/20261215100000_stripe.sql`, apoi
+`supabase/migrations/20261215110000_stripe_portal.sql` (amândouă se pot rula de mai multe ori fără efecte în plus).
+Prima nu depinde de migrarea portalului; a doua se creează oricum, dar butonul din portal merge doar cu migrarea
+portalului (20261210150000) aplicată.
 
 ### 3.3 Secretele funcțiilor (Supabase → Edge Functions → Secrets)
 | Nume | Valoare |
@@ -127,11 +133,8 @@ Celelalte își verifică singure apelantul (părintele, adminul sau plata la St
 ### 3.6 Produsele și prețurile (fără copiat id-uri)
 Funcția `stripe-sync-products` creează în Stripe un produs și un preț în RON pentru fiecare ofertă vizibilă din
 `offers` (abonamentele lunar, e-book-urile o dată) și salvează `stripe_product_id` / `stripe_price_id`.
-Până la un buton în CRM, adminul o rulează din CRM-ul deschis și logat: F12 → Console:
-```js
-await sb.functions.invoke('stripe-sync-products', { body: { dry_run: true } })   // doar arată ce ar face
-await sb.functions.invoke('stripe-sync-products', { body: {} })                  // creează / actualizează
-```
+Din CRM: **Plăți → Stripe → „Verifică”** (doar arată ce ar face, `dry_run`), apoi **„Sincronizează cu Stripe”**
+(cere confirmare). Tabelul „Prețuri în Stripe” arată apoi `stripe_price_id` pentru fiecare ofertă.
 Se rulează din nou după orice schimbare de preț în CRM: se creează un preț nou, cel vechi se arhivează (abonații
 existenți rămân pe prețul lor până îi muți din Stripe). Prețurile speciale (`members.custom_price`) nu sunt în Stripe.
 
@@ -185,6 +188,22 @@ e nevoie de un program de facturare sau de contabil; stabiliți cu contabilul cu
 
 ---
 
+### 3.14 Pornirea plății pe site și în portal
+Doar după 3.1–3.10 (în Test mode) și, pentru bani reali, 3.11:
+1. `site.html`: `var PAY = { provider: 'wix' };` → `'stripe'`. Butoanele „Alege …” / „Cumpără acum” trimit la
+   `stripe-checkout` doar `offer_id` (maparea cheie → `offers.id` e în `OFFER_IDS`, lângă `LINKS`) și duc pe pagina
+   Stripe. Cu `'wix'` totul rămâne ca înainte (linkurile Wix din `LINKS`).
+2. `portal.html`: `const PAY={provider:'wix'};` → `'stripe'`. În „Contul meu” apare „Gestionează abonamentul / cardul”
+   doar pentru familiile cu client Stripe.
+3. Publică site-ul (Vercel). Verifică o plată de test cap-coadă: site → Stripe → `plata-reusita.html` → descărcare.
+Revenirea la Wix: aceleași două rânduri, înapoi pe `'wix'`.
+
+### Ce vede adminul în CRM (doar citire)
+- **Plăți → Încasări**: eticheta „Stripe” la plățile online și „Rambursat” / „Rambursat parțial”.
+- **Plăți → Stripe**: abonamentele Stripe (stare, plătit până la, anulare la final de perioadă, client Stripe),
+  prețurile Stripe pe ofertă, butoanele „Verifică” / „Sincronizează cu Stripe”. Fără migrare: un mesaj, restul merge.
+- **Fișa familiei**: secțiunea „Plăți online (Stripe)”. **Setări → Integrări**: starea Stripe.
+
 ## 4. Teste
 
 `tests/qa/stripe.test.js` (în scratchpad-ul sesiunii, ca celelalte suite QA): 50 de teste, rulate cu Node pe un
@@ -195,10 +214,14 @@ anulare programată, încheiere, anulare imediată, schimbare de plan), ramburs�
 confirmate, limită, rambursate, expirate), sincronizarea produselor, drepturile din baza de date. Funcțiile au trecut și
 de `deno check` / `deno lint`.
 
+`tests/qa/stripe-ui.test.js`: interfața (Playwright, fără rețea reală): cu `PAY` pe `'wix'` site-ul și portalul nu se
+schimbă; cu `'stripe'` cererea conține doar `offer_id`, fără dublă trimitere, redirect doar spre `checkout.stripe.com` /
+`billing.stripe.com`, erori cu telefonul, texte escapate; `plata-reusita.html` (plătit, neconfirmat, rambursat, limită,
+link străin refuzat); CRM în demo, cu date Stripe și fără migrare; `portal_stripe()` pe PostgreSQL.
+
 ## 5. Ce urmează (nu e făcut)
-- Butoanele: `site.html` (abonează-te / cumpără → `stripe-checkout`, pagina `?plata=ok` → `stripe-checkout-status`),
-  `portal.html` („Gestionează abonamentul” → `stripe-portal`), CRM (buton „Sincronizează cu Stripe”, afișarea
-  rambursărilor și a stării abonamentului Stripe în fișa familiei). Toate textele în română, cu `esc()`.
+- Pornirea plății pe site și în portal (pasul 3.14), după testul complet în Test mode.
+- Pe site, codul de reducere se scrie pe pagina Stripe (`allow_promotion_codes`); site-ul nu are câmp de cod.
 - Portalul (`my_owns_offer`, migrarea 20261210150000, neaplicată) încă dă acces la un e-book și după o rambursare
   integrală; se poate adăuga condiția `refunded_amount < amount` după ce ambele migrări sunt aplicate.
 - Familiile create automat la prima plată au doar părintele și emailul: copiii se completează în CRM.
