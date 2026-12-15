@@ -71,6 +71,9 @@ export function makeHandler(deps: Deps): (req: Request) => Promise<Response> {
             product: product.id, currency: 'ron', unit_amount: amount, ...(rec ? { recurring: rec } : {}),
             lookup_key: `crm_offer_${o.id}`, transfer_lookup_key: true, metadata: { offer_id: o.id },
           }, { idempotencyKey: `crm-price-${o.id}-${product.id}-${amount}-${rec ? rec.interval_count : 0}` });
+          // aceeași cheie de idempotență în 24 h (ex. prețul revine la o sumă de ieri) întoarce prețul creat atunci,
+          // care între timp poate fi arhivat: îl reactivăm, altfel checkout-ul l-ar refuza (preț inactiv)
+          if (created.id !== price?.id) await stripe.prices.update(created.id, { active: true });
           if (price?.id && price.active && price.id !== created.id) await stripe.prices.update(price.id, { active: false });
           price = created;
           r.action = r.action === 'creat' ? 'creat' : 'preț nou';

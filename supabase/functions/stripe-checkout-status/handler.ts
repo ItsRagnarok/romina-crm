@@ -35,7 +35,8 @@ export function makeHandler(deps: Deps): (req: Request) => Promise<Response> {
     if (!s || s.id !== sessionId || s.mode !== 'payment' || !s.metadata?.offer_id) {
       throw new HttpError(404, 'not_found', 'Nu am găsit această plată.');
     }
-    if (s.payment_status !== 'paid') {
+    // no_payment_required = cod de reducere 100% (ex. AUGUST21): comanda e confirmată de Stripe fără plată
+    if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') {
       return { paid: false, message: 'Plata nu este confirmată încă. Pagina se actualizează în câteva secunde.' };
     }
     if (now() / 1000 - Number(s.created) > MAX_AGE_DAYS * 86400) {

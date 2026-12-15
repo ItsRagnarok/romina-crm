@@ -95,7 +95,8 @@ export async function processEvent(stripe: Any, db: Any, event: Any): Promise<st
         return 'abonament legat';
       }
       if (obj.mode === 'payment') {
-        if (obj.payment_status !== 'paid') return 'în așteptarea plății';
+        // no_payment_required = cod de reducere 100% (ex. AUGUST21): Stripe a confirmat comanda fără plată
+        if (obj.payment_status !== 'paid' && obj.payment_status !== 'no_payment_required') return 'în așteptarea plății';
         const r = await rpc(db, 'stripe_apply_payment', await ebookPaymentFromSession(stripe, obj));
         return r?.duplicate ? 'deja înregistrată' : 'ebook înregistrat';
       }

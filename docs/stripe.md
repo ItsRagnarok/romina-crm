@@ -143,6 +143,10 @@ Cupoanele din CRM (FIIDE10, ACCES10, AUGUST21, CLUB10 …) nu se copiază automa
 Coupons: creezi cuponul (procent / sumă, durata: o dată / mai multe luni / mereu, eventual doar pentru anumite
 produse) și apoi un **Promotion code** cu exact același cod. Clientul îl poate scrie pe pagina Stripe; codul
 folosit ajunge în `payments.coupon_code`, iar `coupons.times_used` crește.
+Atenție la codurile de **100%** (ex. AUGUST21): pe un e-book, Stripe confirmă comanda fără plată
+(`no_payment_required`), iar CRM-ul o înregistrează ca vânzare de 0 lei și dă linkul de descărcare. Oricine știe
+codul primește e-book-ul gratuit; dacă nu vrei asta, limitează promotion code-ul în Stripe (doar anumite produse,
+număr maxim de folosiri, dată de expirare sau doar anumiți clienți).
 
 ### 3.8 Customer Portal (Settings → Billing → Customer portal)
 - pornit: actualizare metodă de plată, istoric facturi, **anulare abonament → la sfârșitul perioadei**;
@@ -206,7 +210,7 @@ Revenirea la Wix: aceleași două rânduri, înapoi pe `'wix'`.
 
 ## 4. Teste
 
-`tests/qa/stripe.test.js` (în scratchpad-ul sesiunii, ca celelalte suite QA): 50 de teste, rulate cu Node pe un
+`tests/qa/stripe.test.js` (în scratchpad-ul sesiunii, ca celelalte suite QA): 53 de teste, rulate cu Node pe un
 PostgreSQL local cu toate migrările (funcțiile SQL rulează de-adevăratelea, ca service_role) și cu biblioteca Stripe
 reală pentru semnăturile webhook-urilor: semnătură lipsă / greșită / modificată / veche, livrări repetate, preț trimis
 din browser ignorat, CORS, ciclul complet al unui abonament (creare familie, inclusiv cu evenimente simultane, plată, reînnoire, plată eșuată,
@@ -225,3 +229,8 @@ link străin refuzat); CRM în demo, cu date Stripe și fără migrare; `portal_
 - Portalul (`my_owns_offer`, migrarea 20261210150000, neaplicată) încă dă acces la un e-book și după o rambursare
   integrală; se poate adăuga condiția `refunded_amount < amount` după ce ambele migrări sunt aplicate.
 - Familiile create automat la prima plată au doar părintele și emailul: copiii se completează în CRM.
+- Emailul scris pe pagina Stripe nu e verificat. O plată anonimă (de pe site) se leagă de familia cu același email
+  (ca la importul din Wix); dacă familia nu avea încă client Stripe, îl primește pe cel al plătitorului. Verifică în
+  Jurnal rândurile „Stripe · …” la plăți de la familii existente, mai ales dacă un părinte spune că „Gestionează
+  abonamentul” îi arată alt card.
+- Rambursarea unei luni de abonament nu scurtează accesul (`expires`); dacă e cazul, se modifică manual în fișă.
