@@ -157,6 +157,10 @@ declare
   v_member   text;
   v_created  boolean := false;
 begin
+  -- invoice.paid și checkout.session.completed sosesc aproape simultan: fără lacăt, ambele ar crea câte o familie
+  if v_email <> '' or v_customer is not null then
+    perform pg_advisory_xact_lock(hashtext('stripe-member:' || coalesce(nullif(v_email, ''), v_customer)));
+  end if;
   if v_hint is not null then
     select m.id into v_member from public.members m where m.id = v_hint;
   end if;
@@ -512,6 +516,7 @@ as $$
      and o.visible
      and o.kind in ('plan', 'ebook')
      and o.price is not null and o.price > 0
+     and (o.kind = 'ebook' or o.crm_plan in ('standard', 'family', 'materiale'))
      and coalesce(o.stripe_price_id, '') <> '';
 $$;
 

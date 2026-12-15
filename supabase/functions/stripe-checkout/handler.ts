@@ -13,7 +13,8 @@
 //   * Un părinte cu abonament online în desfășurare nu poate cumpăra încă unul: e trimis la „Gestionează abonamentul”.
 import { bearer, browserEndpoint, type Deps, HttpError, MSG, OFFER_ID_RE, portalParent, readJsonBody, rpc, serviceClient, stripeClient } from '../_shared/stripe-common.ts';
 
-export const SUCCESS_PATH = '/site.html';
+export const SUCCESS_PATH = '/plata-reusita.html';   // pagina de confirmare (e-book: linkul de descărcare)
+export const CANCEL_PATH = '/site.html';
 const COUPON_RE = /^[A-Z0-9_-]{2,40}$/;
 
 export function makeHandler(deps: Deps): (req: Request) => Promise<Response> {
@@ -63,7 +64,7 @@ export function makeHandler(deps: Deps): (req: Request) => Promise<Response> {
       locale: 'ro',
       billing_address_collection: 'auto',
       success_url: `${origin}${SUCCESS_PATH}?plata=ok&tip=${isPlan ? 'abonament' : 'ebook'}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}${SUCCESS_PATH}?plata=anulata`,
+      cancel_url: `${origin}${CANCEL_PATH}?plata=anulata`,
     };
     if (isPlan) params.subscription_data = { metadata };
     else params.payment_intent_data = { metadata };

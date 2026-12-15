@@ -2075,6 +2075,14 @@ body:has(.drawer.fisa) .modal-bg { z-index: 100; }
 .tabs.tabs-pill { background: none; }
 /* ===== Cupoane (Plăți → Cupoane) și datele importate din Wix (Mesaje → Formular / Comentarii / Contacte) ===== */
 .cpn-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; overflow-wrap: anywhere; }
+.strp-tag { margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+.strp-price { display: block; margin-top: 2px; }
+.strp-price .cpn-code { font-size: 12px; }
+.strp-sync { padding: 0 20px; }
+.strp-sync:empty { display: none; }
+.strp-res { margin: 6px 0 0; padding-left: 18px; }
+.intg .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--terra-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.xs.cpn-code, .cpn-code.xs { font-size: 12px; }
 .cpn-tools, .wx-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 18px 14px; }
 .cpn-tools .search-field, .wx-tools .search-field { flex: 1 1 220px; min-width: 0; }
 .cpn-notes { display: grid; gap: 12px; margin-bottom: 16px; }
@@ -2665,7 +2673,7 @@ const TABS={
  courses:[['programe','Programe'],['online','Programul online'],['mastermind','Mastermind părinți']],
  calendar:[['calendar','Calendar și Zoom'],['rezervari','Rezervări gratuite']],
  library:[['toate','Toate'],['articole','Articole'],['video','Video'],['pdf','PDF și documente'],['imagini','Imagini'],['plan','Plan de conținut']],
- payments:[['incasari','Încasări'],['abonamente','Abonamente'],['produse','Produse'],['cupoane','Cupoane'],['ajuta','Ajută un copil']],
+ payments:[['incasari','Încasări'],['abonamente','Abonamente'],['produse','Produse'],['cupoane','Cupoane'],['stripe','Stripe'],['ajuta','Ajută un copil']],
  messages:[['campanii','Campanii email'],['formular','Formular de contact'],['comentarii','Comentarii blog'],['contacte','Contacte Wix'],['sabloane','Texte pregătite'],['reguli','Notificări recomandate']]};
 // cheile vechi de pagină → [pagina nouă, tab]; butoanele data-act="go" vechi merg mai departe
 const ROUTES={bookings:['calendar','rezervari'],programs:['courses','programe'],mastermind:['courses','mastermind'],content:['library','plan'],products:['payments','produse'],campaigns:['payments','ajuta']};
@@ -3017,6 +3025,7 @@ function fisaParts(m){
    ${err?`<div class="notice mustard plan-note">${icon('alert-triangle')}<div>${esc(err)} Folosește „Editează” ca să corectezi planul.</div></div>`:''}${days}</section>
   ${accessSection(m)}
   ${famWixSec(m)}
+  ${famStripeSec(m)}
   <section class="fs"><div class="fs-h"><h4>${icon('receipt')}Istoric plăți</h4>${pays.length?`<button class="link-btn" type="button" data-act="famPays" data-id="${esc(m.id)}">Toate plățile${icon('arrow-right')}</button>`:''}</div>${pays.length?`<ul class="list pay-list">${pays.slice(0,5).map(p=>{const [ic_,th]=payIcon(p);return `<li class="list-item"><span class="thumb thumb-sm ${th}">${icon(ic_)}</span><div class="li-body"><div class="li-title">${esc(payWhat(p))}</div><div class="li-meta">${fmt(p.date)}${p.method?' · '+esc(p.method):''}${p.discount>0||p.couponCode?' · '+esc(p.couponCode?p.couponCode+' ':'')+'−'+ron(p.discount||0):''}</div></div><div class="pay-amt"><b>${ron(p.amount)}</b></div></li>`}).join('')}</ul>${pays.length>5?`<p class="xs muted mt-3">Se afișează ultimele 5 din ${pays.length}.</p>`:''}`:'<p class="small muted">Nicio plată înregistrată încă.</p>'}</section>`;
  const foot=`<button class="btn danger sm fisa-del" type="button" data-act="delMember" data-id="${esc(m.id)}" aria-label="Șterge ${esc(m.parent)}">${icon('trash')}Șterge</button><button class="btn primary" type="button" data-act="editMember" data-id="${esc(m.id)}">${icon('edit')}Editează familia</button>`;
  return {title:m.parent,sub:badges,body,foot}}
@@ -3129,6 +3138,52 @@ async function loadCoupons(){
   console.warn('Cupoanele nu s-au putut încărca:',msg);
   CPN={list:missing?legacyCoupons():[],loaded:true,err:missing?'':msg,mode:missing?'legacy':'db'}}
  return CPN}
+/* ============ Stripe (plăți online): DOAR citire în CRM ============
+   Datele le scriu funcțiile Stripe (webhook, stripe-sync-products), nu CRM-ul: nu intră în S / TABLES / doSync,
+   deci o salvare din CRM nu le poate strica. loadStripe() nu aruncă erori: fără migrarea 20261215100000_stripe.sql
+   (coloane / tabel lipsă) arată un mesaj prietenos; în modul demo folosește date fictive, doar în memorie. */
+const STRIPE_SYNC_MSG='Funcția de sincronizare cu Stripe nu a răspuns. Verifică pașii din docs/stripe.md și încearcă din nou.';
+const STRP_EMPTY=()=>({loaded:false,mode:'db',err:'',pays:{},cust:{},offers:{},subs:[],sync:null,busy:''});
+let STRP=STRP_EMPTY();
+const STRP_SUB={active:['activ','badge-activ'],trialing:['în probă','badge-activ'],past_due:['plată eșuată','badge-expira'],unpaid:['neplătit','badge-expira'],canceled:['anulat','badge-neutral'],incomplete:['neterminat','badge-outline'],incomplete_expired:['expirat','badge-neutral'],paused:['pe pauză','badge-outline']};
+const strpIsMissing=e=>{const code=String(e&&e.code||''),msg=String(e&&e.message||e);
+ return /^(42703|42P01|PGRST204|PGRST205)$/.test(code)||/column .*does not exist|relation .*does not exist|could not find the/i.test(msg)};
+function demoStripe(){
+ const R=STRP_EMPTY();R.loaded=true;R.mode='demo';
+ const card=(S.payments||[]).filter(p=>methKey(p.method)==='card').sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,6);
+ card.forEach((p,i)=>{R.pays[p.id]={refunded:i===1?+p.amount||0:0,refundedAt:i===1?new Date(Date.now()-864e5).toISOString():null,sub:p.kind==='produs'?'':'sub_demo_'+(i+1)};
+  if(p.memberId&&!R.cust[p.memberId])R.cust[p.memberId]='cus_demo_'+String(Object.keys(R.cust).length+1).padStart(3,'0')});
+ Object.entries(R.cust).forEach(([mid,cus],i)=>{const m=S.members.find(x=>x.id===mid);if(!m||!PAID_PLANS.includes(m.plan))return;
+  R.subs.push({id:'demo-ss'+(i+1),stripe_subscription_id:'sub_demo_'+(i+1),stripe_customer_id:cus,member_id:mid,plan:m.plan,status:i===2?'past_due':'active',
+   current_period_end:m.expires?m.expires+'T21:59:59Z':null,cancel_at_period_end:i===1,updated_at:new Date().toISOString()})});
+ (S.products||[]).filter(p=>p.visible!==false&&+p.price>0).forEach((p,i,a)=>{if(i===a.length-1)return;   // ultima: încă nesincronizată
+  R.offers[p.id]={price:'price_demo_'+String(i+1).padStart(3,'0'),product:'prod_demo_'+String(i+1).padStart(3,'0'),synced:new Date(Date.now()-2*864e5).toISOString()}});
+ return R}
+async function loadStripe(){
+ if(!CLOUD){STRP=demoStripe();return STRP}
+ const R=STRP_EMPTY();
+ try{
+  const res=await Promise.all([
+   sb.from('payments').select('id,source,refunded_amount,refunded_at,stripe_subscription_id').eq('source','stripe').limit(10000),
+   sb.from('members').select('id,stripe_customer_id'),
+   sb.from('offers').select('id,stripe_product_id,stripe_price_id,stripe_synced_at'),
+   sb.from('stripe_subscriptions').select('*')]);
+  const bad=res.find(r=>r&&r.error);if(bad)throw bad.error;
+  const rows=i=>Array.isArray(res[i]&&res[i].data)?res[i].data:[];
+  rows(0).forEach(r=>{if(r&&r.id&&r.source==='stripe')R.pays[r.id]={refunded:+r.refunded_amount||0,refundedAt:r.refunded_at||null,sub:r.stripe_subscription_id||''}});
+  rows(1).forEach(r=>{if(r&&r.id&&r.stripe_customer_id)R.cust[r.id]=String(r.stripe_customer_id)});
+  rows(2).forEach(r=>{if(r&&r.id&&(r.stripe_price_id||r.stripe_product_id))R.offers[r.id]={price:r.stripe_price_id||'',product:r.stripe_product_id||'',synced:r.stripe_synced_at||null}});
+  R.subs=rows(3).filter(r=>r&&r.stripe_subscription_id).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
+  R.loaded=true;R.mode='db'}
+ catch(e){const miss=strpIsMissing(e),msg=String(e&&e.message||e);
+  if(!miss)console.warn('Datele Stripe nu s-au putut încărca:',msg);
+  R.loaded=true;R.mode=miss?'missing':'err';R.err=miss?'':msg}
+ STRP=R;return STRP}
+// eticheta unei încasări online (în lista de încasări și în fișa familiei)
+function stripeTag(p){
+ const x=STRP.pays[p.id];if(!x)return '';
+ const amt=+p.amount||0,full=x.refunded>0&&x.refunded>=amt-0.005;
+ return `<span class="badge badge-sage strp-tag" title="Plată online prin Stripe">${ic('credit-card')}Stripe</span>${x.refunded>0?`<span class="badge ${full?'badge-expira':'badge-mustard'} strp-tag" title="Rambursat${x.refundedAt?' pe '+esc(fmt(dayOf(x.refundedAt))):''}">${full?'Rambursat':'Rambursat parțial '+esc(ron(x.refunded))}</span>`:''}`}
 // data (zi calendaristică, ora locală) a unui timestamptz; '' dacă lipsește
 const dayOf=ts=>!ts?'':String(ts).length<=10?String(ts):iso(new Date(ts));
 const couponByCode=code=>{const k=String(code||'').trim().toUpperCase();return k&&CPN.list.find(c=>c.code===k)||null};
@@ -3527,9 +3582,10 @@ pages.payments=()=>{const t=curTab('payments');
   abonamente:`<button class="btn primary" data-act="pay">${icon('plus')}Încasare nouă</button>`,
   produse:`<button class="btn primary" data-act="addProduct">${icon('plus')}Produs nou</button>`,
   cupoane:CPN.mode==='legacy'?'':`<button class="btn primary" data-act="addCpn"${CPN.loaded&&!CPN.err?'':' disabled'}>${icon('plus')}Cupon nou</button>`,
+  stripe:`<button class="btn" data-act="stripeReload"${STRP.busy?' disabled':''}>${icon('refresh')}Reîncarcă</button>`,
   ajuta:`<button class="btn primary" data-act="addCamp">${icon('plus')}Campanie nouă</button>`}[t];
- const body=t==='produse'?paneProduse():t==='ajuta'?paneAjuta():t==='abonamente'?paneAbonamente():t==='cupoane'?paneCupoane():paneIncasari();
- return `${pageHead('Plăți',`Tot ce intră în comunitate, în ${month}`,acts)}${tabsBar('payments',{incasari:S.payments.length,abonamente:S.members.filter(isLive).length,produse:nBooks,cupoane:CPN.list.filter(c=>couponState(c)==='on').length,ajuta:S.campaigns.length})}<section class="tabpane pay-pane${t==='cupoane'?' cpn-pane':''}">${body}</section>`};
+ const body=t==='produse'?paneProduse():t==='ajuta'?paneAjuta():t==='abonamente'?paneAbonamente():t==='cupoane'?paneCupoane():t==='stripe'?paneStripe():paneIncasari();
+ return `${pageHead('Plăți',`Tot ce intră în comunitate, în ${month}`,acts)}${tabsBar('payments',{incasari:S.payments.length,abonamente:S.members.filter(isLive).length,produse:nBooks,cupoane:CPN.list.filter(c=>couponState(c)==='on').length,stripe:STRP.subs.filter(x=>['active','trialing','past_due'].includes(x.status)).length,ajuta:S.campaigns.length})}<section class="tabpane pay-pane${t==='cupoane'?' cpn-pane':''}">${body}</section>`};
 
 /* ---------- Încasări ---------- */
 function payWho(p){
@@ -3589,11 +3645,48 @@ function payRows(){
  const rows=filteredPays().slice(0,ui.payLimit);
  return rows.map(p=>{const w=payWho(p),m=p.memberId&&S.members.find(x=>x.id===p.memberId),email=m?m.email:p.buyerEmail,book=p.kind==='produs';
   const who=[w.sub?`<span class="${m?'':'nm'}">${esc(w.sub)}</span>`:m?'membru':'',email?esc(email):''].filter(Boolean).join(' · ');
-  return `<tr><td class="nowrap">${fmt(p.date)}</td><td class="cell-main who"><div class="cell-user"><span class="avatar avatar-sm ${avCls(p.memberId||w.name)}" aria-hidden="true">${esc(initials(w.name))}</span><div><b>${esc(w.name)}</b>${who?`<small>${who}</small>`:''}</div></div></td><td>${book?`<span class="badge badge-mustard">${ic('book')}Ebook</span>`:`<span class="badge badge-terra">${ic('repeat')}Abonament</span>`}</td><td class="what">${book?esc(payWhat(p)):`${planBadge(p.plan)}${m&&kidNames(m)?`<small>${esc(kidNames(m))}</small>`:''}`}</td><td><span class="meth">${ic(METH_ICO[methKey(p.method)])}${esc(p.method)||'—'}</span></td><td class="t-right"><b class="pay-amt">${ron(p.amount)}</b>${discBadge(p)}</td><td class="t-actions"><div class="row-actions"><button class="btn sm btn-icon" data-act="editPay" data-id="${esc(p.id)}" aria-label="Editează încasarea" title="Editează">${icon('edit')}</button><button class="btn sm btn-icon danger" data-act="delPay" data-id="${esc(p.id)}" aria-label="Șterge încasarea" title="Șterge">${icon('trash')}</button></div></td></tr>`}).join('')||`<tr><td colspan="7" class="empty">${S.payments.length?'Nicio încasare pentru filtrele alese.':'Nicio încasare.'}</td></tr>`}
+  return `<tr><td class="nowrap">${fmt(p.date)}</td><td class="cell-main who"><div class="cell-user"><span class="avatar avatar-sm ${avCls(p.memberId||w.name)}" aria-hidden="true">${esc(initials(w.name))}</span><div><b>${esc(w.name)}</b>${who?`<small>${who}</small>`:''}</div></div></td><td>${book?`<span class="badge badge-mustard">${ic('book')}Ebook</span>`:`<span class="badge badge-terra">${ic('repeat')}Abonament</span>`}</td><td class="what">${book?esc(payWhat(p)):`${planBadge(p.plan)}${m&&kidNames(m)?`<small>${esc(kidNames(m))}</small>`:''}`}</td><td><span class="meth">${ic(METH_ICO[methKey(p.method)])}${esc(p.method)||'—'}</span>${stripeTag(p)}</td><td class="t-right"><b class="pay-amt">${ron(p.amount)}</b>${discBadge(p)}</td><td class="t-actions"><div class="row-actions"><button class="btn sm btn-icon" data-act="editPay" data-id="${esc(p.id)}" aria-label="Editează încasarea" title="Editează">${icon('edit')}</button><button class="btn sm btn-icon danger" data-act="delPay" data-id="${esc(p.id)}" aria-label="Șterge încasarea" title="Șterge">${icon('trash')}</button></div></td></tr>`}).join('')||`<tr><td colspan="7" class="empty">${S.payments.length?'Nicio încasare pentru filtrele alese.':'Nicio încasare.'}</td></tr>`}
 function payFoot(){
  const n=filteredPays().length,shown=Math.min(n,ui.payLimit);
  return `<span id="pcount" role="status">${n?`Afișez ${shown} din ${nr(n,'încasare','încasări')}${n<S.payments.length?` (filtrate din ${S.payments.length})`:''}`:'Nicio încasare de afișat'}</span>${n>shown?`<button class="btn sm" data-act="payMore">Arată încă ${Math.min(PAY_PAGE,n-shown)}</button>`:''}`}
 function refreshPays(){const r=$('prows');if(!r)return;r.innerHTML=payRows();const f=$('pfoot');if(f)f.innerHTML=payFoot()}
+
+/* ---------- Stripe (doar citire: abonamentele și prețurile scrise de funcțiile Stripe) ---------- */
+const STRP_ACT={'neschimbat':'neschimbat','creat':'creat','preț nou':'preț nou'};
+function strpNotice(){
+ if(STRP.mode==='demo')return `<div class="notice sage">${ic('info')}<div class="small grow"><b>Date de exemplu (mod demo).</b> În CRM-ul conectat, aici apar abonamentele și prețurile scrise automat de Stripe. Nimic de aici nu se salvează.</div></div>`;
+ if(STRP.mode==='missing')return `<div class="notice mustard">${ic('info')}<div class="small grow"><b>Plățile online nu sunt pornite încă.</b> Migrarea <b>20261215100000_stripe.sql</b> nu e rulată în baza de date, deci nu există încă date Stripe. Pașii sunt în <b>docs/stripe.md</b>. Restul CRM-ului funcționează normal.</div></div>`;
+ if(STRP.mode==='err')return `<div class="notice mustard" role="alert">${ic('alert-triangle')}<div class="small grow"><b>Datele Stripe nu s-au putut încărca.</b> ${esc(STRP.err)} <button class="link-btn" type="button" data-act="stripeReload">Încearcă din nou</button></div></div>`;
+ return ''}
+function strpSyncBox(){
+ const r=STRP.sync;if(!r)return '';
+ if(r.error)return `<div class="notice mustard mt-3" role="alert">${ic('alert-triangle')}<div class="small grow">${esc(r.error)}</div></div>`;
+ const list=Array.isArray(r.results)?r.results:[],ch=list.filter(x=>x&&x.action!=='neschimbat');
+ return `<div class="notice sage mt-3" role="status">${ic('check-circle')}<div class="small grow"><b>${r.dry_run?'Verificare (nimic nu s-a schimbat)':'Sincronizare făcută'}</b> · Stripe ${r.mode==='live'?'LIVE':'test'} · ${nr(list.length,'ofertă','oferte')}, ${ch.length?nr(ch.length,r.dry_run?'de schimbat':'schimbată',r.dry_run?'de schimbat':'schimbate'):'toate la zi'}.
+  ${ch.length?`<ul class="strp-res">${ch.map(x=>`<li>${esc(x.name||x.offer_id)}: <b>${esc(STRP_ACT[x.action]||x.action)}</b></li>`).join('')}</ul>`:''}</div></div>`}
+function paneStripe(){
+ const subs=STRP.subs,live=subs.filter(x=>['active','trialing','past_due'].includes(x.status));
+ const pays=S.payments.filter(p=>STRP.pays[p.id]),refunded=pays.reduce((a,p)=>a+(STRP.pays[p.id].refunded||0),0);
+ const famName=id=>{const m=id&&S.members.find(x=>x.id===id);return m?m.parent:''};
+ const offers=S.products.filter(p=>p.kind==='plan'||p.kind==='ebook').sort((a,b)=>(a.kind===b.kind?0:a.kind==='plan'?-1:1)||String(a.name).localeCompare(String(b.name),'ro'));
+ const canSync=CLOUD&&STRP.mode==='db'&&!STRP.busy,dis=canSync?'':' disabled';
+ const subRows=subs.map(x=>{const st=STRP_SUB[x.status]||[x.status||'—','badge-outline'],end=x.current_period_end?fmt(dayOf(x.current_period_end)):'—',nm=famName(x.member_id);
+  return `<tr><td class="cell-main">${nm?`<button type="button" class="link-btn" data-act="fisa" data-id="${esc(x.member_id)}">${esc(nm)}</button>`:'<span class="muted">familie negăsită</span>'}</td><td>${x.plan?planBadge(x.plan):'—'}</td><td>${badge(st[0],st[1])}</td><td class="nowrap">${end}</td><td>${x.status==='canceled'?'—':x.cancel_at_period_end?badge('se oprește la final','badge-mustard'):'automată'}</td><td><span class="cpn-code xs">${esc(x.stripe_customer_id||'—')}</span></td></tr>`}).join('');
+ const offRows=offers.map(p=>{const o=STRP.offers[p.id];
+  return `<tr${p.visible===false?' class="off"':''}><td class="cell-main"><b>${esc(p.name)}</b>${p.visible===false?'<small>scos de la vânzare</small>':''}</td><td>${p.kind==='plan'?badge('Abonament','badge-terra'):badge('Ebook','badge-mustard')}</td><td class="t-right nowrap">${esc(ron(+p.price||0))}${p.kind==='plan'?' / lună':''}</td><td>${o&&o.price?`<span class="cpn-code xs">${esc(o.price)}</span>`:`<span class="muted small">nesincronizat</span>`}</td><td class="nowrap">${o&&o.synced?esc(fmt(dayOf(o.synced))):'—'}</td></tr>`}).join('');
+ return `${strpNotice()}
+ <div class="grid kpis pay-kpis${strpNotice()?' mt-4':''}">
+  ${kpi({icon:'repeat',label:'Abonamente Stripe active',value:live.length,sub:nr(subs.length,'abonament online','abonamente online')+' în total'})}
+  ${kpi({icon:'credit-card',tone:'sage',label:'Plăți online',value:pays.length,sub:ron(sumOf(pays))+' încasat'})}
+  ${kpi({icon:'refresh',tone:'beige',label:'Rambursat',value:ron(refunded),sub:nr(pays.filter(p=>STRP.pays[p.id].refunded>0).length,'plată rambursată','plăți rambursate')})}
+  ${kpi({icon:'users',tone:'mustard',label:'Familii cu client Stripe',value:Object.keys(STRP.cust).length,sub:'pot folosi „Gestionează abonamentul”'})}</div>
+ <section class="card card-flush pay-card pay-sec" aria-label="Abonamente Stripe"><div class="card-head"><div><h3 class="card-title">Abonamente Stripe</h3><div class="card-sub">Starea vine direct de la Stripe (webhook). Anularea și cardul le schimbă părintele din portal, la „Gestionează abonamentul”.</div></div></div>
+  <div class="tbl-wrap"><table class="pay-table"><thead><tr><th>Familie</th><th>Plan</th><th>Stare</th><th>Plătit până la</th><th>Reînnoire</th><th>Client Stripe</th></tr></thead><tbody>${subRows||'<tr><td colspan="6" class="empty">Niciun abonament plătit online încă.</td></tr>'}</tbody></table></div></section>
+ <section class="card card-flush pay-card pay-sec" aria-label="Prețuri în Stripe"><div class="card-head"><div><h3 class="card-title">Prețuri în Stripe</h3><div class="card-sub">Fiecare ofertă are în Stripe un preț în lei, creat de sincronizare. După ce schimbi un preț în CRM, sincronizează din nou: până atunci, plata online pentru oferta respectivă e oprită.</div></div>
+   <div class="row-actions"><button class="btn sm" type="button" data-act="stripeSync" data-v="dry"${dis}>${icon('eye')}Verifică</button><button class="btn sm primary" type="button" data-act="stripeSync"${dis}>${icon('refresh')}${STRP.busy==='sync'?'Se sincronizează…':'Sincronizează cu Stripe'}</button></div></div>
+  <div class="strp-sync" id="strpSync">${strpSyncBox()}</div>
+  <div class="tbl-wrap"><table class="pay-table"><thead><tr><th>Ofertă</th><th>Tip</th><th class="t-right">Preț în CRM</th><th>Preț în Stripe</th><th>Sincronizat</th></tr></thead><tbody>${offRows||'<tr><td colspan="5" class="empty">Nicio ofertă.</td></tr>'}</tbody></table></div></section>
+ <div class="notice mt-4">${ic('info')}<div class="small grow">Aici doar citești. Plățile online, rambursările și abonamentele le scrie automat Stripe în CRM; încasările online apar și în <button class="link-btn" type="button" data-act="tab" data-v="incasari">Încasări</button>, cu eticheta „Stripe”. Rambursările se fac din contul Stripe.</div></div>`}
 
 /* ---------- Abonamente ---------- */
 const paneAbonamente=()=>{
@@ -3749,7 +3842,7 @@ const paneProduse=()=>{
   ${kpi({icon:'book',tone:'beige',label:'Total vândute',value:all.length,sub:`${ron(total)} venit total`})}
   ${kpi({icon:'users',tone:'sage',label:'Cumpărate de ne-membri',value:all.length?Math.round(ext/all.length*100)+'%':'—',sub:nr(ext,'vânzare cu email','vânzări cu email')})}</div>
  <section class="card card-flush pay-card pay-sec" aria-label="Ebook-uri"><div class="card-head"><div><h3 class="card-title">Ebook-uri</h3><div class="card-sub">Importate din Wix. Prețul se completează automat la fiecare vânzare.</div></div></div>
-  <div class="tbl-wrap"><table class="prod-table"><thead><tr><th>Ebook</th><th class="t-right">Preț</th><th class="t-right">Vândute</th><th class="t-right">Încasat</th><th>Din total</th><th>În CRM</th><th aria-label="Acțiuni"></th></tr></thead><tbody>${books.map(({p,n,nm,sum},i)=>`<tr${p.visible?'':' class="off"'}><td class="cell-main"><div class="prod-cell"><div class="cover mini-cover ${tones[i%4]}"><span class="cv-art">${icon('book')}</span></div><div><b>${esc(p.name)}</b>${p.description?`<small>${esc(snip(p.description))}</small>`:''}</div></div></td><td class="t-right nowrap">${priceTxt(p.price)}</td><td class="t-right"><div class="tdv">${n}${nm?`<small>${nm} luna aceasta</small>`:''}</div></td><td class="t-right nowrap"><b class="pay-amt">${ron(sum)}</b></td><td><div class="share"><div class="progress thin"><span style="--p:${sum/top*100}%"></span></div><span>${total?Math.round(sum/total*100):0}%</span></div></td><td>${p.visible?badge('afișat','b-green'):badge('scos de la vânzare')}</td>
+  <div class="tbl-wrap"><table class="prod-table"><thead><tr><th>Ebook</th><th class="t-right">Preț</th><th class="t-right">Vândute</th><th class="t-right">Încasat</th><th>Din total</th><th>În CRM</th><th aria-label="Acțiuni"></th></tr></thead><tbody>${books.map(({p,n,nm,sum},i)=>`<tr${p.visible?'':' class="off"'}><td class="cell-main"><div class="prod-cell"><div class="cover mini-cover ${tones[i%4]}"><span class="cv-art">${icon('book')}</span></div><div><b>${esc(p.name)}</b>${p.description?`<small>${esc(snip(p.description))}</small>`:''}${STRP.offers[p.id]&&STRP.offers[p.id].price?`<small class="strp-price">Stripe: <span class="cpn-code">${esc(STRP.offers[p.id].price)}</span></small>`:''}</div></div></td><td class="t-right nowrap">${priceTxt(p.price)}</td><td class="t-right"><div class="tdv">${n}${nm?`<small>${nm} luna aceasta</small>`:''}</div></td><td class="t-right nowrap"><b class="pay-amt">${ron(sum)}</b></td><td><div class="share"><div class="progress thin"><span style="--p:${sum/top*100}%"></span></div><span>${total?Math.round(sum/total*100):0}%</span></div></td><td>${p.visible?badge('afișat','b-green'):badge('scos de la vânzare')}</td>
    <td class="t-actions"><div class="row-actions">${p.visible?`<button class="btn sm primary" data-act="sellProduct" data-id="${esc(p.id)}">${icon('plus')}Vânzare</button>`:''}<button class="btn sm" data-act="editProduct" data-id="${esc(p.id)}">Editează</button><button class="btn sm" data-act="toggleProduct" data-id="${esc(p.id)}">${p.visible?'Scoate de la vânzare':'Repune la vânzare'}</button>${n?'':`<button class="btn sm danger" data-act="delProduct" data-id="${esc(p.id)}" aria-label="Șterge ${esc(p.name)}" title="Șterge">${icon('trash')}</button>`}</div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Niciun ebook încă. Adaugă primul cu „Produs nou”.</td></tr>'}</tbody></table></div></section>
  <div class="notice mt-4">${ic('info')}<div class="small grow">Prețurile abonamentelor (STANDARD, FAMILY, Materiale) se schimbă în <button class="link-btn" data-act="tab" data-v="abonamente">Abonamente</button>. Modificările de aici rămân în CRM: nu schimbă prețurile sau produsele de pe site-ul Wix, iar încasările deja înregistrate își păstrează suma.</div></div>`};
 function productForm(p={}){
@@ -4134,6 +4227,17 @@ function refreshWx(k){
  if(k==='bc'){const el=$('bcList');if(el)el.innerHTML=bcList()}
  if(k==='wc'){const r=wcRows(),b=$('wcrows'),f=$('wcfoot');if(b)b.innerHTML=r.rows;if(f)f.innerHTML=r.foot}}
 // fișa familiei: ce a trimis familia pe site-ul vechi (formular, comentarii)
+// fișa familiei: plata online (Stripe), doar citire; apare doar când familia are client Stripe sau plăți online
+function famStripeSec(m){
+ const cus=STRP.cust[m.id],subs=STRP.subs.filter(x=>x.member_id===m.id),pays=S.payments.filter(p=>p.memberId===m.id&&STRP.pays[p.id]);
+ if(!cus&&!subs.length&&!pays.length)return '';
+ const ref=pays.reduce((a,p)=>a+(STRP.pays[p.id].refunded||0),0);
+ const rows=[['Client Stripe',cus?`<span class="cpn-code">${esc(cus)}</span>`:'—'],
+  ...subs.slice(0,3).map(x=>{const st=STRP_SUB[x.status]||[x.status||'—','badge-outline'];return ['Abonament online',`${x.plan?planBadge(x.plan)+' ':''}${badge(st[0],st[1])}${x.current_period_end?` <span class="muted">până pe ${esc(fmt(dayOf(x.current_period_end)))}</span>`:''}${x.cancel_at_period_end&&x.status!=='canceled'?' '+badge('se oprește la final','badge-mustard'):''}`]}),
+  ['Plăți online',`${nr(pays.length,'plată','plăți')} · ${esc(ron(sumOf(pays)))}${ref>0?` · rambursat ${esc(ron(ref))}`:''}`]];
+ return `<section class="fs"><div class="fs-h"><h4>${icon('credit-card')}Plăți online (Stripe)</h4><button class="link-btn" type="button" data-act="go" data-v="payments" data-tab="stripe">Vezi în Plăți${icon('arrow-right')}</button></div>
+  <dl class="fdls">${rows.map(([k,v])=>`<div class="fdl"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  <p class="xs muted mt-2">Doar citire: le scrie Stripe. Cardul și anularea le schimbă părintele din portal.</p></section>`}
 function famWixSec(m){
  const fm=WX.msgs.filter(x=>x.member_id===m.id).sort((a,b)=>String(b.submitted_at||'').localeCompare(String(a.submitted_at||''))),bc=WX.comments.filter(c=>c.member_id===m.id);
  if(!fm.length&&!bc.length)return '';
@@ -4362,6 +4466,7 @@ pages.settings=()=>{
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('shield')}</span><div><b>Baza de date</b><small>Supabase</small></div>${CLOUD?badge('conectată','badge-activ'):badge('demo','badge-expira')}</div><p>${CLOUD?'Datele se salvează automat, cu login și acces doar pentru administratori.':'Nu e conectată: mod demo. Datele stau doar în acest browser.'}</p></div>
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('globe')}</span><div><b>Wix</b><small>Sursa conținutului</small></div>${badge('doar citire','badge-outline')}</div><p>${libTxt}</p></div>
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('video')}</span><div><b>Zoom</b><small>Sesiuni online</small></div>${badge('manual','badge-outline')}</div><p>Linkurile se pun manual la fiecare sesiune, în Calendar. ${nSess?`${nZoom} din ${nr(nSess,'sesiune','sesiuni')} au link.`:'Nicio sesiune încă.'}</p></div>
+     <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('credit-card')}</span><div><b>Stripe</b><small>Plăți online</small></div>${STRP.mode==='demo'?badge('demo','badge-expira'):STRP.mode==='db'?badge('pregătit','badge-activ'):badge('nepornit','badge-outline')}</div><p>${STRP.mode==='demo'?'Date de exemplu în modul demo.':STRP.mode==='db'?`${nr(Object.keys(STRP.offers).length,'ofertă sincronizată','oferte sincronizate')}, ${nr(STRP.subs.length,'abonament online','abonamente online')}.`:STRP.mode==='err'?'Datele Stripe nu s-au putut citi acum.':'Migrarea Stripe nu e rulată încă (vezi docs/stripe.md).'} <button class="link-btn" type="button" data-act="go" data-v="payments" data-tab="stripe">Plăți → Stripe</button></p></div>
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('mail')}</span><div><b>Email</b><small>Remindere și notificări</small></div>${badge('nu e conectat','badge-outline')}</div><p>Trimiterea automată nu există încă: textele de reminder se copiază din Mesaje și se trimit manual.</p></div>
     </div></section>
   </div>
@@ -4510,6 +4615,22 @@ const A={
  accCopyText:d=>{const r=(ACCESS[d.id]||{}).res;if(r)copy(accessText(r),'Textul pentru părinte a fost copiat.')},
  accHide:d=>{const a=ACCESS[d.id];if(a){a.res=null;refreshFisa()}},
  fisa:d=>openFisa(d.id),
+ // Stripe (Plăți → Stripe): doar citire + sincronizarea ofertelor (funcția stripe-sync-products, doar admin)
+ stripeReload:async()=>{if(STRP.busy)return;const keep=STRP.sync;STRP.busy='load';render();await loadStripe();STRP.sync=keep;render()},
+ stripeSync:async d=>{
+  if(STRP.busy)return;
+  if(!CLOUD||!sb){toast('În modul demo nu se apelează Stripe. În CRM-ul conectat, butonul creează în Stripe produsele și prețurile.');return}
+  if(STRP.mode!=='db'){toast('⚠ Plățile online nu sunt pornite încă (vezi docs/stripe.md).');return}
+  const dry=d.v==='dry';
+  if(!dry&&!confirm('Creez sau actualizez în Stripe produsele și prețurile pentru toate ofertele din CRM. Continui?'))return;
+  STRP.busy='sync';STRP.sync=null;render();
+  let out;
+  try{const {data,error}=await sb.functions.invoke('stripe-sync-products',{body:dry?{dry_run:true}:{}});
+   if(!error&&data&&data.ok===true)out=data;
+   else{let msg='';try{const j=await error?.context?.json?.();if(j&&typeof j.error==='string')msg=j.error.slice(0,240)}catch{}out={error:msg||STRIPE_SYNC_MSG}}}
+  catch{out={error:STRIPE_SYNC_MSG}}
+  if(!out.error&&!dry)await loadStripe();
+  STRP.busy='';STRP.sync=out;render()},
  // cupoane (Plăți → Cupoane)
  addCpn:()=>couponForm(),
  editCpn:d=>{const c=CPN.list.find(x=>x.id===d.id);if(c)couponForm(c)},
@@ -4694,7 +4815,7 @@ async function boot(fromSession){
   await Promise.all([cloudLoad(),loadCoupons()]);render();
   // conținutul importat (doar citire) și oamenii din Wix (mesaje, contacte, comentarii) vin separat;
   // paginile care îi folosesc se redesenează când sosesc
-  Promise.all([loadLib(),loadWix()]).then(()=>{if(['courses','library','messages','settings'].includes(view)&&!$('shell').hidden&&!($app.contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render();refreshFisa()})}
+  Promise.all([loadLib(),loadWix(),loadStripe()]).then(()=>{if(['courses','library','messages','settings','payments'].includes(view)&&!$('shell').hidden&&!($app.contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render();refreshFisa()})}
  catch(e){console.error(e);
   if(e.schema){showMessage(`<h2>Baza de date nu e actualizată</h2><p>Versiunea aceasta a CRM-ului are nevoie de migrarea <b>20261210090000_plans_children_products.sql</b> (abonamente, mai mulți copii, ebook-uri).</p><p>Rulează-o în Supabase → SQL Editor, apoi reîncarcă pagina. Până atunci CRM-ul nu se deschide, ca să nu se piardă modificări.</p><div class="pill-row"><button class="btn" onclick="location.reload()">${icon('refresh')}Reîncarcă</button><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button></div>`);return}
   showMessage(`<h2>Nu am putut încărca datele</h2><p>${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">${icon('refresh')}Încearcă din nou</button>`)}}
@@ -4703,7 +4824,7 @@ async function start(){
  if(!CLOUD){
   try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch{}
   if(!S)S=seed();
-  LIB=demoLib();WX=wxDemo();loadCoupons();
+  LIB=demoLib();WX=wxDemo();loadCoupons();loadStripe();
   render();return}
  if(!sb){showMessage('<h2>Fără conexiune</h2><p>Nu s-a putut încărca biblioteca Supabase. Verifică internetul și reîncarcă pagina.</p>');return}
  sb.auth.onAuthStateChange(async ev=>{if(ev==='PASSWORD_RECOVERY'){

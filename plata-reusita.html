@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plata a fost primită · Părinți și copii de 10</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F4E8DF">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B0592B'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23FFFFFF'%3E10%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* aceeași temă caldă ca site.html */
+:root {
+  color-scheme: light;
+  --bg: #F8F3EA; --surface: #FFFFFF; --surface-2: #FCF8F2; --line: #EFE4D6; --line-strong: #E2D3C1;
+  --text: #2B211B; --muted: #6F6053; --base: #3A2A21; --deep: #F4E8DF;
+  --terra: #D9A396; --terra-light: #8C5047; --terra-btn: #E8BFB3; --terra-btn-hover: #DFAD9F; --terra-pal: #F8E7E2;
+  --sage: #879477; --sage-pal: #E8EDE0; --sage-ink: #5B6A4C;
+  --danger: #B5473A; --danger-ink: #9A3A2E;
+  --shadow: 42, 33, 27;
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: var(--sans); color: var(--text); background: var(--bg); line-height: 1.55; overflow-wrap: anywhere; min-height: 100vh; display: flex; flex-direction: column; }
+h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; color: var(--base); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.top { background: var(--deep); padding: 22px 16px; }
+.top a.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; justify-content: center; }
+.logo10 { width: 40px; height: 40px; border-radius: 10px; background: var(--terra-btn); color: var(--base); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 19px; flex: none; }
+.brand-name { font-family: var(--serif); font-weight: 600; font-size: 20px; }
+main { flex: 1; display: flex; justify-content: center; padding: clamp(28px, 6vw, 72px) 16px; }
+.card { width: 100%; max-width: 620px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: clamp(24px, 5vw, 44px); box-shadow: 0 14px 30px rgba(var(--shadow), .08); }
+.icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--sage-pal); color: var(--sage-ink); margin-bottom: 18px; }
+.icon.warn { background: var(--terra-pal); color: var(--danger-ink); }
+.icon svg { width: 28px; height: 28px; }
+h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.15; margin-bottom: 12px; }
+.lead { font-size: 17px; color: var(--muted); }
+.what { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 700; }
+.what small { display: block; font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.steps { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.steps li::before { content: counter(s); width: 30px; height: 30px; border-radius: 50%; background: var(--terra-btn); color: var(--base); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; cursor: pointer; border-radius: 10px; font-weight: 800; font-size: 16px; padding: 13px 22px; border: 2px solid transparent; transition: background-color .2s ease, transform .15s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn-terra { background: var(--terra-btn); color: var(--text); border-color: var(--terra-btn); }
+.btn-terra:hover { background: var(--terra-btn-hover); }
+.btn-ghost { background: transparent; color: var(--base); border-color: var(--base); }
+.btn[aria-busy="true"], .btn:disabled { opacity: .72; cursor: progress; transform: none; }
+.hint { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.err { margin-top: 18px; font-size: 15px; font-weight: 600; color: var(--danger-ink); background: var(--terra-pal); border-left: 4px solid var(--danger); border-radius: 8px; padding: 12px 14px; }
+.err a, .lead a, .hint a { font-weight: 800; white-space: nowrap; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--line-strong); border-top-color: var(--sage-ink); animation: spin 1s linear infinite; display: inline-block; vertical-align: -3px; margin-right: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } .btn:hover { transform: none; } }
+footer { text-align: center; font-size: 13px; color: var(--muted); padding: 18px 16px 28px; }
+footer a { margin: 0 8px; }
+.demo { background: #F3E3B5; color: #5A4310; font-size: 13px; font-weight: 700; text-align: center; padding: 6px 16px; }
+</style>
+</head>
+<body>
+<div class="demo" id="demo" role="note" hidden>Mod demo: nimic nu se trimite și nimic nu se descarcă.</div>
+<header class="top"><a class="brand" href="site.html"><span class="logo10" aria-hidden="true">10</span><span class="brand-name">Părinți și copii de 10</span></a></header>
+<main><section class="card" id="box" aria-live="polite">
+  <noscript><h1>Îți mulțumim!</h1><p class="lead">Pagina are nevoie de JavaScript pentru linkul de descărcare. Dacă ai nevoie de ajutor, sună-ne la <a href="tel:+40757393076">+40&nbsp;757&nbsp;393&nbsp;076</a>.</p></noscript>
+</section></main>
+<footer><a href="site.html">Site</a>·<a href="portal.html">Portal</a>·<a href="confidentialitate.html">Confidențialitate</a></footer>
+<script>
+(function () {
+  'use strict';
+  /* Pagina de după plata Stripe: ?plata=ok&tip=ebook|abonament&session_id=cs_…
+     E-book: starea plății și linkul de descărcare (10 minute) vin de la funcția stripe-checkout-status, care verifică
+     plata direct la Stripe. Aici nu există nicio cheie Stripe; cheia Supabase e cea publishable (publică). */
+  var SUPABASE_URL = 'https://ccsuzpxjfplzqlherzjh.supabase.co';  // Romina DB
+  var SUPABASE_KEY = 'sb_publishable_wR6rfCoP7kdCUsFplb1ydA_hcHr4xH_';
+  var FN = SUPABASE_URL + '/functions/v1/stripe-checkout-status';
+  var SESSION_RE = /^cs_(test|live)_[A-Za-z0-9]{10,250}$/;
+  var TEL = '<a href="tel:+40757393076">+40&nbsp;757&nbsp;393&nbsp;076</a>';
+  var RETRIES = 10, RETRY_MS = 3000, TIMEOUT_MS = 20000;
+
+  var QS = new URLSearchParams(location.search);
+  var tip = QS.get('tip') === 'abonament' ? 'abonament' : QS.get('tip') === 'ebook' ? 'ebook' : '';
+  var sid = QS.get('session_id') || '';
+  var DEMO = QS.has('demo');
+  var box = document.getElementById('box');
+  var busy = false, tries = 0;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
+  var BACK = '<a class="btn btn-ghost" href="site.html">Înapoi pe site</a>';
+
+  function show(html) { box.innerHTML = html; var h = box.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  function fail(msg) {
+    show('<div class="icon warn">' + ICON_WARN + '</div><h1>Nu am putut verifica plata</h1>' +
+      '<p class="err" role="alert">' + esc(msg) + ' Dacă ai plătit și nu primești e-book-ul, sună-ne la ' + TEL + ' și rezolvăm imediat.</p>' +
+      '<div class="actions"><button class="btn btn-terra" type="button" id="again">Încearcă din nou</button>' + BACK + '</div>');
+    document.getElementById('again').addEventListener('click', function () { tries = 0; check(); });
+  }
+
+  /* GET la funcție; întoarce { status, j }. Fără Authorization: pagina nu are utilizator. */
+  function call(download) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, TIMEOUT_MS) : null;
+    var url = FN + '?session_id=' + encodeURIComponent(sid) + (download ? '&download=1' : '');
+    return fetch(url, { method: 'GET', headers: { apikey: SUPABASE_KEY }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { clearTimeout(timer); return { status: r.status, j: j || {} }; }); },
+            function (e) { clearTimeout(timer); throw e; });
+  }
+  // mesajele funcției sunt în română și fără detalii tehnice; le folosim doar la răspunsurile 4xx
+  function msgOf(res, fallback) { return res && res.status >= 400 && res.status < 500 && typeof res.j.error === 'string' ? res.j.error.slice(0, 240) : fallback; }
+  var GENERIC = 'Legătura cu serverul nu a mers acum.';
+
+  function left(n) { return n === 1 ? 'Mai poți descărca o singură dată.' : 'Mai poți descărca de ' + n + ' ori.'; }
+
+  function paidEbook(d) {
+    var name = d.offer_name ? '<div class="what"><small>E-book</small>' + esc(d.offer_name) + '</div>' : '';
+    if (!d.file) {
+      show('<div class="icon">' + ICON_OK + '</div><h1>Îți mulțumim! Plata a fost primită.</h1>' + name +
+        '<p class="lead" style="margin-top:16px">' + esc(d.message || 'Romina îți trimite e-book-ul în cel mai scurt timp.') + '</p>' +
+        '<p class="hint">Stripe îți trimite chitanța pe email. Pentru orice întrebare, sună-ne la ' + TEL + '.</p><div class="actions">' + BACK + '</div>');
+      return;
+    }
+    show('<div class="icon">' + ICON_OK + '</div><h1>Îți mulțumim! E-book-ul e al tău.</h1>' + name +
+      '<p class="lead" style="margin-top:16px">Descarcă-l acum și păstrează fișierul pe telefon sau pe calculator. Stripe îți trimite chitanța pe email.</p>' +
+      '<div class="actions"><button class="btn btn-terra" type="button" id="dl">Descarcă e-book-ul</button>' + BACK + '</div>' +
+      '<p class="hint" id="left">' + esc(left(+d.downloads_left || 0)) + ' Linkul e valabil 10 minute de la apăsare.</p><div id="dlerr"></div>');
+    document.getElementById('dl').addEventListener('click', download);
+  }
+
+  function download() {
+    if (busy) return;
+    var b = document.getElementById('dl'), errBox = document.getElementById('dlerr');
+    errBox.innerHTML = '';
+    if (DEMO) { errBox.innerHTML = '<p class="hint">Mod demo: fișierul nu se descarcă.</p>'; return; }
+    busy = true; b.disabled = true; b.setAttribute('aria-busy', 'true'); b.textContent = 'Se pregătește…';
+    call(true).then(function (res) {
+      var u = res.j && typeof res.j.url === 'string' ? res.j.url : '';
+      // doar un link semnat din Storage-ul Romina DB
+      if (res.status === 200 && res.j.ok === true && u.indexOf(SUPABASE_URL + '/storage/v1/object/sign/') === 0) {
+        document.getElementById('left').textContent = left(+res.j.downloads_left || 0) + ' Linkul e valabil 10 minute de la apăsare.';
+        location.assign(u);
+        return;
+      }
+      throw Object.assign(new Error('download ' + res.status), { res: res });
+    }).catch(function (e) {
+      errBox.innerHTML = '<p class="err" role="alert">' + esc(msgOf(e && e.res, GENERIC + ' Încearcă din nou.')) + ' Ne poți suna la ' + TEL + '.</p>';
+    }).then(function () {
+      busy = false; b.disabled = false; b.removeAttribute('aria-busy'); b.textContent = 'Descarcă e-book-ul';
+    });
+  }
+
+  function check() {
+    if (DEMO) { paidEbook({ paid: true, file: true, offer_name: 'Descoperă emoțiile vol.1 (exemplu)', downloads_left: 5 }); return; }
+    show('<p class="lead"><span class="spin" aria-hidden="true"></span>Verificăm plata…</p>');
+    call(false).then(function (res) {
+      if (res.status === 200 && res.j.ok === true && res.j.paid === true) { paidEbook(res.j); return; }
+      if (res.status === 200 && res.j.ok === true && res.j.paid === false) {
+        // plată asincronă / webhook întârziat: mai încercăm de câteva ori
+        if (++tries < RETRIES) {
+          show('<p class="lead"><span class="spin" aria-hidden="true"></span>' + esc(res.j.message || 'Plata nu este confirmată încă.') + '</p>');
+          setTimeout(check, RETRY_MS);
+          return;
+        }
+        fail('Plata nu este confirmată încă. Reîncarcă pagina peste un minut.');
+        return;
+      }
+      fail(msgOf(res, GENERIC));
+    }, function () { fail(GENERIC); });
+  }
+
+  function subscription() {
+    show('<div class="icon">' + ICON_OK + '</div><h1>Bine ai venit în Clubul de Poveste!</h1>' +
+      '<p class="lead">Abonamentul a fost plătit. Îți mulțumim!</p>' +
+      '<ol class="steps">' +
+      '<li><span>Stripe îți trimite pe email chitanța. Abonamentul se reînnoiește singur în fiecare lună.</span></li>' +
+      '<li><span>Accesul se activează automat în câteva minute. Dacă ai deja cont în portal, îl vezi în „Contul meu”. Dacă ești nou în club, Romina îți trimite datele de intrare.</span></li>' +
+      '<li><span>Cardul, facturile și anularea le găsești în portal, la „Contul meu” → „Gestionează abonamentul”.</span></li>' +
+      '</ol><div class="actions"><a class="btn btn-terra" href="portal.html">Intră în portal</a>' + BACK + '</div>' +
+      '<p class="hint">Ai o întrebare? Sună-ne la ' + TEL + '.</p>');
+  }
+
+  if (DEMO) document.getElementById('demo').hidden = false;
+  if (tip === 'abonament') subscription();
+  else if (tip === 'ebook' && (DEMO || SESSION_RE.test(sid))) check();
+  else if (tip === 'ebook') fail('Linkul nu este valid.');
+  else show('<div class="icon">' + ICON_OK + '</div><h1>Îți mulțumim!</h1><p class="lead">Dacă ai făcut o plată și ai nevoie de ajutor, sună-ne la ' + TEL + '.</p><div class="actions">' + BACK + '</div>');
+})();
+</script>
+</body>
+</html>

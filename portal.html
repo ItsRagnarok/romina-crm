@@ -1971,6 +1971,11 @@ body.has-tabbar { --sticky-top: 88px; }
 .co-sub h4 { font-size: 14.5px; margin-bottom: 10px; }
 .co-sub .check-list li { font-size: 14px; }
 .co-sub-note { position: relative; z-index: 1; padding-right: 64px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.co-stripe { position: relative; z-index: 1; }
+.co-stripe .btn { margin-top: 10px; }
+.co-stripe .small { margin-top: 6px; padding-right: 64px; }
+.co-stripe .co-sub-note a { color: inherit; font-weight: 700; }
+.co-stripe .error-text { margin-top: 8px; }
 .co-deco { position: absolute; right: -8px; bottom: -10px; width: 90px; height: 90px; color: var(--sage); opacity: .3; pointer-events: none; }
 .co-deco svg { width: 100%; height: 100%; }
 
@@ -2045,6 +2050,11 @@ body.has-tabbar { --sticky-top: 88px; }
 const SUPABASE_URL='https://ccsuzpxjfplzqlherzjh.supabase.co';  // Romina DB
 const SUPABASE_KEY='sb_publishable_wR6rfCoP7kdCUsFplb1ydA_hcHr4xH_';  // publishable: publică prin natura ei
 const PANEL_URL='index.html';   // panoul de administrare (pentru conturile de admin)
+/* plata online: 'wix' = ca până acum (fără buton Stripe); 'stripe' = în „Contul meu” apare „Gestionează abonamentul / cardul”
+   (Stripe Customer Portal, prin funcția stripe-portal), doar pentru familiile care au plătit deja online.
+   Se trece pe 'stripe' odată cu site.html, după pașii din docs/stripe.md. Nicio cheie Stripe în pagină. */
+const PAY={provider:'wix'};
+const STRIPE_ON=PAY.provider==='stripe';
 
 const QS=new URLSearchParams(location.search);
 const CONFIGURED=!!(SUPABASE_URL&&SUPABASE_KEY);
@@ -2297,6 +2307,14 @@ function cloudApi(){
   isAdmin:async()=>(await rpc('is_crm_admin'))===true,
   me:async()=>normMe(rowsOf(await rpc('portal_me'))[0]),
   payments:async()=>rowsOf(await rpc('portal_payments')),
+  // plata online: doar dacă familia are client Stripe (fără id-uri Stripe în browser); o eroare = fără buton
+  stripe:async()=>{const d=await rpc('portal_stripe');return {customer:!!(d&&d.customer===true),subscription:d&&d.subscription&&typeof d.subscription==='object'?d.subscription:null}},
+  stripePortal:async()=>{
+   let r;try{r=await sb.functions.invoke('stripe-portal',{body:{}})}catch(e){throw new PortalError(STRIPE_PORTAL_MSG,'net',e)}
+   const {data,error}=r||{};
+   if(!error&&data&&data.ok===true&&typeof data.url==='string'&&/^https:\/\/billing\.stripe\.com\/[^\s"'<>]+$/.test(data.url))return data.url;
+   let msg='';try{const j=await error?.context?.json?.();if(j&&typeof j.error==='string')msg=j.error.slice(0,240)}catch{}
+   throw new PortalError(msg||STRIPE_PORTAL_MSG,'app',error)},
   sessions:async(from,to)=>rowsOf(await rpc('portal_sessions',from||to?{p_from:from||null,p_to:to||null}:{})),
   sections:async()=>rowsOf(await rpc('portal_sections')),
   lessons:async()=>rowsOf(await rpc('portal_lessons')),
@@ -2322,6 +2340,7 @@ function load(key,...args){
 function invalidate(...keys){if(!keys.length){CACHE.clear();return}for(const k of [...CACHE.keys()])if(keys.some(x=>k===x||k.startsWith(x+':')))CACHE.delete(k)}
 // rezultat „moale”: {ok,v} sau {ok:false,e} (o secțiune a paginii poate eșua fără să cadă toată pagina)
 const soft=p=>p.then(v=>({ok:true,v}),e=>({ok:false,e:toPortalError(e)}));
+const STRIPE_PORTAL_MSG='Pagina pentru abonament și card nu s-a putut deschide acum. Încearcă din nou peste câteva minute sau scrie-i Rominei.';
 
 // link semnat (1 oră) pentru un fișier din bucket-ul privat wix-media; cache cel mult cât e valabil linkul; '' = fără link
 const SIGNED=new Map(),SIGN_TTL=3600;
@@ -2412,6 +2431,9 @@ function demoApi(){
   isAdmin:()=>ok(false),
   me:()=>ok(normMe({...me,...rights()})),
   payments:()=>ok(payments),
+  // demo: familia cu abonament plătit „online” are client Stripe; fără abonament / trial: nu
+  stripe:()=>ok(plan!=='none'&&plan!=='trial'?{customer:true,subscription:{status:sc==='expirat'?'canceled':'active',plan,current_period_end:me.expires?me.expires+'T00:00:00Z':null,cancel_at_period_end:sc==='expira'}}:{customer:false,subscription:null}),
+  stripePortal:async()=>{throw new PortalError('În modul demo nu se deschide Stripe. În portal, butonul duce la pagina Stripe unde se schimbă cardul, se văd facturile sau se anulează abonamentul.','demo')},
   sessions:(from,to)=>{const lo=from||plusDays(-31),hi=to||plusDays(180),pr=rights().program_access;
    return ok(sessions.filter(s=>(s.group_no==='toate'||myGroups.has(s.group_no))&&s.start_at.slice(0,10)>=lo&&s.start_at.slice(0,10)<=hi).map(s=>({...s,zoom:pr?s.zoom:null,for_my_group:s.group_no!=='toate'})))},
   sections:()=>ok(rights().program_access?sections:[]),
@@ -3255,8 +3277,20 @@ function coPlan(me,a){
   <div class="co-plan">${esc(planLabel(me.plan))}</div>${forTxt?`<div class="co-for">${esc(forTxt)}</div>`:''}
   <div class="co-status${cls}">${lead}<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${s?`<div class="s">${esc(s)}</div>`:''}</div></div>
   ${a.active?`<h4>${esc(inc.h)}</h4><ul class="check-list">${inc.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  <p class="co-sub-note">Plățile online nu sunt încă disponibile. Pentru reînnoire sau schimbarea planului, scrie-i Rominei.</p>
+  ${coStripe()}
   <span class="co-deco" aria-hidden="true">${illusLeaves()}</span></aside>`}
+// „Gestionează abonamentul / cardul” (Stripe Customer Portal): doar cu PAY.provider = 'stripe' și client Stripe în familie
+const STRIPE_ST={active:'activ',trialing:'activ',past_due:'plata a eșuat, Stripe reîncearcă',unpaid:'neplătit',canceled:'anulat',incomplete:'plată neterminată',incomplete_expired:'plată neterminată',paused:'pus pe pauză'};
+function coStripe(){
+ const st=P.ui.co&&P.ui.co.stripe;
+ if(!STRIPE_ON)return `<p class="co-sub-note">Plățile online nu sunt încă disponibile. Pentru reînnoire sau schimbarea planului, scrie-i Rominei.</p>`;
+ if(!st||!st.customer)return `<p class="co-sub-note">Abonamentul se poate plăti online, cu cardul, de pe <a href="site.html#club">site</a>. Pentru abonamentele plătite altfel, scrie-i Rominei.</p>`;
+ const sub=st.subscription,end=sub&&validDate(String(sub.current_period_end||'').slice(0,10))?coLong(String(sub.current_period_end).slice(0,10)):'';
+ const line=sub?[`Plată online: ${STRIPE_ST[sub.status]||'în verificare'}`,sub.cancel_at_period_end&&end?`se oprește pe ${end}`:end&&['active','trialing'].includes(sub.status)?`următoarea plată pe ${end}`:''].filter(Boolean).join(' · '):'Ai plătit online cu cardul.';
+ return `<div class="co-stripe"><p class="co-sub-note">${esc(line)}</p>
+  <button type="button" class="btn btn-primary btn-sm" data-act="coStripe" id="coStripeBtn">${icon('credit-card')}Gestionează abonamentul / cardul</button>
+  <p class="small muted">Se deschide pagina securizată Stripe: schimbi cardul, vezi facturile sau anulezi abonamentul.</p>
+  <div class="error-text" id="coStripeErr" role="alert" hidden></div></div>`}
 // plățile: rândurile după filtrul curent
 function coPayRows(p){
  const abo=p.kind!=='produs',title=abo?(p.plan&&p.plan!=='none'?'Abonament '+planLabel(p.plan):'Abonament'):(p.product_name||'E-book');
@@ -3302,7 +3336,8 @@ function coSide(pref,dark){
 PAGES.cont={title:'Contul meu',render:async()=>{
  if(P.ui.co&&P.ui.co.io)P.ui.co.io.disconnect();
  const me=P.me,a=accessInfo(),Y=await soft(load('payments'));
- P.ui.co={edit:false,f:'toate',more:false,pays:Y.ok?Y.v:[],io:null};
+ P.ui.co={edit:false,f:'toate',more:false,pays:Y.ok?Y.v:[],io:null,stripe:null,busy:false};
+ if(STRIPE_ON){const Z=await soft(API.stripe());P.ui.co.stripe=Z.ok?Z.v:null}
  const pref=themePref(),dark=effTheme()==='dark',n=me.children.length;
  return `<div class="co"><section class="co-hero"><div><h1>Contul meu</h1><p class="lead">Familia ta, abonamentul și plățile, toate <span class="nowrap">într-un</span> singur loc.</p>
    <div class="co-tags">${badge(planLabel(me.plan),(PLAN_B[me.plan]||'badge-neutral')+' badge-lg')}${badge(a.label,a.badge+' badge-lg')}${n?badge(nr(n,'copil','copii'),'badge-outline badge-lg'):''}</div></div>
@@ -3409,6 +3444,12 @@ A.bbReset=()=>{const st=P.ui.bb;if(!st)return;st.type='toate';st.cat='';st.q='';
 A.coEdit=()=>{const st=P.ui.co;if(!st)return;st.edit=true;coParentRefresh('#pfParent')};
 A.coCancel=()=>{const st=P.ui.co;if(!st)return;st.edit=false;coParentRefresh('#coEditBtn')};
 A.coPayF=d=>{const st=P.ui.co;if(!st)return;st.f=d.v;st.more=false;coPayRefresh(`[data-act=coPayF][data-v="${d.v}"]`)};
+A.coStripe=async()=>{
+ const st=P.ui.co,b=$('coStripeBtn'),err=$('coStripeErr');if(!st||!b||st.busy)return;   // fără dublu clic
+ st.busy=true;b.disabled=true;b.setAttribute('aria-busy','true');if(err)err.hidden=true;
+ try{const url=await API.stripePortal();location.assign(url);return}
+ catch(e){const pe=toPortalError(e);if(err){err.textContent=pe.message||STRIPE_PORTAL_MSG;err.hidden=false}}
+ st.busy=false;b.disabled=false;b.removeAttribute('aria-busy')};
 A.coPayMore=()=>{const st=P.ui.co;if(!st)return;st.more=true;coPayRefresh()};
 A.coGo=d=>{const el=document.getElementById(d.v);if(!el)return;el.scrollIntoView({behavior:coReduced()?'auto':'smooth',block:'start'});coNavSet(d.v);try{el.focus({preventScroll:true})}catch{}};
 A.bbOwn=d=>{const el=[...$('main').querySelectorAll('[data-own]')].find(x=>x.dataset.own===d.id);if(!el)return;
