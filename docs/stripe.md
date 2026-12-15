@@ -4,33 +4,40 @@ Stripe înlocuiește plățile prin Wix: abonamentele lunare (STANDARD, FAMILY, 
 8 e-book-uri, în lei (RON). Acest document descrie ce s-a construit, cum e protejat și **pașii pe care îi face
 proprietarul**. Nicio cheie Stripe nu stă în cod, în HTML sau în chat: toate se pun în Supabase, ca secrete.
 
-> Stadiu: codul și migrarea sunt scrise și testate local. **Nimic nu e aplicat sau publicat încă**:
-> migrarea nu e rulată pe Romina DB, funcțiile nu sunt publicate, nu există cont / chei Stripe.
+> Stadiu: codul și migrările sunt scrise și testate local. **Nimic nu e aplicat sau publicat încă**:
+> migrările nu sunt rulate pe Romina DB, funcțiile nu sunt publicate, nu există cont / chei Stripe.
 > Interfața e legată de funcții, dar **oprită**: în `site.html` și `portal.html` comutatorul `PAY` e pe `'wix'`, deci
-> site-ul și portalul se comportă exact ca înainte. Se trece pe `'stripe'` la pasul 3.14, după testul complet.
+> site-ul și portalul se comportă exact ca înainte (pagina `plata.html` există, dar nimic nu trimite încă spre ea).
+> Se trece pe `'stripe'` la pasul 3.14, după testul complet.
 
 ---
 
 ## 1. Cum funcționează
 
 ```
-site.html / portal.html ──POST {offer_id}──▶ stripe-checkout ──▶ pagina de plată Stripe (checkout.stripe.com)
+site.html „Alege … / Cumpără acum” ──▶ plata.html?produs=<cheie>   (produsul, emailul, numele, eventual un cod)
+                                          │ „Plătește”: POST {offer_id, email, name, coupon?}
+                                          ▼
+                                     stripe-checkout ──▶ pagina de plată Stripe (checkout.stripe.com)
+                                          │ verifică în Romina DB: oferta, prețul, codul de reducere (stripe_coupon_check)
                                                                        │ plătește
                                                                        ▼
 Stripe ──eveniment semnat──▶ stripe-webhook ──▶ Romina DB: payments, members, stripe_subscriptions, activity
                                                                        │
 după plată: plata-reusita.html?plata=ok&tip=…&session_id=… ──▶ stripe-checkout-status (e-book) ──▶ link de 10 minute spre PDF
-plată anulată: site.html?plata=anulata ──▶ mesaj discret pe site, nimic încasat
+plată anulată: plata.html?produs=<cheie>&plata=anulata (sau site.html?plata=anulata) ──▶ mesaj discret, nimic încasat
 portal.html „Gestionează abonamentul” ──▶ stripe-portal ──▶ Stripe Customer Portal (card, facturi, anulare)
 CRM (admin) ──▶ stripe-sync-products ──▶ creează în Stripe produsele și prețurile din offers, salvează id-urile
 ```
 
 | Fișier | Rol |
 |---|---|
+| `plata.html` | pagina de plată (un card mic): produsul, emailul, numele, „Ai un cod de reducere?”, acordul, un singur buton „Plătește”; trimite cererea la `stripe-checkout` și duce pe pagina Stripe |
+| `supabase/migrations/20261215120000_stripe_coupon_check.sql` | funcția `stripe_coupon_check()`: regula codurilor de reducere, verificată pe server (doar service_role) |
 | `supabase/migrations/20261215110000_stripe_portal.sql` | funcția `portal_stripe()`: portalul află dacă familia are client Stripe (fără id-uri Stripe în browser) |
 | `plata-reusita.html` | pagina de după plată: e-book → butonul de descărcare; abonament → pașii următori |
 | `supabase/migrations/20261215100000_stripe.sql` | coloane noi, tabelele `stripe_events` și `stripe_subscriptions`, funcțiile `stripe_*` (doar service_role) |
-| `supabase/functions/stripe-checkout/` | creează sesiunea de plată Stripe pentru o ofertă |
+| `supabase/functions/stripe-checkout/` | creează sesiunea de plată Stripe pentru o ofertă (cu email, nume și cod de reducere verificat în CRM) |
 | `supabase/functions/stripe-webhook/` | primește evenimentele Stripe și le scrie în CRM |
 | `supabase/functions/stripe-portal/` | „Gestionează abonamentul” pentru părintele logat |
 | `supabase/functions/stripe-checkout-status/` | pagina de succes: verifică plata e-book-ului și dă linkul de descărcare |
@@ -59,10 +66,26 @@ Fiecare scriere lasă un rând în jurnalul CRM-ului (`activity`), ex. „Stripe
 
 ## 2. Securitate
 
-- **Prețul nu vine niciodată din browser.** Cererea trimite doar `offer_id` (și opțional un cod de reducere).
+- **Prețul nu vine niciodată din browser.** Cererea trimite doar `offer_id`, emailul, numele și opțional un cod de reducere.
   Oferta se citește din baza de date (vizibilă, cu preț Stripe), iar prețul din Stripe e verificat: activ, RON,
   **exact suma din CRM**, lunar la abonamente. Dacă diferă, plata e refuzată până la o nouă sincronizare.
   Sumele înregistrate vin doar din evenimentele / sesiunile Stripe.
+- **Codul de reducere se verifică pe server, în baza noastră, înainte de pagina Stripe.** `stripe_coupon_check()` citește
+  `public.coupons` și respinge codul care: nu există în CRM (chiar dacă există în Stripe), e dezactivat sau încă nevalabil
+  („Codul nu este valid.”), a expirat (ziua calendaristică Europe/Bucharest, inclusiv; „Codul a expirat.”), nu se aplică la
+  produsul ales (abonament / e-book, `plans`, `offer_ids`; „Codul nu se aplică la acest produs.”), și-a atins limita totală
+  (`greatest(times_used, încasările cu codul)`, ca în CRM) sau limita pe client — încasările cu acel cod ale familiei /
+  emailului cumpărătorului (`lower(members.email)`, `payments.buyer_email`, familia logată), plus `discounted_cycles` la
+  abonamente („Codul a fost deja folosit.”). Abia apoi pleacă spre Stripe DOAR acel promotion code (`discounts`);
+  `allow_promotion_codes` e mereu `false`, cu sau fără cod, deci codurile nu se pot scrie pe pagina Stripe și regula „o dată
+  pe client” nu poate fi ocolită acolo. Un cod fără email nu se acceptă (limita pe client nu s-ar putea verifica).
+- **Email și nume:** emailul e validat și trecut în litere mici (cel mult 254 de caractere), numele e curățat și tăiat la
+  100 de caractere. Emailul devine `customer_email` doar dacă familia logată nu are deja client Stripe (emailul familiei
+  logate are prioritate); numele merge în `metadata.buyer_name`. Nu se salvează nimic în CRM direct din cerere: CRM-ul se
+  completează doar din evenimentele Stripe.
+- **Adresa de anulare:** `cancel_url` duce la `plata.html?produs=<cheie>&plata=anulata`, cu cheia luată dintr-o hartă
+  `offers.id → cheie` de pe server (`PRODUCT_KEYS` în `stripe-checkout/handler.ts`), nu din cerere; ofertele care lipsesc
+  din hartă se întorc pe `/site.html?plata=anulata`. Adresele se construiesc tot doar din originea permisă.
 - **Webhook:** corpul brut e verificat cu semnătura Stripe (`constructEventAsync` + `SubtleCryptoProvider`,
   `STRIPE_WEBHOOK_SECRET`); fără semnătură validă sau cu semnătură mai veche de 5 minute → 400, nimic scris.
 - **Idempotență:** fiecare eveniment e ținut minte în `stripe_events`; o livrare repetată nu mai scrie nimic.
@@ -92,10 +115,11 @@ Toate cheile se pun **doar** în dashboard-urile Stripe și Supabase. Nu le trim
 4. Settings → Customer emails: pornește „Successful payments” (chitanța Stripe) și „Refunds”.
 
 ### 3.2 Migrarea bazei de date
-După review, în Supabase → SQL Editor rulează `supabase/migrations/20261215100000_stripe.sql`, apoi
-`supabase/migrations/20261215110000_stripe_portal.sql` (amândouă se pot rula de mai multe ori fără efecte în plus).
-Prima nu depinde de migrarea portalului; a doua se creează oricum, dar butonul din portal merge doar cu migrarea
-portalului (20261210150000) aplicată.
+După review, în Supabase → SQL Editor rulează, în ordine, `supabase/migrations/20261215100000_stripe.sql`,
+`supabase/migrations/20261215110000_stripe_portal.sql` și `supabase/migrations/20261215120000_stripe_coupon_check.sql`
+(toate se pot rula de mai multe ori fără efecte în plus). Prima nu depinde de migrarea portalului; a doua se creează
+oricum, dar butonul din portal merge doar cu migrarea portalului (20261210150000) aplicată. A treia are nevoie de tabelul
+`coupons` (20261210185000); fără ea, plata cu cod de reducere dă eroare (plata fără cod merge).
 
 ### 3.3 Secretele funcțiilor (Supabase → Edge Functions → Secrets)
 | Nume | Valoare |
@@ -139,14 +163,20 @@ Se rulează din nou după orice schimbare de preț în CRM: se creează un preț
 existenți rămân pe prețul lor până îi muți din Stripe). Prețurile speciale (`members.custom_price`) nu sunt în Stripe.
 
 ### 3.7 Codurile de reducere
-Cupoanele din CRM (FIIDE10, ACCES10, AUGUST21, CLUB10 …) nu se copiază automat. În Stripe → Product catalog →
-Coupons: creezi cuponul (procent / sumă, durata: o dată / mai multe luni / mereu, eventual doar pentru anumite
-produse) și apoi un **Promotion code** cu exact același cod. Clientul îl poate scrie pe pagina Stripe; codul
-folosit ajunge în `payments.coupon_code`, iar `coupons.times_used` crește.
-Atenție la codurile de **100%** (ex. AUGUST21): pe un e-book, Stripe confirmă comanda fără plată
-(`no_payment_required`), iar CRM-ul o înregistrează ca vânzare de 0 lei și dă linkul de descărcare. Oricine știe
-codul primește e-book-ul gratuit; dacă nu vrei asta, limitează promotion code-ul în Stripe (doar anumite produse,
-număr maxim de folosiri, dată de expirare sau doar anumiți clienți).
+Un cod funcționează doar dacă există **în două locuri**, cu exact același text:
+1. în CRM, **Plăți → Cupoane** (tabelul `coupons`): aici stau regulile pe care le aplică serverul — activ, de la / până la,
+   abonamente sau e-book-uri (și care), limita totală de utilizări, limita pe client, câte luni are reducere;
+2. în Stripe → Product catalog → Coupons: cuponul (procent / sumă, durata: o dată / mai multe luni / mereu, eventual doar
+   pentru anumite produse) și apoi un **Promotion code** activ cu exact același cod. Stripe face reducerea efectivă.
+Clientul scrie codul pe `plata.html` („Ai un cod de reducere?”), nu pe pagina Stripe (acolo câmpul e oprit). Codul din Stripe
+care nu e în CRM e respins; la fel cel din CRM care nu are promotion code activ în Stripe. Codul folosit ajunge în
+`payments.coupon_code`, iar `coupons.times_used` crește. Pe Stripe sunt deja create ACCES10 (100%, mereu, doar Materiale) și
+CLUB10 (50%, o dată, doar Materiale), care au și rânduri în `coupons`.
+Atenție la codurile de **100%** pe un e-book: Stripe confirmă comanda fără plată (`no_payment_required`), iar CRM-ul o
+înregistrează ca vânzare de 0 lei și dă linkul de descărcare. Limitează-le în CRM (`usage_limit`, `limit_per_customer`,
+`expires_at`) ca să nu poată fi folosite de oricine și de oricâte ori.
+Limitele se verifică la deschiderea plății, iar încasarea se înregistrează abia după plată: două plăți deschise în același
+timp cu același cod pot trece amândouă. Pentru coduri foarte valoroase pune și în Stripe „Max redemptions” pe promotion code.
 
 ### 3.8 Customer Portal (Settings → Billing → Customer portal)
 - pornit: actualizare metodă de plată, istoric facturi, **anulare abonament → la sfârșitul perioadei**;
@@ -194,12 +224,16 @@ e nevoie de un program de facturare sau de contabil; stabiliți cu contabilul cu
 
 ### 3.14 Pornirea plății pe site și în portal
 Doar după 3.1–3.10 (în Test mode) și, pentru bani reali, 3.11:
-1. `site.html`: `var PAY = { provider: 'wix' };` → `'stripe'`. Butoanele „Alege …” / „Cumpără acum” trimit la
-   `stripe-checkout` doar `offer_id` (maparea cheie → `offers.id` e în `OFFER_IDS`, lângă `LINKS`) și duc pe pagina
-   Stripe. Cu `'wix'` totul rămâne ca înainte (linkurile Wix din `LINKS`).
+1. `site.html`: `var PAY = { provider: 'wix' };` → `'stripe'`. Butoanele „Alege …” / „Cumpără acum” devin linkuri spre
+   `plata.html?produs=<cheie>` (în aceeași filă; cheile sunt cele din `LINKS` / `OFFER_IDS`). Pe `plata.html` clientul
+   scrie emailul, numele și eventual codul, apasă „Plătește” și ajunge pe pagina Stripe (cererea către `stripe-checkout`
+   conține doar `offer_id`, `email`, `name` și `coupon`). Cu `'wix'` totul rămâne ca înainte (linkurile Wix din `LINKS`).
+   `plata.html` are propriul tabel de produse (nume, preț afișat, imagine din bucketul `produse`, `offers.id`); când se
+   schimbă un preț sau o ofertă, se actualizează și acolo (prețul real îl citește oricum serverul din CRM) și în
+   `PRODUCT_KEYS` din `stripe-checkout/handler.ts`.
 2. `portal.html`: `const PAY={provider:'wix'};` → `'stripe'`. În „Contul meu” apare „Gestionează abonamentul / cardul”
    doar pentru familiile cu client Stripe.
-3. Publică site-ul (Vercel). Verifică o plată de test cap-coadă: site → Stripe → `plata-reusita.html` → descărcare.
+3. Publică site-ul (Vercel; `plata.html` e pagină nouă, `noindex`). Verifică o plată de test cap-coadă: site → `plata.html` → Stripe → `plata-reusita.html` → descărcare, și o plată anulată (înapoi pe `plata.html` cu nota „Plata a fost anulată”).
 Revenirea la Wix: aceleași două rânduri, înapoi pe `'wix'`.
 
 ### Ce vede adminul în CRM (doar citire)
@@ -210,26 +244,30 @@ Revenirea la Wix: aceleași două rânduri, înapoi pe `'wix'`.
 
 ## 4. Teste
 
-`tests/qa/stripe.test.js` (în scratchpad-ul sesiunii, ca celelalte suite QA): 53 de teste, rulate cu Node pe un
+`tests/qa/stripe.test.js` (în scratchpad-ul sesiunii, ca celelalte suite QA): 67 de teste, rulate cu Node pe un
 PostgreSQL local cu toate migrările (funcțiile SQL rulează de-adevăratelea, ca service_role) și cu biblioteca Stripe
 reală pentru semnăturile webhook-urilor: semnătură lipsă / greșită / modificată / veche, livrări repetate, preț trimis
 din browser ignorat, CORS, ciclul complet al unui abonament (creare familie, inclusiv cu evenimente simultane, plată, reînnoire, plată eșuată,
 anulare programată, încheiere, anulare imediată, schimbare de plan), rambursări, e-book-uri, descărcări (doar plăți
-confirmate, limită, rambursate, expirate), sincronizarea produselor, drepturile din baza de date. Funcțiile au trecut și
-de `deno check` / `deno lint`.
+confirmate, limită, rambursate, expirate), sincronizarea produselor, drepturile din baza de date. Regula codurilor de
+reducere (`stripe_coupon_check` pe PostgreSQL + `stripe-checkout`): cod inexistent / dezactivat / nevalabil încă / expirat
+(limita zilei București), alt produs (scope, plans, offer_ids), limita totală (`greatest`), limita pe client (după email,
+familie, `buyer_email`), mesajele în română, codul din Stripe dar nu din CRM, `allow_promotion_codes` false, email și nume
+(validare, tăiere, prioritatea clientului Stripe), `cancel_url`. Funcțiile au trecut și de `deno check` / `deno lint`.
 
-`tests/qa/stripe-ui.test.js`: interfața (Playwright, fără rețea reală): cu `PAY` pe `'wix'` site-ul și portalul nu se
-schimbă; cu `'stripe'` cererea conține doar `offer_id`, fără dublă trimitere, redirect doar spre `checkout.stripe.com` /
-`billing.stripe.com`, erori cu telefonul, texte escapate; `plata-reusita.html` (plătit, neconfirmat, rambursat, limită,
-link străin refuzat); CRM în demo, cu date Stripe și fără migrare; `portal_stripe()` pe PostgreSQL.
+`tests/qa/stripe-ui.test.js` (31 de teste): interfața (Playwright, fără rețea reală): cu `PAY` pe `'wix'` site-ul și portalul nu se
+schimbă; cu `'stripe'` butoanele duc pe `plata.html?produs=<cheie>`; `plata.html` (toate cele 11 produse, produs necunoscut,
+validare, cererea cu doar `offer_id` / `email` / `name` / `coupon`, fără dublă trimitere, timeout de 20 s, erori cu telefonul,
+redirect doar spre `checkout.stripe.com`, `?demo`, anulare, 390 / 1440 px, luminos / întunecat, contrast AA, fără scroll
+orizontal); `plata-reusita.html` (plătit, neconfirmat, rambursat, limită, link străin refuzat); portalul cu
+`billing.stripe.com`; CRM în demo, cu date Stripe și fără migrare; `portal_stripe()` pe PostgreSQL.
 
 ## 5. Ce urmează (nu e făcut)
 - Pornirea plății pe site și în portal (pasul 3.14), după testul complet în Test mode.
-- Pe site, codul de reducere se scrie pe pagina Stripe (`allow_promotion_codes`); site-ul nu are câmp de cod.
 - Portalul (`my_owns_offer`, migrarea 20261210150000, neaplicată) încă dă acces la un e-book și după o rambursare
   integrală; se poate adăuga condiția `refunded_amount < amount` după ce ambele migrări sunt aplicate.
 - Familiile create automat la prima plată au doar părintele și emailul: copiii se completează în CRM.
-- Emailul scris pe pagina Stripe nu e verificat. O plată anonimă (de pe site) se leagă de familia cu același email
+- Emailul scris pe `plata.html` / pagina Stripe nu e verificat. O plată anonimă (de pe site) se leagă de familia cu același email
   (ca la importul din Wix); dacă familia nu avea încă client Stripe, îl primește pe cel al plătitorului. Verifică în
   Jurnal rândurile „Stripe · …” la plăți de la familii existente, mai ales dacă un părinte spune că „Gestionează
   abonamentul” îi arată alt card.

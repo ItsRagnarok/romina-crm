@@ -162,10 +162,7 @@ button { font: inherit; }
 .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .form-err { font-size: 14.5px; line-height: 1.5; font-weight: 600; color: var(--danger-ink); background: var(--terra-pal); border-left: 4px solid var(--danger); border-radius: 8px; padding: 12px 14px; }
 .form-err a { color: inherit; font-weight: 800; white-space: nowrap; }
-/* plata online (Stripe): eroare sub buton, buton ocupat, mesaj după o plată anulată */
-.pay-err { flex-basis: 100%; margin-top: 10px; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--danger-ink); background: var(--terra-pal); border-left: 4px solid var(--danger); border-radius: 8px; padding: 10px 12px; text-align: left; }
-.pay-err a { color: inherit; font-weight: 800; white-space: nowrap; }
-.btn[aria-busy="true"] { opacity: .72; cursor: progress; transform: none; }
+/* plata online (Stripe): mesaj după o plată anulată */
 .pay-note { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; width: min(560px, calc(100% - 32px)); display: flex; gap: 12px; align-items: flex-start; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-left: 4px solid var(--sage); border-radius: 12px; padding: 14px 14px 14px 16px; box-shadow: 0 14px 30px rgba(var(--shadow), .16); font-size: 15px; line-height: 1.5; }
 .pay-note p { flex: 1; }
 .pay-note a { color: inherit; font-weight: 800; white-space: nowrap; }
@@ -817,11 +814,12 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 
   /* ============ Plata online ============
      PAY.provider: 'wix' = butoanele duc pe site-ul Wix, exact ca până acum (implicit);
-                   'stripe' = butoanele pornesc plata online prin funcția stripe-checkout (pagina de plată Stripe).
+                   'stripe' = butoanele duc (în aceeași filă) pe plata.html?produs=<cheie>, pagina noastră de plată:
+                   acolo se scriu emailul, numele și eventual un cod de reducere, iar de acolo se merge pe pagina Stripe.
      Se trece pe 'stripe' DOAR după pașii din docs/stripe.md (cont Stripe, migrare, funcții publicate, sincronizare).
-     În browser nu există nicio cheie Stripe: trimitem DOAR id-ul ofertei; prețul îl citește funcția din baza de date. */
+     Aici nu se trimite nimic și nu există nicio cheie Stripe; prețul îl citește funcția stripe-checkout din baza de date. */
   var PAY = { provider: 'wix' };
-  /* cheia din LINKS → offers.id din Romina DB (citite pe 2026-12-15) */
+  /* cheia din LINKS → offers.id din Romina DB (citite pe 2026-12-15); aceleași chei și id-uri sunt în plata.html */
   var OFFER_IDS = {
     standard: '01e82c02-d830-449e-aa22-95d5b869c937',                  // Abonament STANDARD
     family: 'd5959274-24bd-484f-b9b2-ed50d72da325',                    // Abonament FAMILY
@@ -837,86 +835,17 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
   };
   var STRIPE_ON = PAY.provider === 'stripe';
   var PAY_DEMO = /[?&]demo(=|&|$)/.test(location.search);
-  var PAY_TIMEOUT_MS = 20000;
-  var paying = false;
 
-  /* mesaj sub buton: text (textContent, niciodată HTML) + telefonul ca rezervă */
-  function payError(a, msg) {
-    clearPayErrors();
-    var box = document.createElement('p');
-    box.className = 'pay-err';
-    box.setAttribute('role', 'alert');
-    box.appendChild(document.createTextNode(msg + ' '));
-    var tel = document.createElement('a');
-    tel.href = 'tel:+40757393076';
-    tel.textContent = '+40 757 393 076';
-    box.appendChild(document.createTextNode('Ne poți suna la '));
-    box.appendChild(tel);
-    box.appendChild(document.createTextNode('.'));
-    (a.closest('.prod-b, .price, .card, article') || a.parentNode).appendChild(box);
-  }
-  function clearPayErrors() { $$('.pay-err').forEach(function (e) { e.remove(); }); }
-  function setPayBusy(a, on) {
-    paying = on;
-    if (on) {
-      a.setAttribute('aria-busy', 'true');
-      a.setAttribute('aria-disabled', 'true');
-      a.setAttribute('data-txt', a.textContent);
-      a.textContent = 'Se deschide plata…';
-    } else {
-      a.removeAttribute('aria-busy');
-      a.removeAttribute('aria-disabled');
-      if (a.hasAttribute('data-txt')) { a.textContent = a.getAttribute('data-txt'); a.removeAttribute('data-txt'); }
-    }
-  }
-  /* POST {offer_id} → { ok, url } ; mergem DOAR pe pagina de plată Stripe (checkout.stripe.com) */
-  function startCheckout(a, key) {
-    if (paying) return;                         // fără dublă trimitere (inclusiv pe alt buton)
-    clearPayErrors();
-    if (PAY_DEMO) { payError(a, 'Mod demo: aici s-ar deschide pagina de plată Stripe. Nu se trimite nimic.'); return; }
-    setPayBusy(a, true);
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var timer = ctl ? setTimeout(function () { ctl.abort(); }, PAY_TIMEOUT_MS) : null;
-    fetch(SUPABASE_URL + '/functions/v1/stripe-checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
-      body: JSON.stringify({ offer_id: OFFER_IDS[key] }),
-      signal: ctl ? ctl.signal : undefined
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j || {} }; });
-    }).then(function (res) {
-      clearTimeout(timer);
-      var url = res.j && typeof res.j.url === 'string' ? res.j.url : '';
-      if (res.status === 200 && res.j.ok === true && /^https:\/\/checkout\.stripe\.com\/[^\s"'<>]+$/.test(url)) {
-        location.assign(url);                   // butonul rămâne ocupat până pleacă pagina
-        return;
-      }
-      var e = new Error('checkout ' + res.status);
-      // mesajele funcției sunt în română și generice (ex. 409: prețul nu e sincronizat); le arătăm doar pe cele 4xx
-      e.userMsg = res.status >= 400 && res.status < 500 && typeof res.j.error === 'string' ? res.j.error.slice(0, 200) : '';
-      throw e;
-    }).catch(function (e) {
-      clearTimeout(timer);
-      setPayBusy(a, false);
-      try { console.warn('Plata online nu a pornit:', (e && e.message) || 'necunoscut'); } catch (x) {}
-      payError(a, (e && e.userMsg) || 'Plata online nu a putut porni acum. Încearcă din nou peste câteva minute.');
-      a.focus();
-    });
-  }
+  /* butonul de cumpărare → pagina noastră de plată, în aceeași filă (cu ?demo păstrat, ca să nu se trimită nimic) */
   function setupPayButton(a, key) {
+    a.href = 'plata.html?produs=' + encodeURIComponent(key) + (PAY_DEMO ? '&demo' : '');
     a.removeAttribute('target');
     a.removeAttribute('rel');
-    a.setAttribute('role', 'button');
     a.setAttribute('data-pay', key);
     var label = a.getAttribute('aria-label');
     if (label) a.setAttribute('aria-label', label.replace(/\s*\(se deschide într-o filă nouă\)/, ''));
-    a.addEventListener('click', function (ev) { ev.preventDefault(); startCheckout(a, key); });
-    a.addEventListener('keydown', function (ev) { if (ev.key === ' ') { ev.preventDefault(); startCheckout(a, key); } });
+    $$('.sr-only', a).forEach(function (h) { h.parentNode.removeChild(h); });
   }
-  /* înapoi din pagina Stripe cu „Înapoi” (bfcache): butonul nu mai rămâne „Se deschide plata…” */
-  window.addEventListener('pageshow', function (ev) {
-    if (ev.persisted) $$('a[data-pay][aria-busy]').forEach(function (a) { setPayBusy(a, false); });
-  });
   /* întoarcerea de la Stripe: ?plata=ok → pagina de confirmare; ?plata=anulata → mesaj discret, fără nimic încasat */
   (function () {
     var m = /[?&]plata=(ok|anulata)(&|$)/.exec(location.search);
@@ -1030,7 +959,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
   });
   setFaq(0);
 
-  /* ---------- Linkuri externe (din LINKS); cu PAY.provider = 'stripe', butoanele de cumpărare pornesc plata online ---------- */
+  /* ---------- Linkuri externe (din LINKS); cu PAY.provider = 'stripe', butoanele de cumpărare duc pe plata.html ---------- */
   $$('a[data-link]').forEach(function (a) {
     var key = a.getAttribute('data-link');
     if (STRIPE_ON && OFFER_IDS[key]) { setupPayButton(a, key); return; }

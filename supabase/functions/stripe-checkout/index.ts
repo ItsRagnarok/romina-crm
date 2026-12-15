@@ -1,4 +1,4 @@
-// Edge function „stripe-checkout” (Supabase, Deno): POST {offer_id, coupon?} → {url} spre pagina de plată Stripe (site.html anonim sau portal.html cu tokenul părintelui).
+// Edge function „stripe-checkout” (Supabase, Deno): POST {offer_id, email?, name?, coupon?} → {url} spre pagina de plată Stripe (plata.html anonim sau portal.html cu tokenul părintelui).
 // Toată logica e în handler.ts (comentată acolo); aici e doar legătura cu Deno și cu biblioteca Stripe.
 //
 // Deploy (îl face proprietarul proiectului, după review; vezi docs/stripe.md):
