@@ -383,6 +383,21 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 @media (max-width: 520px) {
   .stat { gap: 20px; padding: 0 20px; }
 }
+/* 1b. VIDEO DE PREZENTARE (între citat și secțiunea principală) */
+.vid { padding-top: clamp(36px,5vw,64px); background: var(--bg); }
+.vid-frame { position: relative; width: 100%; max-width: 1040px; margin: 0 auto; aspect-ratio: 16/9; border-radius: 24px; overflow: hidden; background: #3A2A21; box-shadow: 0 30px 60px -28px rgba(var(--shadow), .45); }
+.vid-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.vid-start { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: linear-gradient(180deg, transparent 55%, rgba(43,33,27,.6)); cursor: pointer; color: #fff; }
+.vid-start[hidden] { display: none; }
+.vid-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: clamp(64px,9vw,104px); aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 12px 30px rgba(var(--shadow),.3); transition: transform .2s ease; }
+.vid-play::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); }
+.vid-start:hover .vid-play, .vid-start:focus-visible .vid-play { transform: translate(-50%,-50%) scale(1.06); }
+.vid-start:focus-visible { outline: 3px solid var(--terra-btn); outline-offset: -6px; }
+.vid-cap { position: absolute; left: clamp(16px,3vw,32px); bottom: clamp(14px,2.6vw,28px); text-align: left; }
+.vid-cap b { display: block; font: 600 clamp(17px,2.2vw,26px)/1.2 var(--serif); }
+.vid-cap span { font-size: 14px; opacity: .9; }
+.vid-dur { position: absolute; right: clamp(16px,3vw,32px); bottom: clamp(14px,2.6vw,28px); background: rgba(0,0,0,.45); font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 999px; }
+@media (max-width: 600px) { .vid-cap span, .vid-dur { display: none; } .vid-frame { border-radius: 16px; } }
 </style>
 </head>
 <body>
@@ -408,6 +423,20 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 
 <main>
 <!-- 2. EROU + FORMULAR -->
+<!-- 1b. VIDEO DE PREZENTARE -->
+<section class="vid" aria-label="Video de prezentare">
+  <div class="wrap">
+    <div class="vid-frame">
+      <video id="vid-prez" src="media/prezentare.mp4" poster="media/prezentare.jpg" preload="none" playsinline controls aria-label="Video de prezentare: Bun venit în Clubul de Poveste, cu Romina Smeu"></video>
+      <button class="vid-start" type="button" id="vid-start" aria-label="Pornește videoul de prezentare (1 minut și 24 de secunde)">
+        <span class="vid-play" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#8C5047"/></svg></span>
+        <span class="vid-cap" aria-hidden="true"><b>Bun venit în Clubul de Poveste</b><span>cu Romina Smeu</span></span>
+        <span class="vid-dur" aria-hidden="true">1:24</span>
+      </button>
+    </div>
+  </div>
+</section>
+
 <section id="acasa" class="hero" aria-labelledby="hero-title">
   <div class="wrap">
     <div class="hero-l">
@@ -975,6 +1004,19 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
       a.appendChild(hint);
     }
   });
+
+  /* ---------- Video de prezentare: butonul mare pornește videoul cu sunet, apoi rămân controalele native ---------- */
+  (function () {
+    var v = $('#vid-prez'), b = $('#vid-start');
+    if (!v || !b) return;
+    v.removeAttribute('controls');  /* fără JS rămân controalele native; cu JS apar după primul clic */
+    b.addEventListener('click', function () {
+      b.hidden = true;
+      v.setAttribute('controls', '');
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      v.focus();
+    });
+  })();
 
   /* ---------- Formular „Rezervă prima ședință gratuită” → public.bookings ---------- */
   var DEMO = /[?&]demo(=|&|$)/.test(location.search);  // ?demo: nu trimite nimic, doar succes local
