@@ -61,6 +61,12 @@ h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.15; margin-bottom: 12px; 
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .btn:hover { transform: none; } }
 footer { text-align: center; font-size: 13px; color: var(--muted); padding: 18px 16px 28px; }
 footer a { margin: 0 8px; }
+.acct { margin-top: 26px; padding: 20px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.acct h2 { font-size: 21px; margin-bottom: 6px; }
+.acct label { display: block; font-weight: 700; font-size: 14px; margin: 14px 0 6px; }
+.acct input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); }
+.acct .btn { margin-top: 16px; width: 100%; }
+.ok { margin-top: 14px; font-weight: 700; color: var(--sage-ink); }
 .demo { background: #F3E3B5; color: #5A4310; font-size: 13px; font-weight: 700; text-align: center; padding: 6px 16px; }
 </style>
 </head>
@@ -125,6 +131,7 @@ footer a { margin: 0 8px; }
       show('<div class="icon">' + ICON_OK + '</div><h1>Îți mulțumim! Plata a fost primită.</h1>' + name +
         '<p class="lead" style="margin-top:16px">' + esc(d.message || 'Romina îți trimite e-book-ul în cel mai scurt timp.') + '</p>' +
         '<p class="hint">Stripe îți trimite chitanța pe email. Pentru orice întrebare, sună-ne la ' + TEL + '.</p><div class="actions">' + BACK + '</div>');
+      accountBlock();
       return;
     }
     show('<div class="icon">' + ICON_OK + '</div><h1>Îți mulțumim! E-book-ul e al tău.</h1>' + name +
@@ -132,6 +139,7 @@ footer a { margin: 0 8px; }
       '<div class="actions"><button class="btn btn-terra" type="button" id="dl">Descarcă e-book-ul</button>' + BACK + '</div>' +
       '<p class="hint" id="left">' + esc(left(+d.downloads_left || 0)) + ' Linkul e valabil 10 minute de la apăsare.</p><div id="dlerr"></div>');
     document.getElementById('dl').addEventListener('click', download);
+    accountBlock();
   }
 
   function download() {
@@ -154,6 +162,52 @@ footer a { margin: 0 8px; }
     }).then(function () {
       busy = false; b.disabled = false; b.removeAttribute('aria-busy'); b.textContent = 'Descarcă e-book-ul';
     });
+  }
+
+  /* Contul de portal, chiar aici: clienta își alege parola; funcția stripe-create-account verifică plata la Stripe
+     și face contul cu emailul din plată (o singură dată). */
+  var FN_ACCOUNT = SUPABASE_URL + '/functions/v1/stripe-create-account';
+  function accountBlock() {
+    if (!DEMO && !SESSION_RE.test(sid)) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'acct';
+    wrap.innerHTML = '<h2>Fă-ți contul în portal</h2>' +
+      '<p class="hint" style="margin-top:0">În portal găsești lecțiile, materialele și e-book-urile tale. Contul se face cu emailul cu care ai plătit.</p>' +
+      '<form id="acctf" novalidate><label for="pw1">Alege o parolă (minim 8 caractere)</label>' +
+      '<input id="pw1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>' +
+      '<label for="pw2">Scrie parola încă o dată</label>' +
+      '<input id="pw2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>' +
+      '<button class="btn btn-terra" type="submit" id="acctb">Creează contul</button></form><div id="accterr"></div>';
+    box.appendChild(wrap);
+    var f = document.getElementById('acctf'), b = document.getElementById('acctb'), out = document.getElementById('accterr');
+    var sending = false;
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (sending) return;
+      var p1 = document.getElementById('pw1').value, p2 = document.getElementById('pw2').value;
+      out.innerHTML = '';
+      if (p1.length < 8) { out.innerHTML = '<p class="err" role="alert">Parola trebuie să aibă cel puțin 8 caractere.</p>'; return; }
+      if (p1 !== p2) { out.innerHTML = '<p class="err" role="alert">Cele două parole nu sunt la fel.</p>'; return; }
+      if (DEMO) { done({ created: true, email: 'exemplu@email.ro' }); return; }
+      sending = true; b.disabled = true; b.setAttribute('aria-busy', 'true'); b.textContent = 'Se creează contul…';
+      var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = ctl ? setTimeout(function () { ctl.abort(); }, TIMEOUT_MS) : null;
+      fetch(FN_ACCOUNT, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sid, password: p1 }), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j || {} }; }); })
+        .then(function (res) {
+          clearTimeout(timer);
+          if (res.status === 200 && res.j.ok === true) { done(res.j); return; }
+          out.innerHTML = '<p class="err" role="alert">' + esc(msgOf(res, GENERIC + ' Încearcă din nou.')) + '</p>';
+        }, function () { clearTimeout(timer); out.innerHTML = '<p class="err" role="alert">' + esc(GENERIC + ' Încearcă din nou.') + '</p>'; })
+        .then(function () { sending = false; b.disabled = false; b.removeAttribute('aria-busy'); b.textContent = 'Creează contul'; });
+    });
+    function done(j) {
+      var em = esc(j.email || '');
+      wrap.innerHTML = j.created
+        ? '<h2>Contul e gata!</h2><p class="ok">Intră în portal cu emailul ' + em + ' și parola aleasă acum.</p><div class="actions"><a class="btn btn-terra" href="portal.html">Intră în portal</a></div>'
+        : '<h2>Ai deja cont în portal</h2><p class="hint">Intră cu emailul ' + em + ' și parola ta. Dacă nu o mai știi, scrie-i Rominei sau sună-ne la ' + TEL + '.</p><div class="actions"><a class="btn btn-terra" href="portal.html">Intră în portal</a></div>';
+    }
   }
 
   function check() {
@@ -180,10 +234,11 @@ footer a { margin: 0 8px; }
       '<p class="lead">Abonamentul a fost plătit. Îți mulțumim!</p>' +
       '<ol class="steps">' +
       '<li><span>Stripe îți trimite pe email chitanța. Abonamentul se reînnoiește singur în fiecare lună.</span></li>' +
-      '<li><span>Accesul se activează automat în câteva minute. Dacă ai deja cont în portal, îl vezi în „Contul meu”. Dacă ești nou în club, Romina îți trimite datele de intrare.</span></li>' +
+      '<li><span>Accesul se activează automat în câteva minute. Dacă ești nou, fă-ți mai jos contul în portal. Dacă ai deja cont, intră cu parola ta.</span></li>' +
       '<li><span>Cardul, facturile și anularea le găsești în portal, la „Contul meu” → „Gestionează abonamentul”.</span></li>' +
       '</ol><div class="actions"><a class="btn btn-terra" href="portal.html">Intră în portal</a>' + BACK + '</div>' +
       '<p class="hint">Ai o întrebare? Sună-ne la ' + TEL + '.</p>');
+    accountBlock();
   }
 
   if (DEMO) document.getElementById('demo').hidden = false;

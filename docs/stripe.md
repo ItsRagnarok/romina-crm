@@ -41,6 +41,7 @@ CRM (admin) ──▶ stripe-sync-products ──▶ creează în Stripe produse
 | `supabase/functions/stripe-webhook/` | primește evenimentele Stripe și le scrie în CRM |
 | `supabase/functions/stripe-portal/` | „Gestionează abonamentul” pentru părintele logat |
 | `supabase/functions/stripe-checkout-status/` | pagina de succes: verifică plata e-book-ului și dă linkul de descărcare |
+| `supabase/functions/stripe-create-account/` | pagina de succes: clienta își alege parola și primește contul de portal (o singură dată, cu emailul din plată, în cel mult 72 de ore de la plată) |
 | `supabase/functions/stripe-sync-products/` | doar admin: pune oferta din CRM în Stripe |
 | `supabase/functions/_shared/stripe-common.ts`, `stripe-records.ts` | cod comun (CORS, erori, citirea obiectelor Stripe) |
 
@@ -135,6 +136,7 @@ oricum, dar butonul din portal merge doar cu migrarea portalului (20261210150000
 supabase functions deploy stripe-webhook         --project-ref ccsuzpxjfplzqlherzjh --no-verify-jwt
 supabase functions deploy stripe-checkout        --project-ref ccsuzpxjfplzqlherzjh --no-verify-jwt
 supabase functions deploy stripe-checkout-status --project-ref ccsuzpxjfplzqlherzjh --no-verify-jwt
+supabase functions deploy stripe-create-account --project-ref ccsuzpxjfplzqlherzjh --no-verify-jwt
 supabase functions deploy stripe-portal          --project-ref ccsuzpxjfplzqlherzjh --no-verify-jwt
 supabase functions deploy stripe-sync-products   --project-ref ccsuzpxjfplzqlherzjh --no-verify-jwt
 ```
