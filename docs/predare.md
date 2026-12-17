@@ -88,29 +88,18 @@ Stripe → **Settings** → **Business** → **Public details**:
 
 ## 4. Bunny Stream (videourile, fără YouTube, fără descărcare)
 
-1. Intri pe **https://bunny.net** → **Sign up** (email + parolă) → confirmi emailul.
-2. În meniul din stânga: **Stream** → **+ Add Video Library**.
-   - **Name:** `Romina - Lectii`
-   - **Regiuni:** bifezi doar **Europe** (Frankfurt). E mai ieftin și mai rapid pentru România.
-   - **Add Video Library**.
-3. Intri în bibliotecă → **Security**:
-   - **Enable Token Authentication** → **pornit**. Linkurile expiră și nu pot fi date mai departe.
-   - **Allowed Domains / Referrers:** adaugi `romina-crm.vercel.app` și `parintisicopiide10.com`
-   - **Block direct URL file access** → **pornit**
-   - **Enable MP4 Fallback** → **oprit**. Astfel nu există un fișier .mp4 de descărcat.
-4. Tot în bibliotecă → **Player**:
-   - Opțional, **Watermark**: poza cu logo.
-5. **Plata:** Bunny cere un card sau un credit inițial (Account → Billing). Pentru 30 GB costul e de câțiva euro pe lună.
-6. Cheile, din bibliotecă → **API**:
-   - **Video Library ID** (un număr)
-   - **API Key**
-   - Din **Security**: **Token Authentication Key**
-7. Le pui în Supabase → Edge Functions → Secrets:
-   - `BUNNY_LIBRARY_ID` = Video Library ID
-   - `BUNNY_API_KEY` = API Key
-   - `BUNNY_TOKEN_KEY` = Token Authentication Key
+Tu pui **o singură cheie**. Biblioteca video, setările de siguranță (linkuri care expiră, fără descărcare, doar de pe
+site-ul tău) și importul celor 76 de videouri le face CRM-ul (vezi `docs/bunny.md`).
 
-**După asta îmi spui „gata Bunny”.** Mut eu cele 76 de videouri din Wix direct în Bunny, le leg de lecții și pun playerul în portal.
+1. Intri pe **https://bunny.net** → **Sign up** (email + parolă) → confirmi emailul.
+2. **Plata:** Bunny cere un card sau un credit inițial (Account → Billing). Pentru 30 GB costul e de câțiva euro pe lună.
+3. Cheia contului: sus-dreapta, contul tău → **Account settings** → **API** → **API Key** → o copiezi.
+   (E cheia **contului**, nu a unei biblioteci. Nu creezi nicio bibliotecă: o creează CRM-ul.)
+4. O pui în Supabase → **Edge Functions** → **Secrets** → **Add new secret**:
+   - Name: `BUNNY_API_KEY`
+   - Value: cheia copiată la pasul 3
+
+**După asta îmi spui „gata Bunny”.** Eu public funcțiile, apăs „Configurează Bunny” (biblioteca „Romina - Lectii” se creează și se securizează singură), mut cele 76 de videouri din Wix direct în Bunny, le leg de lecții și pun playerul în portal.
 
 ---
 

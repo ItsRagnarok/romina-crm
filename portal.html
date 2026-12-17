@@ -1120,6 +1120,7 @@ body.has-tabbar { --sticky-top: 88px; }
 .prose pre { white-space: pre-wrap; background: var(--surface-2); padding: 12px; border-radius: 10px; }
 .video-box { border-radius: var(--r); overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
 .video-box video { width: 100%; height: 100%; display: block; }
+.video-box iframe { width: 100%; height: 100%; display: block; border: 0; }
 .video-ph { aspect-ratio: 16 / 9; border-radius: var(--r); background: var(--beige-pal); display: grid; place-items: center; text-align: center; color: var(--muted); padding: 20px; }
 .video-ph .pc-icon { width: 40px; height: 40px; color: var(--terra); display: block; margin: 0 auto 8px; }
 
@@ -2055,6 +2056,12 @@ const PANEL_URL='index.html';   // panoul de administrare (pentru conturile de a
    Se trece pe 'stripe' odată cu site.html, după pașii din docs/stripe.md. Nicio cheie Stripe în pagină. */
 const PAY={provider:'wix'};
 const STRIPE_ON=PAY.provider==='stripe';
+/* videourile lecțiilor: 'wix' = ca până acum (<video> cu adresa din Wix); 'bunny' = player Bunny Stream protejat, cu link
+   semnat de 2 ore cerut la funcția video-token (doar părinții cu acces la program). O lecție fără video în Bunny
+   (sau o eroare a funcției) rămâne pe varianta de acum. Se trece pe 'bunny' după importul din docs/bunny.md. */
+const VIDEO={provider:'wix'};
+const BUNNY_ON=VIDEO.provider==='bunny';
+const BUNNY_EMBED_RE=/^https:\/\/iframe\.mediadelivery\.net\/embed\/\d{1,12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\?token=[0-9a-f]{64}&expires=\d{1,12}$/;
 
 const QS=new URLSearchParams(location.search);
 const CONFIGURED=!!(SUPABASE_URL&&SUPABASE_KEY);
@@ -2315,6 +2322,15 @@ function cloudApi(){
    if(!error&&data&&data.ok===true&&typeof data.url==='string'&&/^https:\/\/billing\.stripe\.com\/[^\s"'<>]+$/.test(data.url))return data.url;
    let msg='';try{const j=await error?.context?.json?.();if(j&&typeof j.error==='string')msg=j.error.slice(0,240)}catch{}
    throw new PortalError(msg||STRIPE_PORTAL_MSG,'app',error)},
+  // linkul semnat (2 ore) al playerului Bunny pentru o lecție; null = fără video în Bunny sau funcția nu răspunde
+  // (lecția rămâne pe varianta de acum). Nu se ține în cache: fiecare deschidere a lecției cere un link nou.
+  videoEmbed:async id=>{
+   let r;try{r=await sb.functions.invoke('video-token',{body:{lesson_id:String(id)}})}catch(e){warnErr('video-token',e);return null}
+   const {data,error}=r||{};
+   if(!error&&data&&data.ok===true&&typeof data.embed_url==='string'&&BUNNY_EMBED_RE.test(data.embed_url))return data.embed_url;
+   let code='';try{const j=await error?.context?.json?.();code=j&&typeof j.code==='string'?j.code:''}catch{}
+   if(code!=='no_video')warnErr('video-token',error||new Error('răspuns neașteptat'));
+   return null},
   sessions:async(from,to)=>rowsOf(await rpc('portal_sessions',from||to?{p_from:from||null,p_to:to||null}:{})),
   sections:async()=>rowsOf(await rpc('portal_sections')),
   lessons:async()=>rowsOf(await rpc('portal_lessons')),
@@ -2963,7 +2979,10 @@ PAGES.lectie={title:'Lecție',nav:'cursuri',render:async id=>{
  const all=LS.ok?LS.v:[],secs=SS.ok?SS.v:[],vid=leIsVideo(l),done=!!l.done_at,dur=leDur(l.duration_sec);
  const sec=all.filter(x=>String(x.section_id)===String(l.section_id)),idx=sec.findIndex(x=>String(x.id)===String(l.id));
  const rm=vid?0:leReadMin(l.html),title=i=>{const x=all.find(y=>String(y.id)===String(i));return x?x.title:''};
- const media=vid?(isHttps(l.video_url)
+ const embed=vid&&BUNNY_ON&&!DEMO&&typeof API.videoEmbed==='function'?await API.videoEmbed(l.id).catch(()=>null):null;
+ const media=vid?(embed
+   ?`<section class="card le-player" aria-label="Înregistrarea lecției"><div class="video-box"><iframe src="${esc(embed)}" title="${esc(l.title)}" loading="lazy" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="le-vbar">${icon('video')}<span>Înregistrare video${dur?' · '+esc(dur):''}</span></div></section>`
+   :isHttps(l.video_url)
    ?`<section class="card le-player" aria-label="Înregistrarea lecției"><div class="video-box"><video controls preload="metadata" playsinline aria-label="${esc(l.title)}"${isHttps(l.image_url)?` poster="${esc(l.image_url)}"`:''} src="${esc(l.video_url)}"></video></div><div class="le-vbar">${icon('video')}<span>Înregistrare video${dur?' · '+esc(dur):''}</span></div></section>`
    :`<section class="card le-player"><div class="video-ph"><div>${icon('play-circle')}<p>Înregistrarea nu e disponibilă acum.</p></div></div></section>`)
   :isHttps(l.image_url)?`<section class="le-cover" aria-hidden="true"><img src="${esc(l.image_url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></section>`:'';

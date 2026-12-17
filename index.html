@@ -3179,6 +3179,38 @@ async function loadStripe(){
   if(!miss)console.warn('Datele Stripe nu s-au putut încărca:',msg);
   R.loaded=true;R.mode=miss?'missing':'err';R.err=miss?'':msg}
  STRP=R;return STRP}
+/* ============ Bunny Stream (videourile lecțiilor) ============
+   Importul îl face funcția bunny-import (doar admin): Bunny descarcă singur videourile din Wix, iar CRM-ul doar pornește
+   pașii și arată numerele. Nimic de aici nu intră în S / doSync. Nu se apelează nimic până nu apeși un buton. */
+const BUNNY_MSG='Funcția bunny-import nu a răspuns. Verifică pașii din docs/bunny.md și încearcă din nou.';
+const BUNNY_STEP=5;          // videouri trimise la Bunny pe un apel
+let BNY={busy:'',counts:null,err:'',progress:'',setup:null};
+async function bunnyCall(body){
+ try{const {data,error}=await sb.functions.invoke('bunny-import',{body});
+  if(!error&&data&&data.ok===true)return data;
+  let msg='';try{const j=await error?.context?.json?.();if(j&&typeof j.error==='string')msg=j.error.slice(0,240)}catch{}
+  return {error:msg||BUNNY_MSG}}
+ catch{return {error:BUNNY_MSG}}}
+function bunnyCard(){
+ const c=BNY.counts,v=c&&c.videos||null,l=c&&c.lessons||null,cfg=c&&c.config||null,ready=!!(cfg&&cfg.ready),busy=!!BNY.busy,dis=busy||!CLOUD?' disabled':'';
+ const tag=!CLOUD?badge('demo','badge-expira'):!c?badge('nepornit','badge-outline'):!ready?badge('de configurat','badge-mustard'):v&&v.total>0&&v.ready===v.total?badge('gata','badge-activ'):badge('în lucru','badge-mustard');
+ let txt;
+ if(!CLOUD)txt='În modul demo nu se apelează Bunny. În CRM-ul conectat, de aici muți videourile lecțiilor din Wix în Bunny Stream.';
+ else if(!c)txt='Videourile lecțiilor sunt încă pe Wix. După ce pui cheia <b>BUNNY_API_KEY</b> în Supabase (docs/bunny.md), apasă „Configurează Bunny”: biblioteca se creează și se configurează singură.';
+ else if(!ready)txt=cfg&&cfg.library_id?`Biblioteca <b>${esc(cfg.library_name||'')}</b> (nr. ${esc(cfg.library_id)}) există, dar ${cfg.has_token_key?'lipsește cheia API a bibliotecii':'lipsește cheia de semnare a linkurilor'}. Apasă din nou „Configurează Bunny”; dacă rămâne așa, vezi docs/bunny.md.`
+  :'Bunny nu e configurat încă. Apasă „Configurează Bunny” (are nevoie de cheia BUNNY_API_KEY în Supabase).';
+ else txt=`Biblioteca <b>${esc(cfg.library_name||'')}</b> (nr. ${esc(cfg.library_id)}) e pregătită. `+`<b>${v.ready} din ${nr(v.total,'video','videouri')}</b> gata în Bunny`+(v.queued+v.processing?` · ${v.queued+v.processing} în lucru`:'')+(v.todo?` · ${v.todo} de trimis`:'')+(v.error?` · <b>${v.error} cu eroare</b>`:'')+'.'
+  +(l?` Lecții: ${l.playable} din ${l.video} au video în Bunny`+(l.missing?`, ${l.missing} fără fișier găsit (de legat manual)`:'')+'.':'')
+  +(v.queued+v.processing?' Bunny descarcă și procesează singur videourile; poate dura câteva ore. Apasă „Verifică starea” mai târziu.':'');
+ const errs=c&&Array.isArray(c.errors)&&c.errors.length?`<p class="xs muted">Cu eroare: ${c.errors.slice(0,5).map(e=>esc(e.name||e.id)).join(', ')}${c.errors.length>5?'…':''}</p>`:'';
+ return `<div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('play-circle')}</span><div><b>Bunny Stream</b><small>Videourile lecțiilor, protejate</small></div>${tag}</div>
+  <p>${txt}</p>${errs}
+  ${BNY.setup?`<p class="small" role="status">${esc(BNY.setup)}</p>`:''}${BNY.progress?`<p class="small" role="status">${esc(BNY.progress)}</p>`:''}${BNY.err?`<p class="small" role="alert">⚠ ${esc(BNY.err)}</p>`:''}
+  <div class="row-actions" style="justify-content:flex-start"><button class="btn sm${ready?'':' primary'}" type="button" data-act="bunnySetup"${dis}>${icon('settings')}${BNY.busy==='setup'?'Se configurează…':'Configurează Bunny'}</button>
+  <button class="btn sm" type="button" data-act="bunnyStatus"${dis}>${icon('refresh')}${BNY.busy==='status'?'Se verifică…':'Verifică starea'}</button>
+  ${ready?`<button class="btn sm primary" type="button" data-act="bunnyImport"${dis}>${icon('upload')}${BNY.busy==='import'?'Se importă…':'Importă videourile în Bunny'}</button>`:''}
+  ${ready&&v&&v.error?`<button class="btn sm" type="button" data-act="bunnyImport" data-v="retry"${dis}>Reîncearcă erorile</button>`:''}</div></div>`}
+
 // eticheta unei încasări online (în lista de încasări și în fișa familiei)
 function stripeTag(p){
  const x=STRP.pays[p.id];if(!x)return '';
@@ -4467,6 +4499,7 @@ pages.settings=()=>{
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('globe')}</span><div><b>Wix</b><small>Sursa conținutului</small></div>${badge('doar citire','badge-outline')}</div><p>${libTxt}</p></div>
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('video')}</span><div><b>Zoom</b><small>Sesiuni online</small></div>${badge('manual','badge-outline')}</div><p>Linkurile se pun manual la fiecare sesiune, în Calendar. ${nSess?`${nZoom} din ${nr(nSess,'sesiune','sesiuni')} au link.`:'Nicio sesiune încă.'}</p></div>
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('credit-card')}</span><div><b>Stripe</b><small>Plăți online</small></div>${STRP.mode==='demo'?badge('demo','badge-expira'):STRP.mode==='db'?badge('pregătit','badge-activ'):badge('nepornit','badge-outline')}</div><p>${STRP.mode==='demo'?'Date de exemplu în modul demo.':STRP.mode==='db'?`${nr(Object.keys(STRP.offers).length,'ofertă sincronizată','oferte sincronizate')}, ${nr(STRP.subs.length,'abonament online','abonamente online')}.`:STRP.mode==='err'?'Datele Stripe nu s-au putut citi acum.':'Migrarea Stripe nu e rulată încă (vezi docs/stripe.md).'} <button class="link-btn" type="button" data-act="go" data-v="payments" data-tab="stripe">Plăți → Stripe</button></p></div>
+     ${bunnyCard()}
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('mail')}</span><div><b>Email</b><small>Remindere și notificări</small></div>${badge('nu e conectat','badge-outline')}</div><p>Trimiterea automată nu există încă: textele de reminder se copiază din Mesaje și se trimit manual.</p></div>
     </div></section>
   </div>
@@ -4631,6 +4664,40 @@ const A={
   catch{out={error:STRIPE_SYNC_MSG}}
   if(!out.error&&!dry)await loadStripe();
   STRP.busy='';STRP.sync=out;render()},
+ // Bunny Stream (Setări → Integrări): starea și importul videourilor (funcția bunny-import, doar admin)
+ bunnySetup:async()=>{
+  if(BNY.busy)return;
+  if(!CLOUD||!sb){toast('În modul demo nu se apelează Bunny.');return}
+  BNY.busy='setup';BNY.err='';BNY.setup=null;render();
+  const r=await bunnyCall({action:'setup'});
+  if(r.error)BNY.err=r.error;else{BNY.counts=r.counts||BNY.counts;BNY.setup=typeof r.message==='string'?r.message.slice(0,300):''}
+  BNY.busy='';render()},
+ bunnyStatus:async()=>{
+  if(BNY.busy)return;
+  if(!CLOUD||!sb){toast('În modul demo nu se apelează Bunny.');return}
+  BNY.busy='status';BNY.err='';render();
+  const r=await bunnyCall({action:'refresh'});
+  if(r.error)BNY.err=r.error;else{BNY.counts=r.counts||null;BNY.progress=''}
+  BNY.busy='';render()},
+ bunnyImport:async d=>{
+  if(BNY.busy)return;
+  if(!CLOUD||!sb){toast('În modul demo nu se apelează Bunny.');return}
+  const retry=d.v==='retry';
+  if(!confirm(retry?'Retrimit la Bunny videourile cu eroare. Continui?':'Trimit la Bunny videourile din Wix care nu sunt încă acolo (câte '+BUNNY_STEP+' odată, până la final). Poți închide pagina oricând și relua mai târziu. Continui?'))return;
+  BNY.busy='import';BNY.err='';BNY.progress='Se pornește importul…';render();
+  let sent=0,errs=0;
+  for(let i=0;i<60;i++){
+   const r=await bunnyCall({action:'import',limit:BUNNY_STEP,retry});
+   if(r.error){BNY.err=r.error;break}
+   const res=Array.isArray(r.results)?r.results:[];
+   sent+=res.filter(x=>x.result!=='eroare').length;errs+=res.filter(x=>x.result==='eroare').length;
+   BNY.counts=r.counts||BNY.counts;
+   const todo=BNY.counts&&BNY.counts.videos?+BNY.counts.videos.todo||0:0;
+   BNY.progress=`Trimise la Bunny: ${sent}`+(errs?` · cu eroare: ${errs}`:'')+(todo?` · mai sunt ${todo}`:'')+'…';render();
+   if(!res.length||retry||!todo)break}
+  if(!BNY.err){const r=await bunnyCall({action:'refresh'});if(!r.error)BNY.counts=r.counts||BNY.counts;
+   BNY.progress=`Gata: ${nr(sent,'video trimis','videouri trimise')} la Bunny`+(errs?`, ${errs} cu eroare`:'')+'. Bunny le procesează singur; verifică starea mai târziu.'}
+  BNY.busy='';render()},
  // cupoane (Plăți → Cupoane)
  addCpn:()=>couponForm(),
  editCpn:d=>{const c=CPN.list.find(x=>x.id===d.id);if(c)couponForm(c)},
