@@ -31,12 +31,16 @@ portal.html, lecție video ──▶ video-token (tokenul părintelui) ──▶
                                      │ da: GUID-ul videoului (+ cheia de semnare din bunny_config, citită de funcție)
                                      ▼
                      link semnat, 2 ore ──▶ <iframe> iframe.mediadelivery.net/embed/<bibliotecă>/<video>?token=…&expires=…
+
+index.html (CRM), Materiale → un video ──▶ video-token {media_id} (tokenul adminului) ──▶ is_crm_admin + media_files
+                                     ▼ (doar bunny_status = ready; altfel „Se procesează în Bunny”)
+                     același link semnat, 2 ore ──▶ <iframe> în sertarul materialului
 ```
 
 | Fișier | Rol |
 |---|---|
 | `supabase/migrations/20261217100000_bunny_video.sql` | tabelul `bunny_config`, coloanele `bunny_*`, legătura lecție → video, `portal_lesson_video()` (părintele), `bunny_config_*()` și `bunny_import_*()` (doar service_role) |
-| `supabase/functions/video-token/` | linkul semnat de 2 ore pentru videoul unei lecții, doar pentru părintele cu acces |
+| `supabase/functions/video-token/` | linkul semnat de 2 ore: `{lesson_id}` pentru videoul unei lecții (doar părintele cu acces), `{media_id}` pentru un video din Materiale (doar adminii CRM, `is_crm_admin`). Un video care nu e încă `ready` în `media_files` → 409 `processing` (portalul rămâne pe Wix) |
 | `supabase/functions/bunny-import/` | doar admin: `setup` (biblioteca), `import` (videourile din Wix, în pași), `refresh` / `status` |
 | `supabase/functions/_shared/bunny-account.ts` | API-ul de CONT (api.bunny.net): găsește / creează / configurează biblioteca; toate numele de câmpuri într-un loc |
 | `supabase/functions/_shared/bunny.ts` | API-ul BIBLIOTECII (video.bunnycdn.com), linkul semnat, stările, citirea configurării |
@@ -86,7 +90,9 @@ recunoască un video deja trimis.
 - **Dreptul îl decide baza de date, cu tokenul părintelui.** `video-token` cheamă `portal_lesson_video` cu tokenul
   părintelui: familia vine din `auth.uid()` prin `my_member_id()`, iar accesul din `my_program_access()` — aceleași
   reguli ca la `portal_lesson`. Cererea conține doar id-ul lecției; nimeni nu poate cere un video „în numele” altei
-  familii. Cheia service_role e folosită doar ca să citească configurarea Bunny, după ce accesul e confirmat.
+  familii. Cheia service_role e folosită doar după ce accesul e confirmat: starea videoului (`media_files.bunny_status`)
+  și configurarea Bunny.
+- **CRM-ul (media_id)**: doar adminii (`is_crm_admin` cu tokenul lor); fișierul se citește tot cu tokenul adminului.
 - **Link semnat, 2 ore.** `token = SHA256(cheia de semnare + GUID + expires)`. Două ore ajung pentru o lecție; un
   link trimis altcuiva nu mai merge după aceea, iar fără token valid Bunny nu redă nimic. Referrerii permiși și
   blocarea cererilor fără referrer limitează redarea la site-ul portalului.
@@ -123,8 +129,9 @@ Pașii 1–5 nu schimbă nimic din ce văd părinții (comutatorul `VIDEO` răm�
 6. **Testul în portal** cu un cont de test: `const VIDEO={provider:'bunny'};` doar local / pe un preview, o lecție
    video (pornește playerul Bunny), aceeași lecție cu un cont fără acces (nu primește link), iar linkul iframe-ului
    deschis din alt browser după 2 ore (refuzat).
-7. **Comutatorul**: `const VIDEO={provider:'bunny'};` în `portal.html`, commit, publicare. O lecție fără video în
-   Bunny (sau o eroare a funcției) rămâne automat pe varianta Wix.
+7. **Comutatorul**: `const VIDEO={provider:'bunny'};` în `portal.html` (făcut pe 2026-12-17), commit, publicare. O lecție
+   fără video în Bunny, cu videoul încă în procesare (`bunny_status` ≠ `ready`) sau o eroare a funcției rămâne automat
+   pe varianta Wix. Starea din baza de date se actualizează doar la **Verifică starea** (CRM → Setări → Integrări).
 8. Abia după ce totul merge câteva zile: videourile pot fi scoase de pe Wix (și atunci `video_url` din lecții nu mai
    e folosit ca rezervă).
 

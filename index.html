@@ -1842,6 +1842,12 @@ body:has(.drawer.fisa) .modal-bg { z-index: 100; }
 .imp-list small { display: block; color: var(--muted); font-size: 12px; }
 .det-thumb { border-radius: var(--r); margin-bottom: 16px; border: 1px solid var(--line); aspect-ratio: 16 / 9; }
 .det-thumb .mat-ico .pc-icon { width: 56px; height: 56px; }
+.mat-player { display: grid; place-items: center; overflow: hidden; position: relative; }
+.mat-player.is-playing { background: #000; }
+.mat-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mp-msg { display: grid; justify-items: center; gap: 4px; padding: 16px; text-align: center; max-width: 420px; }
+.mp-msg .pc-icon { width: 32px; height: 32px; }
+.mp-msg span { font-size: 13px; color: var(--muted); }
 .det-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
 .det-facts div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .det-facts b { display: block; font-family: var(--font-head); font-size: 17px; overflow-wrap: anywhere; }
@@ -2440,13 +2446,17 @@ const LIB_Q=[
  ['sections','program_sections','id,program_id,program_name,title,position',['position',true],500],
  ['lessons','program_lessons','id,section_id,position,kind,title,image_url,video_url,video_wix_id,duration_sec',['position',true],2000],
  ['campaigns','email_campaigns','id,subject,title,status,visibility,distribution,landing_url,updated_at',['updated_at',false],500],
- ['media','media_files','id,name,media_type,mime,size_bytes,wix_url,mp4_720_url,thumb_url,width,height,duration_sec,storage_path',['name',true],3000]];
+ ['media','media_files','id,name,media_type,mime,size_bytes,wix_url,mp4_720_url,thumb_url,width,height,duration_sec,storage_path,bunny_video_id,bunny_status',['name',true],3000]];
+// coloanele Bunny vin din migrarea 20261217100000_bunny_video.sql; fără ea, media_files se citește ca înainte
+const LIB_NO_BUNNY='id,name,media_type,mime,size_bytes,wix_url,mp4_720_url,thumb_url,width,height,duration_sec,storage_path';
 async function loadLib(){
  if(!CLOUD){LIB=demoLib();return LIB}
  const L=libEmpty(),errs=[];
  await Promise.all(LIB_Q.map(async([k,t,cols,[ob,asc],lim])=>{
-  try{let q=sb.from(t).select(cols);if(q.order)q=q.order(ob,{ascending:asc});if(q.limit)q=q.limit(lim);
-   const {data,error}=await q;if(error)throw error;L[k]=Array.isArray(data)?data:[]}
+  try{const get=async c=>{let q=sb.from(t).select(c);if(q.order)q=q.order(ob,{ascending:asc});if(q.limit)q=q.limit(lim);return q};
+   let {data,error}=await get(cols);
+   if(error&&k==='media'&&(error.code==='42703'||/bunny_/.test(String(error.message||''))))({data,error}=await get(LIB_NO_BUNNY));
+   if(error)throw error;L[k]=Array.isArray(data)?data:[]}
   catch(e){errs.push(t+': '+(e.message||e))}}));
  L.loaded=true;L.err=errs.join('; ');if(errs.length)console.warn('Conținutul importat nu s-a putut încărca complet:',L.err);
  LIB=L;return LIB}
@@ -2476,8 +2486,12 @@ function demoLib(){
  const campaigns=['Povestea care îl învață RESPECTUL','Mesajul la care nu mă așteptam','„E al meu! De ce ai umblat acolo?”','„Cum e să fii mamă de trei copii?”','„Mami, în ce mână e cadoul?”']
   .map((subject,i)=>({id:'demo-camp-'+(i+1),subject,title:subject,status:'ACTIVE',visibility:'PUBLIC',distribution:'EMAIL',landing_url:'',updated_at:plusDays(-10-i*21)}));
  const media=[['fisa-emotii-bucuria.pdf','DOCUMENT','application/pdf',412000],['poveste-mara-coperta.jpg','IMAGE','image/jpeg',236000],['atelier-prietenie.jpg','IMAGE','image/jpeg',318000],
-  ['sesiune-bucuria-21-01.mp4','VIDEO','video/mp4',182000000],['ghid-parinti-rabdare.pdf','DOCUMENT','application/pdf',988000],['activitati-cooperare.zip','ARCHIVE','application/zip',5400000]]
-  .map(([name,media_type,mime,size_bytes],i)=>({id:'demo-media-'+(i+1),name,media_type,mime,size_bytes,wix_url:'',mp4_720_url:'',thumb_url:'',width:null,height:null,duration_sec:media_type==='VIDEO'?3420:null,storage_path:media_type==='VIDEO'?'':'demo/'+name}));
+  ['sesiune-bucuria-21-01.mp4','VIDEO','video/mp4',182000000],['ghid-parinti-rabdare.pdf','DOCUMENT','application/pdf',988000],['activitati-cooperare.zip','ARCHIVE','application/zip',5400000],
+  ['sesiune-furia-28-01.mp4','VIDEO','video/mp4',204000000]]
+  .map(([name,media_type,mime,size_bytes],i)=>({id:'demo-media-'+(i+1),name,media_type,mime,size_bytes,wix_url:'',mp4_720_url:'',thumb_url:'',width:null,height:null,duration_sec:media_type==='VIDEO'?3420:null,storage_path:media_type==='VIDEO'?'':'demo/'+name,
+   bunny_video_id:media_type==='VIDEO'?'00000000-0000-4000-8000-00000000000'+(i+1):null,bunny_status:media_type!=='VIDEO'?null:i===3?'ready':'processing'}));
+ // două lecții video legate de fișiere (ca video_wix_id din import): una gata în Bunny, una în procesare
+ [['demo-sec-3-l1','demo-media-4'],['demo-sec-3-l2','demo-media-7']].forEach(([l,f])=>{const x=lessons.find(y=>y.id===l);if(x)x.video_wix_id=f});
  return {posts,sections,lessons,campaigns,media,loaded:true,demo:true,err:''}}
 /* ============ oamenii importați din Wix: mesaje, contacte, comentarii (doar adminii; RLS is_crm_admin) ============
    WX = {msgs, contacts, comments, loaded, demo, err}: form_messages (formularul de contact de pe site-ul vechi),
@@ -3211,6 +3225,33 @@ function bunnyCard(){
   ${ready?`<button class="btn sm primary" type="button" data-act="bunnyImport"${dis}>${icon('upload')}${BNY.busy==='import'?'Se importă…':'Importă videourile în Bunny'}</button>`:''}
   ${ready&&v&&v.error?`<button class="btn sm" type="button" data-act="bunnyImport" data-v="retry"${dis}>Reîncearcă erorile</button>`:''}</div></div>`}
 
+/* ============ pozele blogului (Wix → Supabase Storage) ============
+   Funcția blog-images (doar admin) copiază pozele articolelor de pe static.wixstatic.com în bucketul public „blog” și
+   rescrie adresele din blog_posts. „Verifică” = dry_run (nu schimbă nimic); „Copiază” = pași de câte BLOGIMG_STEP poze
+   până când remaining = 0. Nimic nu se apelează până nu apeși un buton; în demo, nimic. */
+const BLOGIMG_MSG='Funcția blog-images nu a răspuns. Încearcă din nou peste câteva minute.';
+const BLOGIMG_STEP=10;
+let BIMG={busy:'',images:null,posts:null,err:'',progress:''};
+async function blogImgCall(dry){
+ try{const {data,error}=await sb.functions.invoke('blog-images',{body:dry?{dry_run:true}:{dry_run:false,limit:BLOGIMG_STEP}});
+  if(!error&&data&&data.ok===true&&data.images&&typeof data.images==='object')return data;
+  let msg='';try{const j=await error?.context?.json?.();if(j&&typeof j.error==='string')msg=j.error.slice(0,240)}catch{}
+  return {error:msg||BLOGIMG_MSG}}
+ catch{return {error:BLOGIMG_MSG}}}
+const bimgN=v=>Math.max(0,Math.floor(Number(v)||0));
+function blogImgCard(){
+ const im=BIMG.images,po=BIMG.posts,busy=!!BIMG.busy,dis=busy||!CLOUD?' disabled':'';
+ const tot=im?bimgN(im.total):0,done=im?tot-bimgN(im.remaining):0;
+ const tag=!CLOUD?badge('demo','badge-expira'):!im?badge('neverificat','badge-outline'):!bimgN(im.remaining)?badge('gata','badge-activ'):badge('de copiat','badge-mustard');
+ const txt=!CLOUD?'În modul demo nu se apelează nimic. În CRM-ul conectat, de aici copiezi pozele articolelor de blog de pe Wix în Supabase, ca să nu dispară odată cu site-ul Wix.'
+  :!im?'Pozele articolelor de blog sunt încă pe Wix. Apasă „Verifică” ca să vezi câte sunt (nu se schimbă nimic), apoi „Copiază pozele blogului”.'
+  :`<b>${done} din ${nr(tot,'poză','poze')}</b> sunt în Supabase`+(bimgN(im.remaining)?` · ${bimgN(im.remaining)} de copiat`:'')+(po?` · ${nr(bimgN(po.with_wix),'articol','articole')} cu poze pe Wix`:'')+'.';
+ return `<div class="intg" id="blogImgCard"><div class="intg-top"><span class="thumb thumb-sm">${icon('image')}</span><div><b>Blog</b><small>Pozele articolelor</small></div>${tag}</div>
+  <p>${txt}</p>
+  ${BIMG.progress?`<p class="small" role="status">${esc(BIMG.progress)}</p>`:''}${BIMG.err?`<p class="small" role="alert">⚠ ${esc(BIMG.err)}</p>`:''}
+  <div class="row-actions" style="justify-content:flex-start"><button class="btn sm" type="button" data-act="blogImgCheck"${dis}>${icon('refresh')}${BIMG.busy==='check'?'Se verifică…':'Verifică'}</button>
+  <button class="btn sm primary" type="button" data-act="blogImgCopy"${dis}>${icon('download')}${BIMG.busy==='copy'?'Se copiază…':'Copiază pozele blogului'}</button></div></div>`}
+
 // eticheta unei încasări online (în lista de încasări și în fișa familiei)
 function stripeTag(p){
  const x=STRP.pays[p.id];if(!x)return '';
@@ -3927,10 +3968,15 @@ function paneOnline(){
  if(!secs.length)return libWait('book-open','secțiunile programului online');
  const by=id=>L.lessons.filter(l=>l.section_id===id).sort((a,b)=>(a.position??0)-(b.position??0));
  const nV=L.lessons.filter(l=>l.kind==='video').length,nA=L.lessons.length-nV,hrs=Math.round(L.lessons.reduce((a,l)=>a+(+l.duration_sec||0),0)/3600);
- const row=l=>{const v=l.kind==='video';return `<li class="list-item" data-kind="${v?'V':'A'}" data-t="${esc(String(l.title||'').toLowerCase())}"><span class="thumb thumb-sm ${v?'sage':'beige'}">${icon(v?'play-circle':'file-text')}</span><div class="li-body"><div class="li-title">${esc(l.title)}</div><div class="li-meta">${v?'Video':'Articol'}${l.duration_sec?' · '+durTxt(l.duration_sec):''}</div></div>${isHttp(l.video_url)?`<a class="lesson-link" href="${esc(l.video_url)}" target="_blank" rel="noopener noreferrer">Deschide pe Wix${icon('external-link')}</a>`:''}</li>`};
+ const byId=new Map(L.media.map(f=>[String(f.id),f])),bunnyOf=l=>l.kind==='video'?bunnyState(lessonMedia(l,byId)):'';
+ const nB=L.lessons.filter(l=>bunnyOf(l)).length;
+ const lnk=l=>{const b=bunnyOf(l);return b==='ready'?`<button type="button" class="lesson-link link-btn" data-act="matOpen" data-id="${esc('l:'+l.id)}">Redă din Bunny${icon('play-circle')}</button>`
+  :b==='processing'?`<span class="lesson-link muted">Se procesează în Bunny</span>`
+  :isHttp(l.video_url)?`<a class="lesson-link" href="${esc(l.video_url)}" target="_blank" rel="noopener noreferrer">Deschide pe Wix${icon('external-link')}</a>`:''};
+ const row=l=>{const v=l.kind==='video';return `<li class="list-item" data-kind="${v?'V':'A'}" data-t="${esc(String(l.title||'').toLowerCase())}"><span class="thumb thumb-sm ${v?'sage':'beige'}">${icon(v?'play-circle':'file-text')}</span><div class="li-body"><div class="li-title">${esc(l.title)}</div><div class="li-meta">${v?'Video':'Articol'}${l.duration_sec?' · '+durTxt(l.duration_sec):''}</div></div>${lnk(l)}</li>`};
  return `<section class="tabpane on-acc"><div class="card card-lg"><div class="online-head"><div class="online-cover" aria-hidden="true">${icon('play-circle')}</div>
  <div class="online-info"><div class="row-sm wrap">${badge('Importat din Wix','badge-neutral')}${badge('Doar citire','badge-neutral')}</div><h3>${esc(secs[0].program_name||'Programul online')}</h3>
- <p class="small muted mt-0">Lecțiile și video-urile sunt importate din site-ul actual; video-urile rămân găzduite pe Wix. Aici le poți doar consulta.</p>
+ <p class="small muted mt-0">Lecțiile sunt importate din site-ul actual. ${nB?(nB===nV?'Video-urile sunt în Bunny Stream (protejate).':`${nB} din ${nV} video-uri sunt în Bunny Stream; restul rămân deocamdată pe Wix.`):'Video-urile rămân găzduite pe Wix.'} Aici le poți doar consulta.</p>
  <div class="online-stats"><span>${icon('layers')}<em><b>${secs.length}</b> ${secs.length===1?'secțiune':'secțiuni'}</em></span><span>${icon('list')}<em><b>${L.lessons.length}</b> ${L.lessons.length===1?'lecție':'lecții'}</em></span><span>${icon('file-text')}<em><b>${nA}</b> ${nA===1?'articol':'articole'}</em></span><span>${icon('play-circle')}<em><b>${nV}</b> video</em></span>${hrs?`<span>${icon('clock')}<em>~<b>${hrs}</b> ${hrs===1?'oră':'ore'} video</em></span>`:''}</div></div></div>
  ${demoNote()}
  <div class="acc-tools"><label class="search-field">${ic('search')}<input class="input" id="lq" type="search" placeholder="Caută o lecție…" aria-label="Caută o lecție" value="${esc(ui.onq||'')}"></label>
@@ -4040,25 +4086,36 @@ const MAT_TAB={articole:'text',video:'video',pdf:'doc',imagini:'img'};
 const MEDIA_T={IMAGE:['Imagine','image','badge-terra'],VIDEO:['Video','video','badge-sage'],DOCUMENT:['Document','file-text','badge-mustard'],ARCHIVE:['Arhivă','archive','badge-neutral']};
 const isHttp=u=>/^https?:\/\//i.test(String(u||''));
 const extOf=f=>{const m=String(f.name||'').match(/\.([a-z0-9]{2,5})$/i);return m?m[1].toUpperCase():String(f.mime||'').split('/')[1]?.toUpperCase()||''};
+/* videourile din Bunny Stream: media_files.bunny_video_id + bunny_status (scrise de bunny-import).
+   ready = se redă în CRM prin video-token (media_id, doar admin); processing = trimis, Bunny încă îl procesează.
+   '' = nu e în Bunny (sau importul a dat eroare): rămâne linkul din Wix. Lecțiile video trimit la fișier prin
+   program_lessons.video_wix_id = media_files.id (sau id-ul Wix din video_url), ca în baza de date (lesson_bunny_video). */
+const bunnyState=f=>!f?'':f.bunny_status==='ready'&&f.bunny_video_id?'ready':f.bunny_status==='queued'||f.bunny_status==='processing'?'processing':'';
+const wixVideoKey=u=>(String(u||'').match(/^https:\/\/video\.wixstatic\.com\/video\/([A-Za-z0-9_]{1,100})\//)||[])[1]||'';
+function lessonMedia(l,byId){const m=byId||new Map(S.lib.media.map(f=>[String(f.id),f]));
+ return (l.video_wix_id&&m.get(String(l.video_wix_id)))||m.get(wixVideoKey(l.video_url))||null}
 let MAT_CACHE={lib:null,items:[]};
 function libItems(){
  const L=S.lib;if(MAT_CACHE.lib===L)return MAT_CACHE.items;
- const sec=Object.fromEntries(L.sections.map(s=>[s.id,s.title])),out=[];
+ const sec=Object.fromEntries(L.sections.map(s=>[s.id,s.title])),out=[],byId=new Map(L.media.map(f=>[String(f.id),f]));
  L.posts.forEach(p=>out.push({id:'p:'+p.id,raw:p.id,src:'post',type:'text',kind:'Articol',title:p.title||'Fără titlu',
   sub:(Array.isArray(p.categories)?p.categories:[]).join(' · '),date:p.published_at?String(p.published_at).slice(0,10):'',corner:p.minutes?p.minutes+' min':'',size:0,url:isHttp(p.url)?p.url:'',p}));
  L.lessons.filter(l=>l.kind==='video').forEach(l=>out.push({id:'l:'+l.id,raw:l.id,src:'lesson',type:'video',kind:'Lecție video',title:l.title||'Fără titlu',
-  sub:sec[l.section_id]||'Programul online',date:'',corner:durTxt(l.duration_sec),size:0,url:isHttp(l.video_url)?l.video_url:'',l}));
+  sub:sec[l.section_id]||'Programul online',date:'',corner:durTxt(l.duration_sec),size:0,...(bf=>{const b=bunnyState(bf);return {bf,bunny:b,url:!b&&isHttp(l.video_url)?l.video_url:''}})(lessonMedia(l,byId)),l}));
  L.media.forEach(f=>{const type=f.media_type==='IMAGE'?'img':f.media_type==='VIDEO'?'video':'doc';
   out.push({id:'m:'+f.id,raw:f.id,src:'media',type,kind:(MEDIA_T[f.media_type]||['Fișier'])[0],title:f.name||'Fără nume',sub:[extOf(f),f.width&&f.height?f.width+' × '+f.height:''].filter(Boolean).join(' · '),
-   date:'',corner:f.duration_sec?durTxt(f.duration_sec):'',size:Number(f.size_bytes)||0,url:'',f})});
+   date:'',corner:f.duration_sec?durTxt(f.duration_sec):'',size:Number(f.size_bytes)||0,url:'',bf:type==='video'?f:null,bunny:type==='video'?bunnyState(f):'',f})});
  MAT_CACHE={lib:L,items:out};return out}
 function matFiltered(){
  const t=curTab('library'),want=MAT_TAB[t],q=(ui.matq||'').trim().toLowerCase(),s=ui.matSort||'noi';
  let l=libItems().filter(x=>(!want||x.type===want)&&(!q||(x.title+' '+x.sub+' '+x.kind).toLowerCase().includes(q)));
  const cmp={noi:(a,b)=>(b.date||'').localeCompare(a.date||''),az:(a,b)=>String(a.title).localeCompare(String(b.title),'ro'),mare:(a,b)=>b.size-a.size}[s];
  return l.slice().sort(cmp)}
-// butonul „Deschide”: fișierele trec prin linkul semnat (openMedia), restul au un link Wix
-const matOpenBtn=(x,cls='btn btn-sm')=>x.src==='media'?`<button type="button" class="${cls}" data-act="openMedia" data-id="${esc(x.raw)}">${icon('external-link')}Deschide</button>`
+// butonul „Deschide”: videourile din Bunny se redau în sertar (matOpen), fișierele trec prin linkul semnat (openMedia),
+// restul au un link Wix; un video care se procesează în Bunny nu are buton
+const matOpenBtn=(x,cls='btn btn-sm',inDrawer=false)=>x.bunny==='processing'?''
+ :x.bunny==='ready'?(inDrawer?'':`<button type="button" class="${cls}" data-act="matOpen" data-id="${esc(x.id)}">${icon('play-circle')}Redă</button>`)
+ :x.src==='media'?`<button type="button" class="${cls}" data-act="openMedia" data-id="${esc(x.raw)}">${icon('external-link')}Deschide</button>`
  :x.url?`<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${icon('external-link')}Deschide</a>`:'';
 function matThumb(x){const [,ico,tone]=MAT_TYPES[x.type];let im='';
  if(x.src==='media'&&x.type==='img'&&CLOUD&&x.f.storage_path)im=`<img class="mat-img" data-signed="${esc(x.f.storage_path)}" data-ph alt="">`;
@@ -4066,9 +4123,9 @@ function matThumb(x){const [,ico,tone]=MAT_TYPES[x.type];let im='';
  return `<span class="mat-ico">${icon(ico)}</span>${im}`}
 function matCard(x){const [lbl,ico,tone]=MAT_TYPES[x.type],meta=x.sub||x.kind,foot=x.size?sizeTxt(x.size):x.date?fmt(x.date):'';
  return `<article class="mat-card" tabindex="0" data-act="matOpen" data-id="${esc(x.id)}" data-type="${x.type}" aria-label="${esc(x.title)}">
-  <div class="mat-thumb tone-${tone}">${matThumb(x)}<span class="mat-type">${icon(ico)}${esc(x.src==='media'?x.kind:lbl)}</span>${x.type==='video'?`<span class="play">${icon('play-circle')}</span>`:''}${x.corner?`<span class="mat-corner">${esc(x.corner)}</span>`:''}</div>
+  <div class="mat-thumb tone-${tone}">${matThumb(x)}<span class="mat-type">${icon(ico)}${esc(x.src==='media'?x.kind:lbl)}</span>${x.type==='video'&&x.bunny!=='processing'?`<span class="play">${icon('play-circle')}</span>`:''}${x.corner?`<span class="mat-corner">${esc(x.corner)}</span>`:''}</div>
   <div class="mat-body"><h3 class="mat-title">${esc(x.title)}</h3><p class="mat-meta">${esc(meta)}</p></div>
-  <div class="mat-foot"><span class="mat-date">${foot||'&nbsp;'}</span><span class="mat-act">${matOpenBtn(x)}</span></div></article>`}
+  <div class="mat-foot"><span class="mat-date">${foot||'&nbsp;'}</span><span class="mat-act">${x.bunny==='processing'?badge('Se procesează în Bunny','badge-mustard'):matOpenBtn(x)}</span></div></article>`}
 function matList(){
  const t=curTab('library'),all=matFiltered(),lim=ui.matLimit||MAT_PAGE,q=(ui.matq||'').trim(),shown=all.slice(0,lim);
  if(!all.length){
@@ -4078,11 +4135,14 @@ function matList(){
   <div class="mat-grid${(ui.matView||'grid')==='list'?' is-list':''}">${shown.map(matCard).join('')}</div>
   <div class="lib-foot"><span aria-live="polite">Afișez ${shown.length} din ${nr(all.length,'material','materiale')}</span>${all.length>shown.length?`<button type="button" class="btn btn-sm" data-act="matMore">${icon('chevron-down')}Arată mai multe</button>`:''}</div>`}
 function refreshMat(){const el=$('matList');if(!el)return;el.innerHTML=matList();hydrateSigned(el)}
-// spațiul ocupat: suma size_bytes pe tip; video-urile fără cale în bucket rămân pe Wix
+// spațiul ocupat: suma size_bytes pe tip; videourile din Bunny Stream se numără separat (bn = câte, bs = mărimea
+// originalelor din Wix, rd / pr = gata / se procesează); restul fișierelor fără cale în bucket rămân pe Wix (w)
 function matStoreData(){
- const g={img:{n:0,b:0,w:0},doc:{n:0,b:0,w:0},video:{n:0,b:0,w:0}};
- S.lib.media.forEach(f=>{const t=f.media_type==='IMAGE'?'img':f.media_type==='VIDEO'?'video':'doc',sz=Number(f.size_bytes)||0;g[t].n++;if(f.storage_path)g[t].b+=sz;else g[t].w+=sz});
+ const g={img:{n:0,b:0,w:0},doc:{n:0,b:0,w:0},video:{n:0,b:0,w:0,bn:0,bs:0,rd:0,pr:0}};
+ S.lib.media.forEach(f=>{const t=f.media_type==='IMAGE'?'img':f.media_type==='VIDEO'?'video':'doc',sz=Number(f.size_bytes)||0,bs=t==='video'?bunnyState(f):'';g[t].n++;
+  if(bs){g[t].bn++;g[t].bs+=sz;g[t][bs==='ready'?'rd':'pr']++}else if(f.storage_path)g[t].b+=sz;else g[t].w+=sz});
  return g}
+const bunnyCountTxt=v=>[v.rd?v.rd+' gata':'',v.pr?v.pr+' se procesează':''].filter(Boolean).join(' · ');
 function matStore(){
  const g=matStoreData(),seg=[['img','Imagini','donut-a'],['doc','Documente și arhive','donut-b'],['video','Video','donut-d']];
  const tot=seg.reduce((a,[k])=>a+g[k].b,0),wix=seg.reduce((a,[k])=>a+g[k].w,0),C=100;let off=0;
@@ -4090,8 +4150,9 @@ function matStore(){
  const desc={img:n=>nr(n,'fișier','fișiere'),doc:n=>nr(n,'fișier','fișiere'),video:n=>nr(n,'fișier','fișiere')};
  return `<section class="card side-store"><div class="card-head"><h2 class="card-title">${icon('archive')}Spațiu de stocare</h2></div>
   <div class="donut" role="img" aria-label="Spațiu folosit: ${sizeTxt(tot)}"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="donut-bg" cx="21" cy="21" r="15.9155"/>${arcs}</svg><div class="donut-c"><b>${sizeTxt(tot)}</b><span>în bibliotecă</span></div></div>
-  <div class="store-rows">${seg.map(([k,l,c])=>`<div><i class="sw-${c}"></i><span>${l}<small>${desc[k](g[k].n)}${g[k].w&&k!=='img'?' · '+sizeTxt(g[k].w)+' pe Wix':''}</small></span><b>${sizeTxt(g[k].b)}</b></div>`).join('')}</div>
-  ${wix?`<p class="hint store-wix">${icon('link')}<span>${sizeTxt(wix)} de video și fișiere rămân găzduite pe Wix și nu se numără mai sus.</span></p>`:''}</section>`}
+  <div class="store-rows">${seg.map(([k,l,c])=>`<div><i class="sw-${c}"></i><span>${l}<small>${desc[k](g[k].n)}${k==='video'&&g.video.bn?' · '+g.video.bn+' în Bunny Stream':''}${g[k].w&&k!=='img'?' · '+sizeTxt(g[k].w)+' pe Wix':''}</small></span><b>${sizeTxt(g[k].b)}</b></div>`).join('')}</div>
+  ${g.video.bn?`<p class="hint store-bunny">${icon('play-circle')}<span>${nr(g.video.bn,'video e','videouri sunt')} în Bunny Stream (${bunnyCountTxt(g.video)}${g.video.bs?', '+sizeTxt(g.video.bs)+' la import':''}) și nu se numără mai sus.</span></p>`:''}
+  ${wix?`<p class="hint store-wix">${icon('link')}<span>${sizeTxt(wix)} de ${g.video.bn?'fișiere':'video și fișiere'} rămân găzduite pe Wix și nu se numără mai sus.</span></p>`:''}</section>`}
 function matImport(){
  const L=S.lib,m=L.media,cnt=t=>m.filter(f=>f.media_type===t).length,nV=L.lessons.filter(l=>l.kind==='video').length,nA=L.lessons.length-nV;
  const hrs=m.filter(f=>f.media_type==='VIDEO').reduce((a,f)=>a+(+f.duration_sec||0),0)/3600;
@@ -4101,7 +4162,8 @@ function matImport(){
   <ul class="imp-list">
    ${row(1,'file-text','Articole de blog','povești și articole pentru părinți',L.posts.length)}
    ${row(1,'book-open','Programul online',nr(L.sections.length,'secțiune','secțiuni')+' · '+nr(nA,'articol','articole')+' · '+nr(nV,'video','video'),nr(L.lessons.length,'lecție','lecții'))}
-   ${row(0,'play-circle','Video-uri',hrs?`rămân pe Wix, ~${Math.round(hrs)} h`:'rămân găzduite pe Wix',cnt('VIDEO'))}
+   ${(v=>v.bn?row(1,'play-circle','Video-uri',`în Bunny Stream: ${bunnyCountTxt(v)}${v.n>v.bn?` · ${v.n-v.bn} încă pe Wix`:''}${hrs?`, ~${Math.round(hrs)} h`:''}`,cnt('VIDEO'))
+    :row(0,'play-circle','Video-uri',hrs?`rămân pe Wix, ~${Math.round(hrs)} h`:'rămân găzduite pe Wix',cnt('VIDEO')))(matStoreData().video)}
    ${row(1,'image','Imagini','în biblioteca privată',cnt('IMAGE'))}
    ${row(1,'archive','PDF-uri și arhive','documente și fișiere atașate',cnt('DOCUMENT')+cnt('ARCHIVE'))}
    ${row(0,'mail','Campanii email',`în <button type="button" class="link-btn" data-act="go" data-v="messages">Mesaje</button>`,L.campaigns.length)}
@@ -4116,15 +4178,40 @@ function matDrawer(x){
   :x.src==='lesson'?[[durTxt(l.duration_sec),'durată'],[l.position!=null?String(l.position):'','poziția în secțiune']]
   :[[x.size?sizeTxt(x.size):'','mărime'],[f.duration_sec?durTxt(f.duration_sec):f.width&&f.height?f.width+' × '+f.height:'',f.duration_sec?'durată':'dimensiuni'],[extOf(f),'format']]).filter(([v])=>v);
  const rows=[x.src==='media'&&['Tip',f.mime||x.kind],x.src==='post'&&p.excerpt&&['Rezumat',String(p.excerpt)],x.src==='post'&&x.sub&&['Categorii',x.sub],x.src==='lesson'&&['Secțiune',x.sub],
-  x.src==='lesson'&&['Tip','Lecție video din programul online'],x.src==='media'&&['Stocare',f.storage_path?'Bucket privat (link semnat, 1 oră)':f.wix_url||f.mp4_720_url?'Găzduit pe Wix':'Fără link în CRM'],x.url&&['Link',x.url]].filter(Boolean);
+  x.src==='lesson'&&['Tip','Lecție video din programul online'],
+  x.bunny&&['Stocare',x.bunny==='ready'?'Bunny Stream (protejat, link semnat 2 ore)':'Bunny Stream · se procesează'],
+  !x.bunny&&x.src==='media'&&['Stocare',f.storage_path?'Bucket privat (link semnat, 1 oră)':f.wix_url||f.mp4_720_url?'Găzduit pe Wix':'Fără link în CRM'],x.url&&['Link',x.url]].filter(Boolean);
  const big=x.src==='media'&&x.type==='img'&&CLOUD&&f.storage_path?`<img class="mat-img" data-signed="${esc(f.storage_path)}" data-ph alt="">`:'';
- const d=drawer(x.title,`<div class="mat-thumb det-thumb tone-${tone}"><span class="mat-ico">${icon(ico)}</span>${big}</div>
+ const hint=x.bunny?'Videoul e găzduit în Bunny Stream, protejat: pe portal îl văd doar părinții cu acces la program.'
+  :'Materialul vine din Wix și aici e doar în citire. Accesul pe portal se stabilește în etapa următoare.';
+ const d=drawer(x.title,`${x.bunny?matPlayer(x):`<div class="mat-thumb det-thumb tone-${tone}"><span class="mat-ico">${icon(ico)}</span>${big}</div>`}
   ${facts.length?`<div class="det-facts">${facts.map(([v,lb])=>`<div><b>${esc(v)}</b><span>${esc(lb)}</span></div>`).join('')}</div>`:''}
   <dl class="mat-dl">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${k==='Link'?`<a href="${isHttp(v)?esc(v):'#'}" target="_blank" rel="noopener noreferrer">${esc(v)}</a>`:esc(v)}</dd></div>`).join('')}</dl>
   ${x.src==='post'?(n=>n?`<p><button type="button" class="btn btn-sm" data-act="bcPost" data-id="${esc(p.id)}">${icon('message-square')}${nr(n,'comentariu','comentarii')} la acest articol</button></p>`:'')(WX.comments.filter(c=>c.post_id===p.id).length):''}
-  <p class="hint">Materialul vine din Wix și aici e doar în citire. Accesul pe portal se stabilește în etapa următoare.</p>`,
-  {sub:esc(x.kind),foot:`<button type="button" class="btn" data-drawer-close>Închide</button>${matOpenBtn(x,'btn btn-primary')}`});
- hydrateSigned(d)}
+  <p class="hint">${hint}</p>`,
+  {sub:esc(x.kind),foot:`<button type="button" class="btn" data-drawer-close>Închide</button>${matOpenBtn(x,'btn btn-primary',true)}`});
+ hydrateSigned(d);if(x.bunny==='ready')loadMatPlayer(d,x)}
+// playerul Bunny din sertar: „se procesează”, mod demo (fără rețea) sau iframe cu link semnat cerut la video-token
+function matPlayer(x){
+ const ph=(ico,t,s)=>`<div class="mat-thumb det-thumb mat-player tone-sage"><div class="mp-msg" role="status">${icon(ico)}<b>${t}</b>${s?`<span>${s}</span>`:''}</div></div>`;
+ if(x.bunny==='processing')return ph('clock','Se procesează în Bunny','Bunny pregătește videoul; poate dura câteva ore. Starea se actualizează din Setări → Integrări → Bunny Stream → „Verifică starea”.');
+ if(!CLOUD)return ph('play-circle','Video în Bunny Stream','În modul demo videoul nu se redă. În CRM-ul conectat apare aici playerul.');
+ return ph('refresh','Se încarcă videoul…','')}
+const BUNNY_EMBED_RE=/^https:\/\/iframe\.mediadelivery\.net\/embed\/\d{1,12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\?token=[0-9a-f]{64}&expires=\d{1,12}$/;
+const VT_MSG='Videoul nu se poate reda acum: funcția video-token nu a răspuns. Încearcă din nou peste câteva minute.';
+// linkul semnat (2 ore) pentru un fișier din media_files; doar adminii CRM (video-token verifică is_crm_admin)
+async function mediaEmbed(mediaId){
+ try{const {data,error}=await sb.functions.invoke('video-token',{body:{media_id:String(mediaId)}});
+  if(!error&&data&&data.ok===true&&typeof data.embed_url==='string'&&BUNNY_EMBED_RE.test(data.embed_url))return {url:data.embed_url};
+  let j=null;try{j=await error?.context?.json?.()}catch{}
+  return {code:j&&typeof j.code==='string'?j.code:'',error:j&&typeof j.error==='string'?j.error.slice(0,240):VT_MSG}}
+ catch{return {error:VT_MSG}}}
+async function loadMatPlayer(d,x){
+ if(!CLOUD||!sb||!x.bf)return;
+ const box=d.querySelector('.mat-player');if(!box)return;
+ const r=await mediaEmbed(x.bf.id);if(!box.isConnected)return;
+ if(r.url){box.innerHTML=`<iframe src="${esc(r.url)}" title="${esc(x.title)}" loading="lazy" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;box.classList.add('is-playing');return}
+ box.innerHTML=`<div class="mp-msg" role="alert">${icon(r.code==='processing'?'clock':'alert-circle')}<b>${r.code==='processing'?'Se procesează în Bunny':'Videoul nu se poate reda acum'}</b><span>${esc(r.error)}</span></div>`}
 // miniaturile din bucket-ul privat: linkul semnat se cere doar când imaginea ajunge în ecran
 let signIO=null;
 function hydrateSigned(root){
@@ -4500,6 +4587,7 @@ pages.settings=()=>{
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('video')}</span><div><b>Zoom</b><small>Sesiuni online</small></div>${badge('manual','badge-outline')}</div><p>Linkurile se pun manual la fiecare sesiune, în Calendar. ${nSess?`${nZoom} din ${nr(nSess,'sesiune','sesiuni')} au link.`:'Nicio sesiune încă.'}</p></div>
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('credit-card')}</span><div><b>Stripe</b><small>Plăți online</small></div>${STRP.mode==='demo'?badge('demo','badge-expira'):STRP.mode==='db'?badge('pregătit','badge-activ'):badge('nepornit','badge-outline')}</div><p>${STRP.mode==='demo'?'Date de exemplu în modul demo.':STRP.mode==='db'?`${nr(Object.keys(STRP.offers).length,'ofertă sincronizată','oferte sincronizate')}, ${nr(STRP.subs.length,'abonament online','abonamente online')}.`:STRP.mode==='err'?'Datele Stripe nu s-au putut citi acum.':'Migrarea Stripe nu e rulată încă (vezi docs/stripe.md).'} <button class="link-btn" type="button" data-act="go" data-v="payments" data-tab="stripe">Plăți → Stripe</button></p></div>
      ${bunnyCard()}
+     ${blogImgCard()}
      <div class="intg"><div class="intg-top"><span class="thumb thumb-sm">${icon('mail')}</span><div><b>Email</b><small>Remindere și notificări</small></div>${badge('nu e conectat','badge-outline')}</div><p>Trimiterea automată nu există încă: textele de reminder se copiază din Mesaje și se trimit manual.</p></div>
     </div></section>
   </div>
@@ -4611,6 +4699,7 @@ const A={
  matReset:()=>{ui.matq='';ui.matLimit=MAT_PAGE;const q=$('mq');if(q)q.value='';refreshMat();q?.focus()},
  matOpen:d=>{const x=libItems().find(i=>i.id===d.id);if(x)matDrawer(x)},
  openMedia:d=>{const f=S.lib.media.find(x=>String(x.id)===d.id);if(!f)return;
+  if(f.media_type==='VIDEO'&&bunnyState(f)){A.matOpen({id:'m:'+f.id});return}
   const direct=f.media_type==='VIDEO'?(f.mp4_720_url||f.wix_url):'';
   if(isHttp(direct)){window.open(direct,'_blank','noopener');return}
   if(!CLOUD||!f.storage_path){if(CLOUD&&isHttp(f.wix_url)){window.open(f.wix_url,'_blank','noopener');return}toast(CLOUD?'Fișierul nu are un link.':'În modul demo fișierele nu au link.');return}
@@ -4665,6 +4754,36 @@ const A={
   if(!out.error&&!dry)await loadStripe();
   STRP.busy='';STRP.sync=out;render()},
  // Bunny Stream (Setări → Integrări): starea și importul videourilor (funcția bunny-import, doar admin)
+ blogImgCheck:async()=>{
+  if(BIMG.busy)return;
+  if(!CLOUD||!sb){toast('În modul demo nu se copiază nimic.');return}
+  BIMG.busy='check';BIMG.err='';BIMG.progress='';render();
+  const r=await blogImgCall(true);
+  if(r.error)BIMG.err=r.error;else{BIMG.images=r.images;BIMG.posts=r.posts||null}
+  BIMG.busy='';render()},
+ blogImgCopy:async()=>{
+  if(BIMG.busy)return;
+  if(!CLOUD||!sb){toast('În modul demo nu se copiază nimic.');return}
+  BIMG.busy='copy';BIMG.err='';BIMG.progress='Se numără pozele…';render();
+  const dry=await blogImgCall(true);
+  if(dry.error){BIMG.err=dry.error;BIMG.progress='';BIMG.busy='';render();return}
+  BIMG.images=dry.images;BIMG.posts=dry.posts||null;
+  const tot=bimgN(dry.images.total),left=bimgN(dry.images.remaining);
+  if(!left){BIMG.progress=tot?'Toate pozele blogului sunt deja în Supabase.':'Articolele nu au poze pe Wix.';BIMG.busy='';render();return}
+  if(!confirm(`Copiez în Supabase ${nr(left,'poză','poze')} ale blogului de pe Wix (câte ${BLOGIMG_STEP} odată) și schimb adresele din articole. Poți închide pagina oricând și relua mai târziu. Continui?`)){BIMG.progress='';BIMG.busy='';render();return}
+  let failed=0;
+  for(let i=0;i<100;i++){
+   const r=await blogImgCall(false);
+   if(r.error){BIMG.err=r.error;break}
+   BIMG.images=r.images;BIMG.posts=r.posts||BIMG.posts;failed=bimgN(r.images.failed);
+   const t=bimgN(r.images.total),rem=bimgN(r.images.remaining);
+   BIMG.progress=`${t-rem} din ${t} copiate`+(failed?` · ${failed} nu s-au putut copia la acest pas`:'')+(rem?'…':'.');render();
+   // fără progres (toate au eșuat) → oprim, ca să nu repetăm la nesfârșit
+   if(!rem||!bimgN(r.images.copied))break}
+  if(!BIMG.err){const rem=bimgN(BIMG.images.remaining),t=bimgN(BIMG.images.total);
+   BIMG.progress=!rem?`Gata: toate cele ${nr(t,'poză','poze')} ale blogului sunt în Supabase.`
+    :`${t-rem} din ${t} copiate. ${nr(rem,'poză nu s-a','poze nu s-au')} putut copia (Wix nu le-a dat). Poți încerca din nou mai târziu.`}
+  BIMG.busy='';render()},
  bunnySetup:async()=>{
   if(BNY.busy)return;
   if(!CLOUD||!sb){toast('În modul demo nu se apelează Bunny.');return}
