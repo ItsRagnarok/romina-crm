@@ -2054,7 +2054,7 @@ const PANEL_URL='index.html';   // panoul de administrare (pentru conturile de a
 /* plata online: 'wix' = ca până acum (fără buton Stripe); 'stripe' = în „Contul meu” apare „Gestionează abonamentul / cardul”
    (Stripe Customer Portal, prin funcția stripe-portal), doar pentru familiile care au plătit deja online.
    Se trece pe 'stripe' odată cu site.html, după pașii din docs/stripe.md. Nicio cheie Stripe în pagină. */
-const PAY={provider:'wix'};
+const PAY={provider:'stripe'};
 const STRIPE_ON=PAY.provider==='stripe';
 /* videourile lecțiilor: 'wix' = ca până acum (<video> cu adresa din Wix); 'bunny' = player Bunny Stream protejat, cu link
    semnat de 2 ore cerut la funcția video-token (doar părinții cu acces la program). O lecție fără video în Bunny
