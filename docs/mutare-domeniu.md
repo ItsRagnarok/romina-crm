@@ -109,11 +109,12 @@ Toate sunt permanente (308).
 | `/accessibility-statement` | `/accesibilitate.html` |
 | `/plans-pricing` și `/plans-pricing/...` | `/site.html#club` |
 | `/product-page/...` (8 ebook-uri), `/category/...` | `/site.html#shop` |
-| `/blog`, `/blog/...` (categorii), `/post/...` (25 articole) | `/site.html` |
+| `/blog`, `/blog/...` (categorii) | `/blog.html` |
+| `/post/<slug>` (25 articole) | `/blog.html?p=<slug>` (același articol) |
 | `/challenge-page/...` (programul online), `/schedule` | `/portal.html` |
 | `/account/...`, `/profile/...` (zona de membri) | `/portal.html` |
 
-**De știut:** articolele de blog sunt în baza de date, dar azi le văd doar adminii (și, după migrarea portalului,
-părinții din portal). Site-ul public nu are o pagină de blog, așa că cele 25 de adrese `/post/...` duc pe pagina
-principală și se pierde traficul din căutări către ele. Dacă se face o pagină publică de blog, se schimbă doar
-destinația redirectului `/post/:slug+`.
+**De știut:** blogul public e `blog.html` (lista) și `blog.html?p=<slug>` (articolul). Articolele se citesc din baza de
+date prin funcțiile `public_blog_posts` / `public_blog_post` (migrarea `20261217120000_public_blog.sql`); fără migrare,
+pagina arată „Nu am putut încărca articolele”. Pozele articolelor sunt încă pe Wix până se rulează funcția `blog-images`
+(le copiază în bucketul public `blog`) — trebuie rulată ÎNAINTE de închiderea Wix.

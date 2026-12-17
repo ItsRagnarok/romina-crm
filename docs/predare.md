@@ -15,7 +15,7 @@ Cheile secrete (care încep cu `sk_`, `whsec_`, `re_` sau cheile Bunny) le pui *
 | Butoanele de cumpărare de pe site | Duc încă la Wix, până la plata de test |
 | Conturi pentru familiile vechi (din CRM) | Funcția nu e publicată încă (o public eu) |
 | Videourile lecțiilor | Încă doar pe Wix (pasul 4, Bunny) |
-| Articolele de blog | Copiate în baza de date, **dar nu apar pe site-ul nou** (le fac eu pagină) |
+| Articolele de blog | Pagina `blog.html` e gata; apar pe site după migrarea `20261217120000_public_blog.sql`; pozele se mută cu funcția `blog-images` |
 
 ---
 
@@ -150,7 +150,8 @@ Ghidul pe pași e în `docs/mutare-domeniu.md`. Pe scurt:
 ## 9. Ce fac eu (fără să ai tu ceva de făcut)
 
 - [ ] Public funcția pentru conturile familiilor vechi (butonul „Acces portal” din CRM) și setez adresele permise ale site-ului
-- [ ] Pagină de **blog** pe site-ul nou, cu cele 25 de articole, ca să nu se piardă nici articolele, nici pozițiile din Google
+- [x] Pagină de **blog** pe site-ul nou (`blog.html`), cu cele 25 de articole și comentariile vizibile; `/post/<slug>` duce la același articol
+- [ ] Migrarea `20261217120000_public_blog.sql` + funcția `blog-images` (copiază pozele blogului de pe Wix în Supabase), înainte de închiderea Wix
 - [ ] După „gata Stripe”: plata de test de 1 leu, apoi butoanele site-ului trec pe Stripe
 - [ ] După „gata Bunny”: mutarea celor 76 de videouri și playerul protejat în portal
 - [ ] Contul de admin al Rominei

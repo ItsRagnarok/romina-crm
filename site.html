@@ -121,12 +121,13 @@ button { font: inherit; }
 .brand-name { font-family: var(--serif); font-weight: 600; font-size: 20px; }
 .brand-sub { font-size: 12px; font-weight: 600; opacity: .85; }
 .top { position: relative; }
-.login { position: absolute; top: 16px; right: var(--gutter); display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(58, 42, 33, .35); color: var(--base); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
+.top-links { position: absolute; top: 16px; right: var(--gutter); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.login { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(58, 42, 33, .35); color: var(--base); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
 .login:hover { background: var(--terra-btn); border-color: var(--terra-btn); }
 .login svg { flex: none; }
 @media (max-width: 720px) {
   /* pe telefon: în flux, aliniat la dreapta, deasupra logo-ului (nu se suprapune peste el) */
-  .login { position: static; align-self: flex-end; margin: -14px 0 -10px; }
+  .top-links { position: static; align-self: flex-end; margin: -14px 0 -10px; }
 }
 .hq { margin: 0; max-width: 840px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .qmark { font-family: var(--serif); font-size: 72px; line-height: .7; height: 34px; color: var(--terra-light); }
@@ -383,6 +384,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 @media (max-width: 520px) {
   .stat { gap: 20px; padding: 0 20px; }
 }
+
 /* 1b. VIDEO DE PREZENTARE (între citat și secțiunea principală) */
 .vid { padding-top: clamp(36px,5vw,64px); background: var(--bg); }
 .vid-frame { position: relative; width: 100%; max-width: 1040px; margin: 0 auto; aspect-ratio: 16/9; border-radius: 24px; overflow: hidden; background: #3A2A21; box-shadow: 0 30px 60px -28px rgba(var(--shadow), .45); }
@@ -406,7 +408,10 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
 <!-- 1. ANTET CU CITAT -->
 <header class="top dark">
   <div class="wrap">
+    <nav class="top-links" aria-label="Linkuri rapide">
+    <a class="login" href="blog.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Blog</a>
     <a class="login" href="portal.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Intră în cont</a>
+    </nav>
     <div class="brand">
       <span class="logo10" aria-hidden="true">10</span>
       <span class="brand-txt">
@@ -802,6 +807,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
     </div>
     <div class="foot-c">
       <div class="foot-h">Informații</div>
+      <a href="blog.html">Blog</a>
       <a href="confidentialitate.html">Politica de Confidențialitate</a>
       <a href="accesibilitate.html">Declarație de Accesibilitate</a>
       <span class="tiny">© 2026 Romina Smeu. Toate drepturile rezervate</span>
@@ -1004,6 +1010,7 @@ html:not(.js) .tabpanel + .tabpanel { margin-top: 16px; }
       a.appendChild(hint);
     }
   });
+
 
   /* ---------- Video de prezentare: butonul mare pornește videoul cu sunet, apoi rămân controalele native ---------- */
   (function () {

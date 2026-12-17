@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog · Părinți și copii de 10</title>
+<meta name="description" content="Povești pentru seara în familie și idei despre emoțiile copiilor, scrise de Romina Smeu, profesor și trainer certificat.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:site_name" content="Părinți și copii de 10">
+<meta property="og:title" content="Blog · Părinți și copii de 10">
+<meta property="og:description" content="Povești pentru seara în familie și idei despre emoțiile copiilor, scrise de Romina Smeu, profesor și trainer certificat.">
+<meta name="theme-color" content="#F4E8DF">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B0592B'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23FFFFFF'%3E10%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://ccsuzpxjfplzqlherzjh.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  Blogul public: articolele importate de pe Wix (public.blog_posts), citite fără cont prin funcțiile
+  public_blog_posts() și public_blog_post(p_slug) (migrarea 20261217120000_public_blog.sql). Vizitatorii nu au drept
+  pe tabele. O singură pagină, două vederi:
+    blog.html            → lista (cu filtru pe categorii: blog.html?cat=Povești)
+    blog.html?p=<slug>   → articolul (adresele vechi Wix /post/<slug> ajung aici prin vercel.json)
+  HTML-ul articolelor trece printr-un filtru strict (sanitize, mai jos): doar etichete de text, linkuri http/https/mailto
+  și poze https. Comentariile (doar cele publicate) se afișează ca text simplu, doar citire.
+-->
+<style>
+/* ===== Aceleași jetoane ca în site.html (tema caldă, roz nude + crem) ===== */
+:root {
+  color-scheme: light;
+  --bg: #F8F3EA;
+  --surface: #FFFFFF;
+  --surface-2: #FCF8F2;
+  --line: #EFE4D6;
+  --line-strong: #E2D3C1;
+  --text: #2B211B;
+  --muted: #6F6053;
+  --base: #3A2A21;
+  --deep: #F4E8DF;
+  --on-deep: #2B211B;
+  --terra: #D9A396;
+  --terra-light: #8C5047;
+  --terra-btn: #E8BFB3;
+  --terra-btn-hover: #DFAD9F;
+  --terra-pal: #F8E7E2;
+  --sage-pal: #E8EDE0;
+  --sage-ink: #5B6A4C;
+  --shadow: 42, 33, 27;
+  --maxw: 1360px;
+  --gutter: clamp(16px, 5vw, 56px);
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--sans); color: var(--text); background: var(--bg); overflow-wrap: anywhere; overflow-x: hidden; }
+h1, h2, h3 { letter-spacing: -.01em; font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+img { max-width: 100%; height: auto; }
+svg { display: block; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+#continut:focus { outline: none; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--base); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+.skip:focus { top: 12px; }
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }
+.dark { background: var(--deep); color: var(--on-deep); }
+.serif { font-family: var(--serif); font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; text-decoration: none; cursor: pointer; border-radius: 10px; font-weight: 800; border: 0; background: var(--terra-btn); color: var(--text); transition: background-color .2s ease, transform .15s ease; }
+.btn:hover { background: var(--terra-btn-hover); transform: translateY(-1px); }
+.btn-ghost { background: transparent; border: 2px solid var(--base); color: var(--base); }
+.btn-ghost:hover { background: var(--terra-btn); border-color: var(--terra-btn); }
+
+/* ===== Antet (ca în site.html / confidentialitate.html) ===== */
+.top { position: relative; padding-block: clamp(28px, 5vw, 56px); }
+.top .wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; border-radius: 12px; }
+.logo10 { width: 40px; height: 40px; border-radius: 10px; background: var(--terra-btn); color: var(--base); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 19px; flex: none; }
+.brand-txt { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.brand-name { font-family: var(--serif); font-weight: 600; font-size: 20px; }
+.brand-sub { font-size: 12px; font-weight: 600; opacity: .85; }
+.back { position: absolute; top: 16px; left: var(--gutter); display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(58, 42, 33, .35); color: var(--base); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .2s ease, border-color .2s ease; }
+.back:hover { background: var(--terra-btn); border-color: var(--terra-btn); }
+@media (max-width: 720px) {
+  .back { position: static; align-self: flex-start; margin: -14px 0 -6px; }
+}
+.eyebrow { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--base); display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.eyebrow::before { content: ""; width: 28px; height: 3px; background: var(--terra); display: inline-block; flex: none; }
+a.eyebrow:hover { color: var(--terra-light); }
+.top h1 { font-size: clamp(30px, 5.2vw, 54px); line-height: 1.1; color: var(--base); max-width: 920px; }
+.lead { font-size: clamp(16px, 2vw, 19px); line-height: 1.6; max-width: 640px; }
+.meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong); }
+.pill svg { color: var(--terra-light); flex: none; }
+
+/* ===== Lista ===== */
+.page { padding-block: clamp(28px, 5vw, 64px); min-height: 40vh; }
+.status { text-align: center; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.status:empty { display: none; }
+.status .btn { margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: clamp(22px, 4vw, 36px); }
+.chip { min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer; transition: background-color .2s ease, border-color .2s ease; }
+.chip:hover { border-color: var(--terra); }
+.chip[aria-pressed="true"] { background: var(--base); border-color: var(--base); color: #fff; }
+.chip .n { font-weight: 600; opacity: .75; margin-left: 4px; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(16px, 2.4vw, 28px); }
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(var(--shadow), .05); transition: transform .2s ease, box-shadow .2s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(var(--shadow), .09); }
+.card .cover { aspect-ratio: 16 / 10; background: var(--deep); overflow: hidden; }
+.card .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .in { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; flex: 1; }
+.card .cat { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: var(--sage-pal); color: var(--sage-ink); font-size: 13px; font-weight: 700; }
+.card h2 { font-size: 21px; line-height: 1.25; color: var(--base); }
+.card h2 a { text-decoration: none; }
+.card h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+.card h2 a:focus-visible { outline: none; }
+.card:focus-within { outline: 3px solid var(--text); outline-offset: 2px; }
+.card .ex { color: var(--muted); font-size: 15.5px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .foot-m { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; font-weight: 600; color: var(--muted); }
+
+/* ===== Articolul ===== */
+.post { width: 100%; max-width: 780px; margin: 0 auto; min-width: 0; }
+.crumbs { margin-bottom: 18px; font-size: 15px; font-weight: 700; }
+.crumbs a { color: var(--base); text-underline-offset: 3px; }
+.post-cover { margin: 0 0 24px; border-radius: 20px; overflow: hidden; background: var(--deep); }
+.post-cover img { width: 100%; display: block; }
+.prose { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 4.5vw, 52px); box-shadow: 0 10px 30px rgba(var(--shadow), .05); font-size: 18px; line-height: 1.75; }
+.prose > * + * { margin-top: 16px; }
+.prose h2 { font-size: clamp(23px, 3vw, 30px); line-height: 1.2; color: var(--base); margin-top: 34px; }
+.prose h3 { font-size: 21px; line-height: 1.3; color: var(--base); margin-top: 26px; }
+.prose h4 { font-family: var(--sans); font-size: 18px; font-weight: 800; color: var(--base); margin: 22px 0 0; }
+.prose ul, .prose ol { padding-left: 24px; margin-bottom: 0; }
+.prose li + li { margin-top: 6px; }
+.prose blockquote { margin-inline: 0; padding: 14px 18px; border-left: 4px solid var(--terra); background: var(--terra-pal); border-radius: 12px; font-family: var(--serif); font-size: 19px; }
+.prose figure { margin-inline: 0; }
+.prose img { display: block; border-radius: 14px; margin-inline: auto; }
+.prose figcaption { margin-top: 8px; font-size: 14px; color: var(--muted); text-align: center; }
+.prose a { color: var(--base); font-weight: 600; text-decoration: underline; text-decoration-color: var(--terra); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prose a:hover { color: var(--terra-light); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tags a { padding: 4px 12px; border-radius: 999px; background: var(--sage-pal); color: var(--sage-ink); font-size: 14px; font-weight: 700; text-decoration: none; }
+.tags a:hover { text-decoration: underline; }
+.cta { margin-top: 28px; background: var(--deep); border-radius: 20px; padding: clamp(20px, 4vw, 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.cta p { font-family: var(--serif); font-size: 21px; line-height: 1.35; color: var(--base); flex: 1 1 280px; }
+.comments { margin-top: 36px; }
+.comments h2 { font-size: 26px; color: var(--base); }
+.comments .note { margin-top: 6px; color: var(--muted); font-size: 14.5px; }
+.clist { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.cmt { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.cmt .who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cmt .who strong { color: var(--base); }
+.cmt time { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.cmt .msg { margin-top: 6px; line-height: 1.6; white-space: pre-line; }
+.cmt .clist { margin-top: 12px; padding-left: clamp(10px, 3vw, 22px); border-left: 3px solid var(--line-strong); gap: 10px; }
+.cmt .cmt { background: var(--surface-2); }
+.pn { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.pn a { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); text-decoration: none; }
+.pn a:hover { border-color: var(--terra); }
+.pn small { font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--terra-light); }
+.pn span { font-family: var(--serif); font-weight: 600; font-size: 18px; color: var(--base); line-height: 1.3; }
+.pn .older { text-align: right; }
+
+/* ===== Subsol (ca în site.html) ===== */
+.foot { padding-block: clamp(40px, 6vw, 64px); }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px 48px; }
+.foot-c { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; }
+.foot-c .serif { font-size: 24px; }
+.foot .soft { opacity: .9; }
+.foot .tiny { opacity: .75; font-size: 14px; }
+.foot-h { font-weight: 800; }
+.foot a { color: var(--base); text-underline-offset: 3px; }
+.foot a:hover { color: var(--terra-light); }
+.foot a[aria-current="page"] { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .back, .skip, .cta, .pn, .chips, .foot { display: none !important; }
+  .prose { border: 0; box-shadow: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#continut">Sari la conținut</a>
+
+<header class="top dark">
+  <div class="wrap">
+    <a class="back" href="site.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>Înapoi la site</a>
+    <a class="brand" href="site.html" aria-label="Părinți și copii de 10, pagina principală">
+      <span class="logo10" aria-hidden="true">10</span>
+      <span class="brand-txt">
+        <span class="brand-name">Părinți și copii de 10</span>
+        <span class="brand-sub">Romina Smeu · Profesor și Trainer Certificat</span>
+      </span>
+    </a>
+    <a class="eyebrow" id="eyebrow" href="blog.html">Blog</a>
+    <h1 id="page-title">Povești și sfaturi pentru părinți</h1>
+    <p class="lead" id="page-lead">Povești pentru seara în familie și idei despre emoțiile copiilor, scrise de Romina Smeu.</p>
+    <div class="meta" id="page-meta" hidden></div>
+  </div>
+</header>
+
+<main id="continut" class="page" tabindex="-1">
+  <div class="wrap">
+    <div class="status" id="status" role="status" aria-live="polite"><noscript>Blogul are nevoie de JavaScript ca să afișeze articolele. <a href="site.html">Înapoi la site</a></noscript></div>
+
+    <section id="list-view" aria-label="Articole" hidden>
+      <div class="chips" id="chips" role="group" aria-label="Filtrează după categorie"></div>
+      <ul class="grid" id="grid"></ul>
+    </section>
+
+    <div class="post" id="post-view" hidden>
+      <nav class="crumbs" aria-label="Navigare"><a href="blog.html">← Toate articolele</a></nav>
+      <figure class="post-cover" id="post-cover" hidden><img id="post-cover-img" alt="" decoding="async"></figure>
+      <article class="prose" id="post-body"></article>
+      <div class="tags" id="post-tags" hidden></div>
+      <div class="cta">
+        <p>Vrei să lucrăm împreună la emoțiile copilului tău? Prima ședință din Clubul de Poveste este gratuită.</p>
+        <a class="btn" href="site.html#inscriere">Rezervă prima ședință</a>
+      </div>
+      <section class="comments" id="comments" aria-labelledby="comments-title" hidden>
+        <h2 id="comments-title">Comentarii</h2>
+        <p class="note">Comentariile au fost preluate de pe site-ul vechi. Momentan nu se pot adăuga comentarii noi.</p>
+        <ul class="clist" id="comment-list"></ul>
+      </section>
+      <nav class="pn" id="post-nav" aria-label="Alte articole" hidden></nav>
+    </div>
+  </div>
+</main>
+
+<footer class="foot dark">
+  <div class="wrap">
+    <div class="foot-c">
+      <div class="serif">Romina Smeu</div>
+      <div class="soft">Profesor și Trainer Certificat</div>
+      <div class="soft">Împreună creștem oameni mari</div>
+    </div>
+    <div class="foot-c">
+      <div class="foot-h">Contact</div>
+      <a href="tel:+40757393076">+40 757 393 076</a>
+      <div class="soft">Str. Parcului, Nr. 41, Ziduri, Jud. Buzău, Cod 127720, România</div>
+    </div>
+    <div class="foot-c">
+      <div class="foot-h">Informații</div>
+      <a href="site.html">Pagina principală</a>
+      <a href="blog.html" aria-current="page">Blog</a>
+      <a href="confidentialitate.html">Politica de Confidențialitate</a>
+      <a href="accesibilitate.html">Declarație de Accesibilitate</a>
+      <span class="tiny">© 2026 Romina Smeu. Toate drepturile rezervate</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ Supabase (proiectul „Romina DB”), ca în site.html ============
+     Cheia publishable e publică prin natura ei. Pagina cheamă DOAR funcțiile public_blog_posts / public_blog_post
+     (rpc, fără acces la tabele). Fără supabase-js: un simplu fetch către PostgREST. */
+  var SUPABASE_URL = 'https://ccsuzpxjfplzqlherzjh.supabase.co';  // Romina DB
+  var SUPABASE_KEY = 'sb_publishable_wR6rfCoP7kdCUsFplb1ydA_hcHr4xH_';
+  var SITE_NAME = 'Părinți și copii de 10';
+  var DEFAULT_DESC = 'Povești pentru seara în familie și idei despre emoțiile copiilor, scrise de Romina Smeu, profesor și trainer certificat.';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+
+  function rpc(fn, args) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : 0;
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(args || {}),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  /* ============ Filtrul pentru HTML-ul articolelor ============
+     Se construiește un DOM NOU, doar din etichetele și atributele permise; restul se aruncă (sau, la etichetele
+     necunoscute, se păstrează doar textul din ele). Nimic din HTML-ul original nu ajunge în pagină direct. */
+  var ALLOWED = { P: 'p', H2: 'h2', H3: 'h3', H4: 'h4', STRONG: 'strong', EM: 'em', UL: 'ul', OL: 'ol', LI: 'li',
+    BLOCKQUOTE: 'blockquote', A: 'a', IMG: 'img', BR: 'br', FIGURE: 'figure', FIGCAPTION: 'figcaption',
+    B: 'strong', I: 'em', H1: 'h2', H5: 'h4', H6: 'h4' };
+  // aruncate cu tot cu conținut
+  var DROP = /^(SCRIPT|STYLE|IFRAME|FRAME|FRAMESET|OBJECT|EMBED|APPLET|NOSCRIPT|TEMPLATE|SVG|MATH|FORM|INPUT|BUTTON|TEXTAREA|SELECT|OPTION|HEAD|TITLE|LINK|META|BASE|VIDEO|AUDIO|SOURCE|TRACK|CANVAS|DIALOG|PORTAL|XMP|PLAINTEXT|NOEMBED|NOFRAMES)$/;
+  function safeUrl(raw, protocols) {
+    var s = String(raw || '').trim();
+    if (!s || /[\u0000-\u001F\u007F]/.test(s)) return null;
+    var u;
+    try { u = new URL(s); } catch (e) { return null; }   // doar adrese absolute
+    return protocols.indexOf(u.protocol) >= 0 ? u.href : null;
+  }
+  // linkurile create greșit de Wix din text („plictisit.Nu” → http://plictisit.Nu): se păstrează doar textul
+  function autoLinkArtifact(href, text) {
+    var h = String(href || '').trim();
+    return /^http:\/\//i.test(h) && h.replace(/^http:\/\//i, '') === String(text || '').trim() && /\.[A-ZĂÂÎȘȚ]/.test(text);
+  }
+  function sanitize(html) {
+    var doc = new DOMParser().parseFromString('<!doctype html><body>' + String(html || ''), 'text/html');
+    var out = document.createDocumentFragment();
+    var count = 0;
+    function walk(src, dst, depth) {
+      for (var c = src.firstChild; c; c = c.nextSibling) {
+        if (++count > 20000) return;
+        if (c.nodeType === 3) { dst.appendChild(document.createTextNode(c.nodeValue)); continue; }
+        if (c.nodeType !== 1) continue;                       // comentarii, instrucțiuni etc.
+        var tag = String(c.nodeName).toUpperCase();
+        if (DROP.test(tag)) continue;
+        var name = ALLOWED[tag];
+        if (!name || depth > 40) { walk(c, dst, depth + 1); continue; }   // necunoscut: doar conținutul
+        if (name === 'a') {
+          var href = safeUrl(c.getAttribute('href'), ['http:', 'https:', 'mailto:']);
+          if (!href || autoLinkArtifact(c.getAttribute('href'), c.textContent)) { walk(c, dst, depth + 1); continue; }
+          var a = el('a', { href: href, rel: 'noopener noreferrer', target: '_blank' });
+          walk(c, a, depth + 1);
+          dst.appendChild(a);
+          continue;
+        }
+        if (name === 'img') {
+          var srcUrl = safeUrl(c.getAttribute('src'), ['https:']);
+          if (!srcUrl) continue;
+          dst.appendChild(el('img', { src: srcUrl, alt: String(c.getAttribute('alt') || '').slice(0, 300), loading: 'lazy', decoding: 'async' }));
+          continue;
+        }
+        var n = document.createElement(name);
+        if (name !== 'br') walk(c, n, depth + 1);
+        dst.appendChild(n);
+      }
+    }
+    walk(doc.body, out, 0);
+    return out;
+  }
+  window.__blogSanitize = sanitize;   // pentru teste
+
+  /* ============ Formatare ============ */
+  var DATE_FMT = (function () {
+    try { return new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest' }); }
+    catch (e) { return null; }
+  })();
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d)) return '';
+    return DATE_FMT ? DATE_FMT.format(d) : d.toISOString().slice(0, 10);
+  }
+  function minutesTxt(m) { m = Number(m); return m > 0 ? m + ' min de citit' : ''; }
+  function postHref(slug) { return 'blog.html?p=' + encodeURIComponent(slug); }
+  function catHref(cat) { return 'blog.html?cat=' + encodeURIComponent(cat); }
+  function nfc(s) { s = String(s || ''); return s.normalize ? s.normalize('NFC') : s; }
+  var ICON_CAL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+  var ICON_CLOCK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function pill(icon, text) { var s = el('span', { 'class': 'pill' }); s.innerHTML = icon; s.appendChild(document.createTextNode(text)); return s; }
+
+  /* ============ SEO: titlu, descriere, canonical, Open Graph ============ */
+  function setMeta(attr, key, value) {
+    var m = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+    if (!value) { if (m) m.parentNode.removeChild(m); return; }
+    if (!m) { m = document.createElement('meta'); m.setAttribute(attr, key); document.head.appendChild(m); }
+    m.setAttribute('content', value);
+  }
+  function setSeo(o) {
+    document.title = o.title;
+    var desc = String(o.desc || DEFAULT_DESC).replace(/\s+/g, ' ').trim();
+    if (desc.length > 160) desc = desc.slice(0, 157).replace(/\s+\S*$/, '') + '…';
+    setMeta('name', 'description', desc);
+    setMeta('property', 'og:title', o.ogTitle || o.title);
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:type', o.type || 'website');
+    setMeta('property', 'og:url', o.url);
+    setMeta('property', 'og:image', o.image || '');
+    setMeta('name', 'twitter:card', o.image ? 'summary_large_image' : 'summary');
+    var link = document.head.querySelector('link[rel="canonical"]');
+    if (!link) { link = document.createElement('link'); link.setAttribute('rel', 'canonical'); document.head.appendChild(link); }
+    link.setAttribute('href', o.url);
+  }
+  function setJsonLd(obj) {
+    var s = document.getElementById('ld-json');
+    if (!s) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-json'; document.head.appendChild(s); }
+    s.textContent = JSON.stringify(obj).replace(/</g, '\\u003c');
+  }
+  var ORIGIN = location.protocol === 'file:' ? '' : location.origin;
+
+  /* ============ Stări: încărcare / eroare ============ */
+  function status(msg, retry) {
+    var s = $('status');
+    s.textContent = msg || '';
+    if (retry) {
+      var b = el('button', { type: 'button', 'class': 'btn btn-ghost', text: 'Încearcă din nou' });
+      b.addEventListener('click', retry);
+      s.appendChild(el('div', null, [b]));
+    }
+  }
+
+  /* ============ Lista ============ */
+  var POSTS = [];
+  function renderList(cat) {
+    var grid = $('grid');
+    grid.textContent = '';
+    var shown = POSTS.filter(function (p) { return !cat || (p.categories || []).indexOf(cat) >= 0; });
+    shown.forEach(function (p) {
+      var cover = p.cover_url && safeUrl(p.cover_url, ['https:']);
+      var img = cover ? el('div', { 'class': 'cover' }, [el('img', { src: cover, alt: '', loading: 'lazy', decoding: 'async', width: '640', height: '400' })]) : null;
+      var c0 = (p.categories || [])[0];
+      var meta = [fmtDate(p.published_at), minutesTxt(p.minutes)].filter(Boolean);
+      var date = el('time', { datetime: p.published_at || null, text: meta[0] || '' });
+      grid.appendChild(el('li', { 'class': 'card' }, [
+        img,
+        el('div', { 'class': 'in' }, [
+          c0 ? el('span', { 'class': 'cat', text: c0 }) : null,
+          el('h2', null, [el('a', { href: postHref(p.slug), text: p.title || 'Articol' })]),
+          p.excerpt ? el('p', { 'class': 'ex', text: p.excerpt }) : null,
+          el('div', { 'class': 'foot-m' }, [date, meta[1] ? el('span', { text: meta[1] }) : null])
+        ])
+      ]));
+    });
+    if (!shown.length) status(cat ? 'Nu există articole în această categorie.' : 'Nu există încă articole.');
+    else status('');
+    [].forEach.call($('chips').querySelectorAll('.chip'), function (b) {
+      b.setAttribute('aria-pressed', String((b.getAttribute('data-cat') || '') === (cat || '')));
+    });
+  }
+  function chip(label, cat, n) {
+    var b = el('button', { type: 'button', 'class': 'chip', 'data-cat': cat, 'aria-pressed': 'false' }, [label, el('span', { 'class': 'n', text: '(' + n + ')' })]);
+    b.addEventListener('click', function () {
+      var url = cat ? catHref(cat) : 'blog.html';
+      try { history.replaceState(null, '', url); } catch (e) {}
+      renderList(cat);
+    });
+    return b;
+  }
+  function showList() {
+    var params = new URLSearchParams(location.search);
+    var want = nfc(params.get('cat'));
+    setSeo({ title: 'Blog · ' + SITE_NAME, desc: DEFAULT_DESC, url: ORIGIN + '/blog.html' });
+    status('Se încarcă articolele…');
+    rpc('public_blog_posts').then(function (rows) {
+      POSTS = (Array.isArray(rows) ? rows : []).filter(function (p) { return p && p.slug; });
+      var counts = {}, order = [];
+      POSTS.forEach(function (p) {
+        (p.categories || []).forEach(function (c) { if (!counts[c]) { counts[c] = 0; order.push(c); } counts[c]++; });
+      });
+      order.sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b, 'ro'); });
+      var chips = $('chips');
+      chips.textContent = '';
+      if (order.length) {
+        chips.appendChild(chip('Toate', '', POSTS.length));
+        order.forEach(function (c) { chips.appendChild(chip(c, c, counts[c])); });
+      }
+      chips.hidden = !order.length;
+      $('list-view').hidden = false;
+      renderList(counts[want] ? want : '');
+      setJsonLd({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog · ' + SITE_NAME, url: ORIGIN + '/blog.html',
+        author: { '@type': 'Person', name: 'Romina Smeu' }, inLanguage: 'ro-RO' });
+    }).catch(function () {
+      status('Nu am putut încărca articolele. Verifică legătura la internet și încearcă din nou.', function () { status(''); showList(); });
+    });
+  }
+
+  /* ============ Articolul ============ */
+  function commentItem(c) {
+    var kids = [
+      el('div', { 'class': 'who' }, [el('strong', { text: String(c.author || 'Cititor') }), c.created_at ? el('time', { datetime: c.created_at, text: fmtDate(c.created_at) }) : null]),
+      el('p', { 'class': 'msg', text: String(c.message || '') })
+    ];
+    if (Array.isArray(c.replies) && c.replies.length) kids.push(el('ul', { 'class': 'clist', 'aria-label': 'Răspunsuri' }, c.replies.map(commentItem)));
+    return el('li', { 'class': 'cmt' }, kids);
+  }
+  function notFound() {
+    $('page-title').textContent = 'Articolul nu a fost găsit';
+    $('page-lead').textContent = 'Poate a fost mutat sau scos. Găsești toate articolele pe pagina blogului.';
+    $('page-lead').hidden = false;
+    setSeo({ title: 'Articol negăsit · Blog · ' + SITE_NAME, desc: DEFAULT_DESC, url: ORIGIN + '/blog.html' });
+    status('');
+    var s = $('status');
+    s.appendChild(el('a', { 'class': 'btn', href: 'blog.html', text: 'Vezi toate articolele' }));
+  }
+  function showPost(slug) {
+    status('Se încarcă articolul…');
+    $('page-lead').hidden = true;
+    rpc('public_blog_post', { p_slug: slug }).then(function (p) {
+      if (!p || typeof p !== 'object' || !p.slug) return notFound();
+      status('');
+      var url = ORIGIN + '/' + postHref(p.slug);
+      var cover = p.cover_url && safeUrl(p.cover_url, ['https:']);
+      var cats = Array.isArray(p.categories) ? p.categories : [];
+
+      $('page-title').textContent = p.title || 'Articol';
+      var meta = $('page-meta');
+      meta.textContent = '';
+      if (p.published_at) meta.appendChild(pill(ICON_CAL, fmtDate(p.published_at)));
+      if (minutesTxt(p.minutes)) meta.appendChild(pill(ICON_CLOCK, minutesTxt(p.minutes)));
+      meta.hidden = !meta.firstChild;
+
+      var body = sanitize(p.html);
+      // paragrafele goale (spațierea din Wix) nu mai sunt necesare
+      [].forEach.call(body.querySelectorAll('p'), function (x) { if (!x.textContent.trim() && !x.querySelector('img')) x.parentNode.removeChild(x); });
+      // dacă poza de copertă apare deja în text, nu o mai punem și deasupra
+      var dup = cover && [].some.call(body.querySelectorAll('img'), function (i) { return i.getAttribute('src') === cover; });
+      if (cover && !dup) { $('post-cover-img').src = cover; $('post-cover-img').alt = ''; $('post-cover').hidden = false; }
+      $('post-body').textContent = '';
+      $('post-body').appendChild(body);
+
+      var tags = $('post-tags');
+      tags.textContent = '';
+      cats.forEach(function (c) { tags.appendChild(el('a', { href: catHref(c), text: c })); });
+      tags.hidden = !cats.length;
+
+      var comments = Array.isArray(p.comments) ? p.comments : [];
+      var total = comments.reduce(function (n, c) { return n + 1 + (Array.isArray(c.replies) ? c.replies.length : 0); }, 0);
+      if (total) {
+        $('comments-title').textContent = 'Comentarii (' + total + ')';
+        var list = $('comment-list');
+        list.textContent = '';
+        comments.forEach(function (c) { list.appendChild(commentItem(c)); });
+        $('comments').hidden = false;
+      }
+
+      var nav = $('post-nav');
+      nav.textContent = '';
+      if (p.newer && p.newer.slug) nav.appendChild(el('a', { href: postHref(p.newer.slug), 'class': 'newer' }, [el('small', { text: '← Articolul următor' }), el('span', { text: p.newer.title || '' })]));
+      if (p.older && p.older.slug) nav.appendChild(el('a', { href: postHref(p.older.slug), 'class': 'older' }, [el('small', { text: 'Articolul anterior →' }), el('span', { text: p.older.title || '' })]));
+      nav.hidden = !nav.firstChild;
+      $('post-view').hidden = false;
+
+      setSeo({ title: (p.title || 'Articol') + ' · Blog · ' + SITE_NAME, ogTitle: p.title, desc: p.excerpt || DEFAULT_DESC, url: url, image: cover || '', type: 'article' });
+      setMeta('property', 'article:published_time', p.published_at || '');
+      setJsonLd({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: String(p.title || '').slice(0, 110),
+        description: p.excerpt || undefined, image: cover || undefined, datePublished: p.published_at || undefined,
+        author: { '@type': 'Person', name: 'Romina Smeu' }, publisher: { '@type': 'Organization', name: SITE_NAME },
+        mainEntityOfPage: url, inLanguage: 'ro-RO', articleSection: cats[0] || undefined });
+    }).catch(function () {
+      status('Nu am putut încărca articolul. Verifică legătura la internet și încearcă din nou.', function () { status(''); showPost(slug); });
+    });
+  }
+
+  var slug = nfc(new URLSearchParams(location.search).get('p')).trim();
+  if (slug) showPost(slug.slice(0, 300)); else showList();
+})();
+</script>
+</body>
+</html>
