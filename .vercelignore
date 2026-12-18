@@ -1,0 +1,6 @@
+# Doar paginile site-ului și media se publică. Documentația, codul funcțiilor, migrațiile și testele rămân private.
+docs
+supabase
+tests
+README.md
+.vercelignore

@@ -2037,7 +2037,7 @@ body.has-tabbar { --sticky-top: 88px; }
   <div class="demo-strip" id="demoStrip" role="note" hidden></div>
   <header class="portal-bar" id="bar"></header>
   <main class="portal-main" id="main" tabindex="-1"></main>
-  <footer class="portal-foot"><nav class="legal-links" aria-label="Informații legale"><a href="confidentialitate.html">Politica de Confidențialitate</a><span aria-hidden="true">·</span><a href="accesibilitate.html">Declarație de Accesibilitate</a></nav></footer>
+  <footer class="portal-foot"><nav class="legal-links" aria-label="Informații legale"><a href="confidentialitate">Politica de Confidențialitate</a><span aria-hidden="true">·</span><a href="accesibilitate">Declarație de Accesibilitate</a></nav></footer>
 </div>
 <div id="auth" hidden></div>
 <noscript><p style="padding:24px;font-family:sans-serif">Portalul are nevoie de JavaScript. Activează-l în browser și reîncarcă pagina.</p></noscript>
@@ -2574,7 +2574,7 @@ function authArt(){
    <div class="art-card c2"><span class="mini-ic">${icon('book-open')}</span><div><b>Povești și lecții</b><small>Programul online, de unde ați rămas</small></div></div></div>
   <div class="art-quote"><h2>Un pas mic în fiecare zi construiește <span class="c-terra">relații mari.</span></h2><p>Portalul familiei: lecțiile, sesiunile grupei, biblioteca și contul tău, într-un singur loc.</p></div></div>`}
 // linkuri discrete către paginile legale (aceeași filă: nu sunt în interiorul unui formular)
-const LEGAL_LINKS='<nav class="legal-links af-legal" aria-label="Informații legale"><a href="confidentialitate.html">Politica de Confidențialitate</a><span aria-hidden="true">·</span><a href="accesibilitate.html">Declarație de Accesibilitate</a></nav>';
+const LEGAL_LINKS='<nav class="legal-links af-legal" aria-label="Informații legale"><a href="confidentialitate">Politica de Confidențialitate</a><span aria-hidden="true">·</span><a href="accesibilitate">Declarație de Accesibilitate</a></nav>';
 function showAuth(inner,title='Intră în cont'){
  P.ready=false;closeModal(true);closeDropdowns();
  $('shell').hidden=true;document.body.classList.remove('has-tabbar');

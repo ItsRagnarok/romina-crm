@@ -2986,7 +2986,7 @@ function refreshMembers(){
    Se șterge când se închide fișa. */
 const PORTAL_FN_MSG='Funcția pentru conturile de portal nu e disponibilă încă. Încearcă mai târziu.';
 let ACCESS={};
-const portalUrl=()=>{try{return new URL('portal.html',location.href).href}catch{return 'portal.html'}};
+const portalUrl=()=>{try{return new URL('portal',location.href).href}catch{return 'portal'}};
 const mailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||'').trim());
 // întoarce {ok,email,password,message,sessions_revoked?} sau {error,soft?}; nu aruncă niciodată
 async function portalAccess(memberId,action){
@@ -4994,7 +4994,7 @@ async function boot(fromSession){
   if(!ok){
    // un părinte (cont creat din CRM, cu app_metadata.portal = 'parinte') nu are ce căuta aici: îl ducem în portal
    let isParent=false;try{const {data:ss}=await sb.auth.getSession();isParent=ss?.session?.user?.app_metadata?.portal==='parinte'}catch{}
-   if(isParent){showMessage(`<h2>Te ducem în portal…</h2><p>Contul tău e de părinte, nu de administrator. Dacă nu se deschide singur, apasă butonul.</p><div class="pill-row"><a class="btn primary" href="portal.html">${icon('arrow-right')}Deschide portalul</a><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button></div>`);location.replace('portal.html');return}
+   if(isParent){showMessage(`<h2>Te ducem în portal…</h2><p>Contul tău e de părinte, nu de administrator. Dacă nu se deschide singur, apasă butonul.</p><div class="pill-row"><a class="btn primary" href="portal">${icon('arrow-right')}Deschide portalul</a><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button></div>`);location.replace('portal');return}
    showMessage(`<h2>Fără acces</h2><p>Contul acesta nu e în lista de administratori ai CRM-ului.</p><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button>`);return}
   try{const {data}=await sb.auth.getSession();ADMIN_EMAIL=data?.session?.user?.email||''}catch{}
   // cupoanele (tabelul coupons) vin odată cu datele CRM: încasările le folosesc imediat; loadCoupons nu aruncă erori

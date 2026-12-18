@@ -76,7 +76,7 @@ footer a { margin: 0 8px; }
 <main><section class="card" id="box" aria-live="polite">
   <noscript><h1>Îți mulțumim!</h1><p class="lead">Pagina are nevoie de JavaScript pentru linkul de descărcare. Dacă ai nevoie de ajutor, sună-ne la <a href="tel:+40757393076">+40&nbsp;757&nbsp;393&nbsp;076</a>.</p></noscript>
 </section></main>
-<footer><a href="/">Site</a>·<a href="portal.html">Portal</a>·<a href="confidentialitate.html">Confidențialitate</a></footer>
+<footer><a href="/">Site</a>·<a href="portal">Portal</a>·<a href="confidentialitate">Confidențialitate</a></footer>
 <script>
 (function () {
   'use strict';
@@ -205,8 +205,8 @@ footer a { margin: 0 8px; }
     function done(j) {
       var em = esc(j.email || '');
       wrap.innerHTML = j.created
-        ? '<h2>Contul e gata!</h2><p class="ok">Intră în portal cu emailul ' + em + ' și parola aleasă acum.</p><div class="actions"><a class="btn btn-terra" href="portal.html">Intră în portal</a></div>'
-        : '<h2>Ai deja cont în portal</h2><p class="hint">Intră cu emailul ' + em + ' și parola ta. Dacă nu o mai știi, scrie-i Rominei sau sună-ne la ' + TEL + '.</p><div class="actions"><a class="btn btn-terra" href="portal.html">Intră în portal</a></div>';
+        ? '<h2>Contul e gata!</h2><p class="ok">Intră în portal cu emailul ' + em + ' și parola aleasă acum.</p><div class="actions"><a class="btn btn-terra" href="portal">Intră în portal</a></div>'
+        : '<h2>Ai deja cont în portal</h2><p class="hint">Intră cu emailul ' + em + ' și parola ta. Dacă nu o mai știi, scrie-i Rominei sau sună-ne la ' + TEL + '.</p><div class="actions"><a class="btn btn-terra" href="portal">Intră în portal</a></div>';
     }
   }
 
@@ -236,7 +236,7 @@ footer a { margin: 0 8px; }
       '<li><span>Stripe îți trimite pe email chitanța. Abonamentul se reînnoiește singur în fiecare lună.</span></li>' +
       '<li><span>Accesul se activează automat în câteva minute. Dacă ești nou, fă-ți mai jos contul în portal. Dacă ai deja cont, intră cu parola ta.</span></li>' +
       '<li><span>Cardul, facturile și anularea le găsești în portal, la „Contul meu” → „Gestionează abonamentul”.</span></li>' +
-      '</ol><div class="actions"><a class="btn btn-terra" href="portal.html">Intră în portal</a>' + BACK + '</div>' +
+      '</ol><div class="actions"><a class="btn btn-terra" href="portal">Intră în portal</a>' + BACK + '</div>' +
       '<p class="hint">Ai o întrebare? Sună-ne la ' + TEL + '.</p>');
     accountBlock();
   }

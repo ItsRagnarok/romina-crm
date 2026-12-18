@@ -1,43 +1,148 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     }
   ],
   "redirects": [
-    { "source": "/site.html", "destination": "/", "permanent": true },
-    { "source": "/index.html", "destination": "/admin", "permanent": false },
-    { "source": "/home", "destination": "/", "permanent": true },
-    { "source": "/despre", "destination": "/#club", "permanent": true },
-    { "source": "/about", "destination": "/#club", "permanent": true },
-    { "source": "/contact", "destination": "/#contact", "permanent": true },
-    { "source": "/copy-of-clubul-de-poveste", "destination": "/#shop", "permanent": true },
-    { "source": "/our-work", "destination": "/#programe", "permanent": true },
-    { "source": "/programs", "destination": "/#programe", "permanent": true },
-    { "source": "/challenges", "destination": "/#programe", "permanent": true },
-    { "source": "/event-list", "destination": "/", "permanent": true },
-    { "source": "/privacy-policy", "destination": "/confidentialitate.html", "permanent": true },
-    { "source": "/accessibility-statement", "destination": "/accesibilitate.html", "permanent": true },
-    { "source": "/plans-pricing", "destination": "/#club", "permanent": true },
-    { "source": "/plans-pricing/:path+", "destination": "/#club", "permanent": true },
-    { "source": "/product-page/:slug+", "destination": "/#shop", "permanent": true },
-    { "source": "/category/:slug+", "destination": "/#shop", "permanent": true },
-    { "source": "/blog", "destination": "/blog.html", "permanent": true },
-    { "source": "/blog/:path+", "destination": "/blog.html", "permanent": true },
-    { "source": "/post/:slug", "destination": "/blog.html?p=:slug", "permanent": true },
-    { "source": "/challenge-page/:path+", "destination": "/portal.html", "permanent": true },
-    { "source": "/schedule", "destination": "/portal.html", "permanent": true },
-    { "source": "/account/:path+", "destination": "/portal.html", "permanent": true },
-    { "source": "/profile/:path+", "destination": "/portal.html", "permanent": true }
-  ],
-  "rewrites": [
-    { "source": "/admin", "destination": "/admin.html" }
+    {
+      "source": "/site.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/admin",
+      "permanent": false
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/despre",
+      "destination": "/#club",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/#club",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/#contact",
+      "permanent": true
+    },
+    {
+      "source": "/copy-of-clubul-de-poveste",
+      "destination": "/#shop",
+      "permanent": true
+    },
+    {
+      "source": "/our-work",
+      "destination": "/#programe",
+      "permanent": true
+    },
+    {
+      "source": "/programs",
+      "destination": "/#programe",
+      "permanent": true
+    },
+    {
+      "source": "/challenges",
+      "destination": "/#programe",
+      "permanent": true
+    },
+    {
+      "source": "/event-list",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/confidentialitate",
+      "permanent": true
+    },
+    {
+      "source": "/accessibility-statement",
+      "destination": "/accesibilitate",
+      "permanent": true
+    },
+    {
+      "source": "/plans-pricing",
+      "destination": "/#club",
+      "permanent": true
+    },
+    {
+      "source": "/plans-pricing/:path+",
+      "destination": "/#club",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/:slug+",
+      "destination": "/#shop",
+      "permanent": true
+    },
+    {
+      "source": "/category/:slug+",
+      "destination": "/#shop",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:path+",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/post/:slug",
+      "destination": "/blog?p=:slug",
+      "permanent": true
+    },
+    {
+      "source": "/challenge-page/:path+",
+      "destination": "/portal",
+      "permanent": true
+    },
+    {
+      "source": "/schedule",
+      "destination": "/portal",
+      "permanent": true
+    },
+    {
+      "source": "/account/:path+",
+      "destination": "/portal",
+      "permanent": true
+    },
+    {
+      "source": "/profile/:path+",
+      "destination": "/portal",
+      "permanent": true
+    }
   ]
 }

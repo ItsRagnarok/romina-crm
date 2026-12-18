@@ -6,7 +6,7 @@
 // Clientul Stripe vine din members.stripe_customer_id (scris de webhook), nu din cerere.
 import { bearer, browserEndpoint, type Deps, HttpError, MSG, portalParent, readJsonBody, serviceClient, stripeClient } from '../_shared/stripe-common.ts';
 
-export const RETURN_PATH = '/portal.html';
+export const RETURN_PATH = '/portal';
 
 export function makeHandler(deps: Deps): (req: Request) => Promise<Response> {
   return browserEndpoint(deps, 'stripe-portal', ['POST'], async (req, origin) => {

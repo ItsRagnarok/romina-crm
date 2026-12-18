@@ -19,9 +19,9 @@
 //   * Un părinte cu abonament online în desfășurare nu poate cumpăra încă unul: e trimis la „Gestionează abonamentul”.
 import { bearer, browserEndpoint, type Deps, errText, HttpError, MSG, OFFER_ID_RE, portalParent, readJsonBody, rpc, serviceClient, stripeClient } from '../_shared/stripe-common.ts';
 
-export const SUCCESS_PATH = '/plata-reusita.html';   // pagina de confirmare (e-book: linkul de descărcare)
+export const SUCCESS_PATH = '/plata-reusita';   // pagina de confirmare (e-book: linkul de descărcare)
 export const CANCEL_PATH = '/';
-export const PAY_PATH = '/plata.html';              // pagina noastră de plată; anularea întoarce aici, cu produsul
+export const PAY_PATH = '/plata';              // pagina noastră de plată; anularea întoarce aici, cu produsul
 const COUPON_RE = /^[A-Z0-9_-]{2,40}$/;
 const EMAIL_RE = /^[^\s@<>"'`,;:()[\]\\]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\.[A-Za-z]{2,24}$/;
 export const MAX_EMAIL = 254;

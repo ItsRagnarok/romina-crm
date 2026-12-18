@@ -198,7 +198,7 @@ a.eyebrow:hover { color: var(--terra-light); }
         <span class="brand-sub">Romina Smeu · Profesor și Trainer Certificat</span>
       </span>
     </a>
-    <a class="eyebrow" id="eyebrow" href="blog.html">Blog</a>
+    <a class="eyebrow" id="eyebrow" href="blog">Blog</a>
     <h1 id="page-title">Povești și sfaturi pentru părinți</h1>
     <p class="lead" id="page-lead">Povești pentru seara în familie și idei despre emoțiile copiilor, scrise de Romina Smeu.</p>
     <div class="meta" id="page-meta" hidden></div>
@@ -215,7 +215,7 @@ a.eyebrow:hover { color: var(--terra-light); }
     </section>
 
     <div class="post" id="post-view" hidden>
-      <nav class="crumbs" aria-label="Navigare"><a href="blog.html">← Toate articolele</a></nav>
+      <nav class="crumbs" aria-label="Navigare"><a href="blog">← Toate articolele</a></nav>
       <figure class="post-cover" id="post-cover" hidden><img id="post-cover-img" alt="" decoding="async"></figure>
       <article class="prose" id="post-body"></article>
       <div class="tags" id="post-tags" hidden></div>
@@ -248,9 +248,9 @@ a.eyebrow:hover { color: var(--terra-light); }
     <div class="foot-c">
       <div class="foot-h">Informații</div>
       <a href="/">Pagina principală</a>
-      <a href="blog.html" aria-current="page">Blog</a>
-      <a href="confidentialitate.html">Politica de Confidențialitate</a>
-      <a href="accesibilitate.html">Declarație de Accesibilitate</a>
+      <a href="blog" aria-current="page">Blog</a>
+      <a href="confidentialitate">Politica de Confidențialitate</a>
+      <a href="accesibilitate">Declarație de Accesibilitate</a>
       <span class="tiny">© 2026 Romina Smeu. Toate drepturile rezervate</span>
     </div>
   </div>
@@ -362,8 +362,8 @@ a.eyebrow:hover { color: var(--terra-light); }
     return DATE_FMT ? DATE_FMT.format(d) : d.toISOString().slice(0, 10);
   }
   function minutesTxt(m) { m = Number(m); return m > 0 ? m + ' min de citit' : ''; }
-  function postHref(slug) { return 'blog.html?p=' + encodeURIComponent(slug); }
-  function catHref(cat) { return 'blog.html?cat=' + encodeURIComponent(cat); }
+  function postHref(slug) { return 'blog?p=' + encodeURIComponent(slug); }
+  function catHref(cat) { return 'blog?cat=' + encodeURIComponent(cat); }
   function nfc(s) { s = String(s || ''); return s.normalize ? s.normalize('NFC') : s; }
   var ICON_CAL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
   var ICON_CLOCK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
@@ -440,7 +440,7 @@ a.eyebrow:hover { color: var(--terra-light); }
   function chip(label, cat, n) {
     var b = el('button', { type: 'button', 'class': 'chip', 'data-cat': cat, 'aria-pressed': 'false' }, [label, el('span', { 'class': 'n', text: '(' + n + ')' })]);
     b.addEventListener('click', function () {
-      var url = cat ? catHref(cat) : 'blog.html';
+      var url = cat ? catHref(cat) : 'blog';
       try { history.replaceState(null, '', url); } catch (e) {}
       renderList(cat);
     });
@@ -449,7 +449,7 @@ a.eyebrow:hover { color: var(--terra-light); }
   function showList() {
     var params = new URLSearchParams(location.search);
     var want = nfc(params.get('cat'));
-    setSeo({ title: 'Blog · ' + SITE_NAME, desc: DEFAULT_DESC, url: ORIGIN + '/blog.html' });
+    setSeo({ title: 'Blog · ' + SITE_NAME, desc: DEFAULT_DESC, url: ORIGIN + '/blog' });
     status('Se încarcă articolele…');
     rpc('public_blog_posts').then(function (rows) {
       POSTS = (Array.isArray(rows) ? rows : []).filter(function (p) { return p && p.slug; });
@@ -467,7 +467,7 @@ a.eyebrow:hover { color: var(--terra-light); }
       chips.hidden = !order.length;
       $('list-view').hidden = false;
       renderList(counts[want] ? want : '');
-      setJsonLd({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog · ' + SITE_NAME, url: ORIGIN + '/blog.html',
+      setJsonLd({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Blog · ' + SITE_NAME, url: ORIGIN + '/blog',
         author: { '@type': 'Person', name: 'Romina Smeu' }, inLanguage: 'ro-RO' });
     }).catch(function () {
       status('Nu am putut încărca articolele. Verifică legătura la internet și încearcă din nou.', function () { status(''); showList(); });
@@ -487,10 +487,10 @@ a.eyebrow:hover { color: var(--terra-light); }
     $('page-title').textContent = 'Articolul nu a fost găsit';
     $('page-lead').textContent = 'Poate a fost mutat sau scos. Găsești toate articolele pe pagina blogului.';
     $('page-lead').hidden = false;
-    setSeo({ title: 'Articol negăsit · Blog · ' + SITE_NAME, desc: DEFAULT_DESC, url: ORIGIN + '/blog.html' });
+    setSeo({ title: 'Articol negăsit · Blog · ' + SITE_NAME, desc: DEFAULT_DESC, url: ORIGIN + '/blog' });
     status('');
     var s = $('status');
-    s.appendChild(el('a', { 'class': 'btn', href: 'blog.html', text: 'Vezi toate articolele' }));
+    s.appendChild(el('a', { 'class': 'btn', href: 'blog', text: 'Vezi toate articolele' }));
   }
   function showPost(slug) {
     status('Se încarcă articolul…');
