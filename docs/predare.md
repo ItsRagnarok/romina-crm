@@ -9,14 +9,14 @@ Cheile secrete (care încep cu `sk_`, `whsec_`, `re_` sau cheile Bunny) le pui *
 
 | | Stare |
 |---|---|
-| Site nou + panou admin + portal părinți | **Publicate** pe https://romina-crm.vercel.app (site la `/`, panoul la `/admin`, portalul la `/portal.html`) |
+| Site nou + panou admin + portal părinți | **Publicate** pe https://www.parintisicopiide10.com (site la `/`, panoul la `/admin`, portalul la `/portal.html`); merge și pe romina-crm.vercel.app |
+| Domeniul | DNS-ul din Wix arată spre Vercel; transferul la Hostico e în curs (gata ~22–24 dec.). La Hostico trebuie puse aceleași rânduri: A `@` → `76.76.21.21`, CNAME `www` → `cname.vercel-dns.com` |
 | Baza de date (Supabase) | Gata: date importate, portal pornit, înscrierea liberă oprită |
-| Funcțiile de plată (Stripe) | Publicate, dar **nu merg** până pui cheile Stripe (pasul 3) |
-| Butoanele de cumpărare de pe site | Duc încă la Wix, până la plata de test |
-| Conturi pentru familiile vechi (din CRM) | Funcția nu e publicată încă (o public eu) |
-| Videourile lecțiilor | Încă doar pe Wix (pasul 4, Bunny) |
-| Articolele de blog | Pagina `blog.html` e gata; apar pe site după migrarea `20261217120000_public_blog.sql`; pozele se mută cu funcția `blog-images` |
-
+| Funcțiile de plată (Stripe) | Publicate, dar **nu încasează** până pui cheile Stripe și webhook-ul (pasul 3) |
+| Butoanele de cumpărare de pe site | Duc pe pagina noastră de plată (`plata.html`), nu mai duc la Wix |
+| Conturi pentru familiile vechi (din CRM) | Create (84 de familii); trimiterea datelor de acces pe email cere Resend (pasul 5) |
+| Videourile lecțiilor | În Bunny Stream (76/76), redate protejat în CRM și în portal |
+| Articolele de blog | Publicate pe `/blog.html` (25 de articole, 3 comentarii); pozele se copiază din CRM → Setări → Integrări → Blog → „Copiază pozele blogului” |
 ---
 
 ## 2. Ce a rămas pe Wix — verificare completă
