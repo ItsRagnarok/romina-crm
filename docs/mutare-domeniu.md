@@ -1,10 +1,25 @@
 # Mutarea domeniului parintisicopiide10.com de pe Wix pe Vercel
 
-Listă de verificare, în ordine. Azi domeniul arată site-ul Wix „Romina Smeu”, iar proiectul Vercel
-`romina-crm` servește CRM-ul la `/` (`index.html`), portalul la `/portal.html` și site-ul nou la `/site.html`.
+Listă de verificare, în ordine. Azi domeniul arată site-ul Wix „Romina Smeu”. Proiectul Vercel `romina-crm`
+servește deja schema finală (vezi „Adresele” mai jos): site-ul nou la `/`, CRM-ul la `/admin`, portalul la `/portal.html`.
 
 Redirecturile de la adresele vechi Wix sunt deja în `vercel.json` (vezi tabelul de la final). Ele nu
-fac nimic până nu vine domeniul pe Vercel. **`/` nu se schimbă încă**: se schimbă abia în ziua mutării (pasul 3).
+fac nimic până nu vine domeniul pe Vercel.
+
+## Adresele (schema din `vercel.json`)
+
+| Adresa | Ce servește | Cum |
+|---|---|---|
+| `/` | site-ul public | fișierul `index.html` (fost `site.html`), fără nicio regulă |
+| `/site.html` | → `/` | redirect permanent (308); parametrii (`?plata=…`) și ancora (`#club`) se păstrează |
+| `/admin` | CRM-ul | rewrite spre fișierul `admin.html` (fost `index.html`); `/admin.html` merge și direct |
+| `/index.html` | → `/admin` | redirect temporar (307), pentru linkurile vechi spre CRM. Nu atinge `/`: redirecturile se potrivesc pe adresa cerută, iar `/` nu e `/index.html` |
+| `/portal.html`, `/blog.html`, `/plata.html`, `/plata-reusita.html`, … | paginile lor | fișierele, neschimbate |
+
+Pe Vercel, redirecturile se aplică primele, apoi fișierele existente, apoi `rewrites`. De aceea site-ul e chiar
+`index.html` (nu un rewrite al lui `/`): merge la fel și pe orice server static local. Linkurile vechi spre CRM date
+înainte de mutare (`romina-crm.vercel.app/`, de ex. un link de resetare a parolei) ajung acum pe site; site-ul trimite
+mai departe spre `/admin` orice adresă cu token Supabase (`#access_token=…` / `#error_code=…`).
 
 ---
 
@@ -15,13 +30,13 @@ fac nimic până nu vine domeniul pe Vercel. **`/` nu se schimbă încă**: se s
   plăți **înainte** de anularea Wix, altfel plățile lunare se opresc.
 - [ ] **Vânzarea și livrarea ebook-urilor.** Cele 8 ebook-uri se vând și se livrează (descărcare) prin Wix Stores.
   E nevoie de o pagină de plată nouă și de o livrare nouă a fișierului după plată.
-- [ ] **Linkurile de cumpărare din `site.html` (`LINKS`).** Toate 11 duc azi pe domeniul Wix:
+- [ ] **Linkurile de cumpărare din `index.html`, site-ul (`LINKS`).** Toate 11 duc azi pe domeniul Wix:
   - abonamente → `/plans-pricing`: `standard`, `family`, `materiale`;
   - ebook-uri → `/product-page/...`: `carte-descopera-emotiile`, `carte-mara`, `carte-natalia`, `carte-40-idei`,
     `carte-60-idei`, `carte-mama-pilonul-1`, `carte-dragoste-de-lectura`, `carte-provocarea-30-zile`.
 
-  După mutare, aceleași adrese ar fi prinse de redirecturile noastre (`/plans-pricing` → `/site.html#club`,
-  `/product-page/*` → `/site.html#shop`), deci **nimeni n-ar mai putea cumpăra**. Se înlocuiesc în `LINKS`
+  După mutare, aceleași adrese ar fi prinse de redirecturile noastre (`/plans-pricing` → `/#club`,
+  `/product-page/*` → `/#shop`), deci **nimeni n-ar mai putea cumpăra**. Se înlocuiesc în `LINKS`
   cu linkurile noului procesator de plăți înainte de schimbarea DNS-ului.
 - [ ] **Videoclipurile.** Cele 76 de videoclipuri (~30 GB, majoritatea înregistrări Zoom) sunt doar pe Wix
   (`video.wixstatic.com`), iar lecțiile video ale programului online trimit la ele. Le muți pe o
@@ -43,22 +58,11 @@ fac nimic până nu vine domeniul pe Vercel. **`/` nu se schimbă încă**: se s
 ## 3. Ziua mutării
 
 1. **Cu o zi înainte:** scazi TTL-ul înregistrărilor DNS (de ex. la 300 s), ca schimbarea să se vadă repede.
-2. **În `vercel.json`, „/” devine site-ul, iar CRM-ul se mută la `/admin`** (o singură schimbare, apoi deploy):
-   ```json
-   "rewrites": [
-     { "source": "/", "destination": "/site.html" },
-     { "source": "/admin", "destination": "/index.html" }
-   ]
-   ```
-   **Atenție:** pe Vercel, un fișier existent are prioritate față de `rewrites`. Cât timp există `index.html` în
-   rădăcină, `/` servește tot CRM-ul și regula pentru `/` de mai sus nu are niciun efect. De aceea, în același deploy:
-   - redenumești `index.html` în `admin.html` și pui `"destination": "/admin.html"` la regula pentru `/admin`;
-   - schimbi linkul din portal spre panou: `PANEL_URL='index.html'` devine `PANEL_URL='admin'`;
-   - adaugi la `redirects` regula `{ "source": "/index.html", "destination": "/admin", "permanent": false }`, ca linkurile
-     vechi spre CRM să meargă mai departe;
-   - actualizezi testele: `mutare.test.js` verifică azi intenționat că `/` nu e atins, iar `lib.js` citește `index.html`.
-
-   După deploy verifici pe adresa vercel.app, înainte de DNS, că `/` arată site-ul și `/admin` CRM-ul.
+2. **„/” e deja site-ul, iar CRM-ul e la `/admin`** (făcut în cod: `index.html` → `admin.html`, `site.html` → `index.html`,
+   redirecturile `/site.html` → `/` și `/index.html` → `/admin`, rewrite-ul `/admin` → `/admin.html`, `PANEL_URL='admin'`
+   în portal, `CANCEL_PATH = '/'` în `stripe-checkout`). Înainte de DNS verifici pe adresa vercel.app că `/` arată
+   site-ul, `/admin` CRM-ul, iar `/site.html#club` și `/index.html` duc unde trebuie. Funcția `stripe-checkout` se
+   republică (anularea întoarce pe `/?plata=anulata`; până atunci, vechiul `/site.html?plata=anulata` merge prin redirect).
 3. **Vercel:** proiectul `romina-crm` → Settings → Domains → adaugi `parintisicopiide10.com` și `www.parintisicopiide10.com`
    (unul principal, celălalt redirect spre el). Vercel arată exact înregistrările DNS cerute (A pentru domeniul
    simplu, CNAME pentru `www`); folosești valorile afișate acolo.
@@ -66,11 +70,12 @@ fac nimic până nu vine domeniul pe Vercel. **`/` nu se schimbă încă**: se s
    - fie schimbi doar înregistrările A/CNAME ale site-ului spre Vercel și **păstrezi MX/TXT** pentru email,
    - fie transferi domeniul la alt registrar (durează câteva zile; verifici condițiile de transfer), recreând **toate**
      înregistrările notate la pasul 1.
-5. **Supabase → Authentication → URL Configuration:** Site URL = adresa nouă (de ex. `https://www.parintisicopiide10.com`);
-   la Redirect URLs adaugi adresa nouă cu `/admin` și `/portal.html` (resetarea parolei din CRM trimite înapoi pe
-   pagina de unde a fost cerută). Păstrezi și `romina-crm.vercel.app` până se termină tranziția.
-6. **Supabase → Edge Functions → Secrets:** `PORTAL_ALLOWED_ORIGINS` include `https://www.parintisicopiide10.com`
-   și `https://parintisicopiide10.com` (separate prin virgulă), pe lângă adresa vercel.app.
+5. **Supabase → Authentication → URL Configuration:** Site URL = `https://www.parintisicopiide10.com`;
+   la Redirect URLs adaugi `https://www.parintisicopiide10.com/admin`, `https://www.parintisicopiide10.com/admin.html`
+   și `https://www.parintisicopiide10.com/portal.html` (resetarea parolei din CRM trimite înapoi pe pagina de unde a fost
+   cerută). Păstrezi și adresele `https://romina-crm.vercel.app/…` (cu `/admin` și `/admin.html`) până se termină tranziția.
+6. **Supabase → Edge Functions → Secrets:** `ALLOWED_ORIGINS` și `PORTAL_ALLOWED_ORIGINS` includ
+   `https://www.parintisicopiide10.com` și `https://parintisicopiide10.com` (separate prin virgulă), pe lângă adresa vercel.app.
 
 ## 4. Verificări după mutare
 
@@ -99,16 +104,16 @@ Toate sunt permanente (308).
 
 | Adresa veche Wix | Duce la |
 |---|---|
-| `/home` | `/site.html` |
-| `/despre`, `/about` (Clubul de Poveste) | `/site.html#club` |
-| `/contact` | `/site.html#contact` |
-| `/copy-of-clubul-de-poveste` (Materiale educaționale) | `/site.html#shop` |
-| `/our-work`, `/programs`, `/challenges` | `/site.html#programe` |
-| `/event-list` (fără evenimente) | `/site.html` |
+| `/home` | `/` |
+| `/despre`, `/about` (Clubul de Poveste) | `/#club` |
+| `/contact` | `/#contact` |
+| `/copy-of-clubul-de-poveste` (Materiale educaționale) | `/#shop` |
+| `/our-work`, `/programs`, `/challenges` | `/#programe` |
+| `/event-list` (fără evenimente) | `/` |
 | `/privacy-policy` | `/confidentialitate.html` |
 | `/accessibility-statement` | `/accesibilitate.html` |
-| `/plans-pricing` și `/plans-pricing/...` | `/site.html#club` |
-| `/product-page/...` (8 ebook-uri), `/category/...` | `/site.html#shop` |
+| `/plans-pricing` și `/plans-pricing/...` | `/#club` |
+| `/product-page/...` (8 ebook-uri), `/category/...` | `/#shop` |
 | `/blog`, `/blog/...` (categorii) | `/blog.html` |
 | `/post/<slug>` (25 articole) | `/blog.html?p=<slug>` (același articol) |
 | `/challenge-page/...` (programul online), `/schedule` | `/portal.html` |

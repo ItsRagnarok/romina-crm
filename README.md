@@ -4,11 +4,12 @@ CRM pentru comunitatea „Părinți și copii de 10” (Romina Smeu): membri și
 rezervări la sesiunea gratuită, calendar cu linkuri Zoom, programe, mastermind pentru părinți,
 plan de conținut, campanii de donații și încasări.
 
-Totul e un singur fișier static, `index.html`, fără build.
+Totul e un singur fișier static, `admin.html`, fără build (servit la `/admin`; la `/` e site-ul public, `index.html`;
+portalul părinților e `portal.html`; vezi `vercel.json` și `docs/mutare-domeniu.md`).
 
 ## Două moduri
 
-- **Demo**: `SUPABASE_URL` și `SUPABASE_KEY` sunt goale în `index.html`. Datele stau doar în
+- **Demo**: `SUPABASE_URL` și `SUPABASE_KEY` sunt goale în `admin.html`. Datele stau doar în
   browserul respectiv (`localStorage`) și pornește cu date de exemplu.
 - **Bază de date**: cele două valori sunt completate. Aplicația cere login și citește și scrie
   datele în Supabase, deci le vezi la fel de pe orice dispozitiv.
@@ -35,7 +36,7 @@ Totul e un singur fișier static, `index.html`, fără build.
    și-ar putea crea cont cu acel email. Conturile de părinte nu sunt afectate: portalul cere
    marcajul `app_metadata.portal = 'parinte'`, pe care îl scrie doar `service_role`.
 5. **Conectezi aplicația.** Iei *Project URL* și *Publishable key* (butonul *Connect* sau
-   *Project Settings → API Keys*) și le pui la începutul scriptului din `index.html`:
+   *Project Settings → API Keys*) și le pui la începutul scriptului din `admin.html`:
    ```js
    const SUPABASE_URL='https://xxxx.supabase.co';
    const SUPABASE_KEY='sb_publishable_...';

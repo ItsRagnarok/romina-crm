@@ -12,21 +12,23 @@
     }
   ],
   "redirects": [
-    { "source": "/home", "destination": "/site.html", "permanent": true },
-    { "source": "/despre", "destination": "/site.html#club", "permanent": true },
-    { "source": "/about", "destination": "/site.html#club", "permanent": true },
-    { "source": "/contact", "destination": "/site.html#contact", "permanent": true },
-    { "source": "/copy-of-clubul-de-poveste", "destination": "/site.html#shop", "permanent": true },
-    { "source": "/our-work", "destination": "/site.html#programe", "permanent": true },
-    { "source": "/programs", "destination": "/site.html#programe", "permanent": true },
-    { "source": "/challenges", "destination": "/site.html#programe", "permanent": true },
-    { "source": "/event-list", "destination": "/site.html", "permanent": true },
+    { "source": "/site.html", "destination": "/", "permanent": true },
+    { "source": "/index.html", "destination": "/admin", "permanent": false },
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/despre", "destination": "/#club", "permanent": true },
+    { "source": "/about", "destination": "/#club", "permanent": true },
+    { "source": "/contact", "destination": "/#contact", "permanent": true },
+    { "source": "/copy-of-clubul-de-poveste", "destination": "/#shop", "permanent": true },
+    { "source": "/our-work", "destination": "/#programe", "permanent": true },
+    { "source": "/programs", "destination": "/#programe", "permanent": true },
+    { "source": "/challenges", "destination": "/#programe", "permanent": true },
+    { "source": "/event-list", "destination": "/", "permanent": true },
     { "source": "/privacy-policy", "destination": "/confidentialitate.html", "permanent": true },
     { "source": "/accessibility-statement", "destination": "/accesibilitate.html", "permanent": true },
-    { "source": "/plans-pricing", "destination": "/site.html#club", "permanent": true },
-    { "source": "/plans-pricing/:path+", "destination": "/site.html#club", "permanent": true },
-    { "source": "/product-page/:slug+", "destination": "/site.html#shop", "permanent": true },
-    { "source": "/category/:slug+", "destination": "/site.html#shop", "permanent": true },
+    { "source": "/plans-pricing", "destination": "/#club", "permanent": true },
+    { "source": "/plans-pricing/:path+", "destination": "/#club", "permanent": true },
+    { "source": "/product-page/:slug+", "destination": "/#shop", "permanent": true },
+    { "source": "/category/:slug+", "destination": "/#shop", "permanent": true },
     { "source": "/blog", "destination": "/blog.html", "permanent": true },
     { "source": "/blog/:path+", "destination": "/blog.html", "permanent": true },
     { "source": "/post/:slug", "destination": "/blog.html?p=:slug", "permanent": true },
@@ -34,5 +36,8 @@
     { "source": "/schedule", "destination": "/portal.html", "permanent": true },
     { "source": "/account/:path+", "destination": "/portal.html", "permanent": true },
     { "source": "/profile/:path+", "destination": "/portal.html", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" }
   ]
 }

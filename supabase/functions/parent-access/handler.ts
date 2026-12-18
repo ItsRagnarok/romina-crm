@@ -1,6 +1,6 @@
 // parent-access — logica funcției (fără nimic specific Deno, ca să poată fi testată și cu Node).
 //
-// Adminul CRM-ului (index.html, fișa familiei → „Acces portal”) creează contul de portal al unei familii
+// Adminul CRM-ului (admin.html, fișa familiei → „Acces portal”) creează contul de portal al unei familii
 // sau îi resetează parola. Nu există încă SMTP, deci nu se trimite niciun email: parola temporară este
 // întoarsă O SINGURĂ DATĂ adminului, care i-o transmite părintelui.
 //

@@ -20,15 +20,15 @@
 import { bearer, browserEndpoint, type Deps, errText, HttpError, MSG, OFFER_ID_RE, portalParent, readJsonBody, rpc, serviceClient, stripeClient } from '../_shared/stripe-common.ts';
 
 export const SUCCESS_PATH = '/plata-reusita.html';   // pagina de confirmare (e-book: linkul de descărcare)
-export const CANCEL_PATH = '/site.html';
+export const CANCEL_PATH = '/';
 export const PAY_PATH = '/plata.html';              // pagina noastră de plată; anularea întoarce aici, cu produsul
 const COUPON_RE = /^[A-Z0-9_-]{2,40}$/;
 const EMAIL_RE = /^[^\s@<>"'`,;:()[\]\\]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?\.[A-Za-z]{2,24}$/;
 export const MAX_EMAIL = 254;
 export const MAX_NAME = 100;
 
-// offers.id → cheia produsului din plata.html?produs=<cheie> (aceeași hartă ca OFFER_IDS din site.html; un test le compară).
-// O ofertă care lipsește de aici nu strică nimic: anularea o duce pe /site.html?plata=anulata.
+// offers.id → cheia produsului din plata.html?produs=<cheie> (aceeași hartă ca OFFER_IDS din index.html, site-ul; un test le compară).
+// O ofertă care lipsește de aici nu strică nimic: anularea o duce pe /?plata=anulata (site-ul).
 export const PRODUCT_KEYS: Record<string, string> = {
   '01e82c02-d830-449e-aa22-95d5b869c937': 'standard',
   'd5959274-24bd-484f-b9b2-ed50d72da325': 'family',

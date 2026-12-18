@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* aceeași temă caldă ca site.html */
+/* aceeași temă caldă ca site-ul index.html */
 :root {
   color-scheme: light;
   --bg: #F8F3EA; --surface: #FFFFFF; --surface-2: #FCF8F2; --line: #EFE4D6; --line-strong: #E2D3C1;
@@ -72,11 +72,11 @@ footer a { margin: 0 8px; }
 </head>
 <body>
 <div class="demo" id="demo" role="note" hidden>Mod demo: nimic nu se trimite și nimic nu se descarcă.</div>
-<header class="top"><a class="brand" href="site.html"><span class="logo10" aria-hidden="true">10</span><span class="brand-name">Părinți și copii de 10</span></a></header>
+<header class="top"><a class="brand" href="/"><span class="logo10" aria-hidden="true">10</span><span class="brand-name">Părinți și copii de 10</span></a></header>
 <main><section class="card" id="box" aria-live="polite">
   <noscript><h1>Îți mulțumim!</h1><p class="lead">Pagina are nevoie de JavaScript pentru linkul de descărcare. Dacă ai nevoie de ajutor, sună-ne la <a href="tel:+40757393076">+40&nbsp;757&nbsp;393&nbsp;076</a>.</p></noscript>
 </section></main>
-<footer><a href="site.html">Site</a>·<a href="portal.html">Portal</a>·<a href="confidentialitate.html">Confidențialitate</a></footer>
+<footer><a href="/">Site</a>·<a href="portal.html">Portal</a>·<a href="confidentialitate.html">Confidențialitate</a></footer>
 <script>
 (function () {
   'use strict';
@@ -100,7 +100,7 @@ footer a { margin: 0 8px; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   var ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
-  var BACK = '<a class="btn btn-ghost" href="site.html">Înapoi pe site</a>';
+  var BACK = '<a class="btn btn-ghost" href="/">Înapoi pe site</a>';
 
   function show(html) { box.innerHTML = html; var h = box.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   function fail(msg) {

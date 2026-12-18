@@ -6,7 +6,7 @@ proprietarul**. Nicio cheie Stripe nu stă în cod, în HTML sau în chat: toate
 
 > Stadiu: codul și migrările sunt scrise și testate local. **Nimic nu e aplicat sau publicat încă**:
 > migrările nu sunt rulate pe Romina DB, funcțiile nu sunt publicate, nu există cont / chei Stripe.
-> Interfața e legată de funcții, dar **oprită**: în `site.html` și `portal.html` comutatorul `PAY` e pe `'wix'`, deci
+> Interfața e legată de funcții, dar **oprită**: în `index.html` (site-ul) și `portal.html` comutatorul `PAY` e pe `'wix'`, deci
 > site-ul și portalul se comportă exact ca înainte (pagina `plata.html` există, dar nimic nu trimite încă spre ea).
 > Se trece pe `'stripe'` la pasul 3.14, după testul complet.
 
@@ -15,7 +15,7 @@ proprietarul**. Nicio cheie Stripe nu stă în cod, în HTML sau în chat: toate
 ## 1. Cum funcționează
 
 ```
-site.html „Alege … / Cumpără acum” ──▶ plata.html?produs=<cheie>   (produsul, emailul, numele, eventual un cod)
+index.html (site) „Alege … / Cumpără acum” ──▶ plata.html?produs=<cheie>   (produsul, emailul, numele, eventual un cod)
                                           │ „Plătește”: POST {offer_id, email, name, coupon?}
                                           ▼
                                      stripe-checkout ──▶ pagina de plată Stripe (checkout.stripe.com)
@@ -25,7 +25,7 @@ site.html „Alege … / Cumpără acum” ──▶ plata.html?produs=<cheie>  
 Stripe ──eveniment semnat──▶ stripe-webhook ──▶ Romina DB: payments, members, stripe_subscriptions, activity
                                                                        │
 după plată: plata-reusita.html?plata=ok&tip=…&session_id=… ──▶ stripe-checkout-status (e-book) ──▶ link de 10 minute spre PDF
-plată anulată: plata.html?produs=<cheie>&plata=anulata (sau site.html?plata=anulata) ──▶ mesaj discret, nimic încasat
+plată anulată: plata.html?produs=<cheie>&plata=anulata (sau /?plata=anulata, site-ul) ──▶ mesaj discret, nimic încasat
 portal.html „Gestionează abonamentul” ──▶ stripe-portal ──▶ Stripe Customer Portal (card, facturi, anulare)
 CRM (admin) ──▶ stripe-sync-products ──▶ creează în Stripe produsele și prețurile din offers, salvează id-urile
 ```
@@ -86,7 +86,7 @@ Fiecare scriere lasă un rând în jurnalul CRM-ului (`activity`), ex. „Stripe
   completează doar din evenimentele Stripe.
 - **Adresa de anulare:** `cancel_url` duce la `plata.html?produs=<cheie>&plata=anulata`, cu cheia luată dintr-o hartă
   `offers.id → cheie` de pe server (`PRODUCT_KEYS` în `stripe-checkout/handler.ts`), nu din cerere; ofertele care lipsesc
-  din hartă se întorc pe `/site.html?plata=anulata`. Adresele se construiesc tot doar din originea permisă.
+  din hartă se întorc pe `/?plata=anulata` (site-ul; `/site.html` vechi e redirecționat spre `/` cu tot cu parametri). Adresele se construiesc tot doar din originea permisă.
 - **Webhook:** corpul brut e verificat cu semnătura Stripe (`constructEventAsync` + `SubtleCryptoProvider`,
   `STRIPE_WEBHOOK_SECRET`); fără semnătură validă sau cu semnătură mai veche de 5 minute → 400, nimic scris.
 - **Idempotență:** fiecare eveniment e ținut minte în `stripe_events`; o livrare repetată nu mai scrie nimic.
@@ -127,7 +127,7 @@ oricum, dar butonul din portal merge doar cu migrarea portalului (20261210150000
 |---|---|
 | `STRIPE_SECRET_KEY` | Stripe → Developers → API keys → **Secret key** (`sk_test_…` acum, `sk_live_…` la lansare). Se poate folosi și o cheie restricționată `rk_…` cu drept de scriere pe Checkout Sessions, Customers, Customer portal, Products, Prices și citire pe Invoices, Promotion codes. |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` de la pasul 3.5 |
-| `ALLOWED_ORIGINS` | adresele de unde se plătește, separate prin virgulă, ex. `https://parintisicopiide10.com,https://romina-crm.vercel.app` (plus `http://localhost:8080` doar pentru teste locale) |
+| `ALLOWED_ORIGINS` | adresele de unde se plătește, separate prin virgulă, ex. `https://www.parintisicopiide10.com,https://parintisicopiide10.com,https://romina-crm.vercel.app` (plus `http://localhost:8080` doar pentru teste locale) |
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` și `SUPABASE_SERVICE_ROLE_KEY` le pune Supabase automat.
 
@@ -226,7 +226,7 @@ e nevoie de un program de facturare sau de contabil; stabiliți cu contabilul cu
 
 ### 3.14 Pornirea plății pe site și în portal
 Doar după 3.1–3.10 (în Test mode) și, pentru bani reali, 3.11:
-1. `site.html`: `var PAY = { provider: 'wix' };` → `'stripe'`. Butoanele „Alege …” / „Cumpără acum” devin linkuri spre
+1. `index.html` (site-ul): `var PAY = { provider: 'wix' };` → `'stripe'`. Butoanele „Alege …” / „Cumpără acum” devin linkuri spre
    `plata.html?produs=<cheie>` (în aceeași filă; cheile sunt cele din `LINKS` / `OFFER_IDS`). Pe `plata.html` clientul
    scrie emailul, numele și eventual codul, apasă „Plătește” și ajunge pe pagina Stripe (cererea către `stripe-checkout`
    conține doar `offer_id`, `email`, `name` și `coupon`). Cu `'wix'` totul rămâne ca înainte (linkurile Wix din `LINKS`).

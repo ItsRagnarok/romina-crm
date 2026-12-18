@@ -32,7 +32,7 @@ portal.html, lecție video ──▶ video-token (tokenul părintelui) ──▶
                                      ▼
                      link semnat, 2 ore ──▶ <iframe> iframe.mediadelivery.net/embed/<bibliotecă>/<video>?token=…&expires=…
 
-index.html (CRM), Materiale → un video ──▶ video-token {media_id} (tokenul adminului) ──▶ is_crm_admin + media_files
+admin.html (CRM), Materiale → un video ──▶ video-token {media_id} (tokenul adminului) ──▶ is_crm_admin + media_files
                                      ▼ (doar bunny_status = ready; altfel „Se procesează în Bunny”)
                      același link semnat, 2 ore ──▶ <iframe> în sertarul materialului
 ```
@@ -45,7 +45,7 @@ index.html (CRM), Materiale → un video ──▶ video-token {media_id} (token
 | `supabase/functions/_shared/bunny-account.ts` | API-ul de CONT (api.bunny.net): găsește / creează / configurează biblioteca; toate numele de câmpuri într-un loc |
 | `supabase/functions/_shared/bunny.ts` | API-ul BIBLIOTECII (video.bunnycdn.com), linkul semnat, stările, citirea configurării |
 | `portal.html` | comutatorul `VIDEO` și playerul (iframe) în pagina lecției |
-| `index.html` | Setări → Integrări → cardul **Bunny Stream** (Configurează, Verifică starea, Importă) |
+| `admin.html` | Setări → Integrări → cardul **Bunny Stream** (Configurează, Verifică starea, Importă) |
 
 ### Configurarea (butonul „Configurează Bunny”)
 
@@ -111,7 +111,7 @@ Pașii 1–5 nu schimbă nimic din ce văd părinții (comutatorul `VIDEO` răm�
 
 1. **Cheia Bunny** (proprietarul, singurul lui pas): pasul 4 din `docs/predare.md`. `ALLOWED_ORIGINS` există deja de
    la Stripe și trebuie să conțină adresa CRM-ului și a portalului (ex. `https://romina-crm.vercel.app`, apoi și
-   `https://parintisicopiide10.com`).
+   `https://www.parintisicopiide10.com` și `https://parintisicopiide10.com`).
 2. **Migrarea** `20261217100000_bunny_video.sql` pe Romina DB (SQL Editor sau `supabase db push`). Se poate rula de
    mai multe ori. Verificare (doar citire):
    `select count(*) filter (where bunny_status is null) as de_trimis from public.media_files where media_type = 'VIDEO';` → 76.

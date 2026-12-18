@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
 <style>
-/* Portalul familiei („Părinți și Copii de 10”). Sistemul de design e copiat din index.html (tokenuri light/dark,
+/* Portalul familiei („Părinți și Copii de 10”). Sistemul de design e copiat din admin.html (tokenuri light/dark,
    componente); urmează părțile proprii portalului. Ghid pentru paginile noi: vezi fundatie.md. */
 /* ===== Sistemul de design „Părinți și Copii de 10” (din mockups-v2/theme.css) =====
    Font: Nunito (titluri) + Nunito Sans (text). Tokenuri light/dark pe :root. ===== */
@@ -934,7 +934,7 @@ body.has-tabbar .toast-host { bottom: 90px; }
   .auth-form .af-deco { display: none; }
 }
 
-/* ===== Generale (ca în index.html) ===== */
+/* ===== Generale (ca în admin.html) ===== */
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -2045,15 +2045,15 @@ body.has-tabbar { --sticky-top: 88px; }
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.4.18/dist/purify.min.js" integrity="sha384-lkArbWjiZKuE+bzKbj1vOEF7DKYBDNvgwZMCt5OH8bdRB92zpzyNska9Q/XKPHQD" crossorigin="anonymous"></script>
 <script>
 'use strict';
-/* ============ conexiune Supabase (aceeași configurare ca index.html) ============
+/* ============ conexiune Supabase (aceeași configurare ca admin.html) ============
    Ambele goale = mod demo (familie fictivă, nimic nu se salvează). Cu ?demo în adresă = tot mod demo.
    Cheia publishable e publică prin natura ei; datele sunt protejate de login + RLS + funcțiile portal_*. */
 const SUPABASE_URL='https://ccsuzpxjfplzqlherzjh.supabase.co';  // Romina DB
 const SUPABASE_KEY='sb_publishable_wR6rfCoP7kdCUsFplb1ydA_hcHr4xH_';  // publishable: publică prin natura ei
-const PANEL_URL='index.html';   // panoul de administrare (pentru conturile de admin)
+const PANEL_URL='admin';   // panoul de administrare (admin.html, servit la /admin prin vercel.json)
 /* plata online: 'wix' = ca până acum (fără buton Stripe); 'stripe' = în „Contul meu” apare „Gestionează abonamentul / cardul”
    (Stripe Customer Portal, prin funcția stripe-portal), doar pentru familiile care au plătit deja online.
-   Se trece pe 'stripe' odată cu site.html, după pașii din docs/stripe.md. Nicio cheie Stripe în pagină. */
+   Se trece pe 'stripe' odată cu site-ul (index.html), după pașii din docs/stripe.md. Nicio cheie Stripe în pagină. */
 const PAY={provider:'stripe'};
 const STRIPE_ON=PAY.provider==='stripe';
 /* videourile lecțiilor: 'wix' = ca până acum (<video> cu adresa din Wix); 'bunny' = player Bunny Stream protejat, cu link
@@ -3305,7 +3305,7 @@ const STRIPE_ST={active:'activ',trialing:'activ',past_due:'plata a eșuat, Strip
 function coStripe(){
  const st=P.ui.co&&P.ui.co.stripe;
  if(!STRIPE_ON)return `<p class="co-sub-note">Plățile online nu sunt încă disponibile. Pentru reînnoire sau schimbarea planului, scrie-i Rominei.</p>`;
- if(!st||!st.customer)return `<p class="co-sub-note">Abonamentul se poate plăti online, cu cardul, de pe <a href="site.html#club">site</a>. Pentru abonamentele plătite altfel, scrie-i Rominei.</p>`;
+ if(!st||!st.customer)return `<p class="co-sub-note">Abonamentul se poate plăti online, cu cardul, de pe <a href="/#club">site</a>. Pentru abonamentele plătite altfel, scrie-i Rominei.</p>`;
  const sub=st.subscription,end=sub&&validDate(String(sub.current_period_end||'').slice(0,10))?coLong(String(sub.current_period_end).slice(0,10)):'';
  const line=sub?[`Plată online: ${STRIPE_ST[sub.status]||'în verificare'}`,sub.cancel_at_period_end&&end?`se oprește pe ${end}`:end&&['active','trialing'].includes(sub.status)?`următoarea plată pe ${end}`:''].filter(Boolean).join(' · '):'Ai plătit online cu cardul.';
  return `<div class="co-stripe"><p class="co-sub-note">${esc(line)}</p>

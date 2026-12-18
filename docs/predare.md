@@ -9,7 +9,7 @@ Cheile secrete (care încep cu `sk_`, `whsec_`, `re_` sau cheile Bunny) le pui *
 
 | | Stare |
 |---|---|
-| Site nou + panou admin + portal părinți | **Publicate** pe https://romina-crm.vercel.app |
+| Site nou + panou admin + portal părinți | **Publicate** pe https://romina-crm.vercel.app (site la `/`, panoul la `/admin`, portalul la `/portal.html`) |
 | Baza de date (Supabase) | Gata: date importate, portal pornit, înscrierea liberă oprită |
 | Funcțiile de plată (Stripe) | Publicate, dar **nu merg** până pui cheile Stripe (pasul 3) |
 | Butoanele de cumpărare de pe site | Duc încă la Wix, până la plata de test |
@@ -79,7 +79,7 @@ Al doilea site din contul Wix, **„Parinti de 10”**, e o ciornă nepublicată
 
 ### 3.4 Datele firmei din Stripe
 Stripe → **Settings** → **Business** → **Public details**:
-- **Website:** `https://romina-crm.vercel.app` (după mutarea pe domeniu: `https://parintisicopiide10.com`)
+- **Website:** `https://romina-crm.vercel.app` (după mutarea pe domeniu: `https://www.parintisicopiide10.com`)
 - **Support email / telefon:** cele ale Rominei
 
 **După 3.1–3.4 îmi spui „gata Stripe”.** Fac plata de test de 1 leu și mut butoanele de pe Wix pe Stripe.
