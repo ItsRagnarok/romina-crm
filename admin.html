@@ -1487,6 +1487,30 @@ body:has(.drawer.fisa) .modal-bg { z-index: 100; }
 .drawer.fisa .fs:last-child { padding-bottom: 4px; }
 .fisa .acc-note { margin-top: 12px; font-size: 13.5px; padding: 10px 12px; }
 .fisa .acc-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+/* Mesaje → Acces în portal */
+.ae-pane > .card-flush > .card-head { padding: 18px 18px 0; }
+.ae-table .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.ae-table .link-btn:hover { color: var(--terra); text-decoration: underline; }
+.ae-body { padding: 0 18px 4px; }
+.ae-body > .notice { margin-bottom: 14px; }
+.ae-pane .wx-tools { padding: 0 0 12px; }
+.ae-hide, .ae-all { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.ae-hide input, .ae-all input, .ae-ck input { width: 18px; height: 18px; accent-color: var(--terra); }
+.ae-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0 14px; border-top: 1px solid var(--line, rgba(0,0,0,.08)); }
+.ae-bar .btn { margin-left: auto; }
+.ae-table td.ae-ck { width: 44px; }
+.ae-table .cell-main small { display: block; }
+.ae-bad { margin: 10px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.ae-mail { margin: 0 18px; border: 1px solid var(--line, rgba(0,0,0,.1)); border-radius: 14px; overflow: hidden; }
+.ae-mail-h { padding: 12px 16px; font-size: 13.5px; background: var(--beige-pal); display: grid; gap: 4px; overflow-wrap: anywhere; }
+.ae-mail-h .lbl { display: inline-block; min-width: 64px; color: var(--muted, #8a7b6c); }
+.ae-mail-b { padding: 18px 16px; font-size: 15px; line-height: 1.6; }
+.ae-mail-b p { margin: 0 0 12px; }
+.ae-mail-b h3 { margin: 0 0 12px; }
+.ae-mail-btn { display: inline-block; padding: 10px 20px; border-radius: 999px; background: var(--terra); color: #fff; font-weight: 600; }
+#aePvCard > .xs { padding: 0 18px 16px; }
+@media (max-width: 720px) { .tbl-wrap .ae-table tr { position: relative; } .tbl-wrap .ae-table td.ae-ck { position: absolute; top: 12px; right: 14px; width: auto; padding: 0; border: 0 !important; background: none; } .tbl-wrap .ae-table td.ae-ck::before { display: none; } .tbl-wrap .ae-table td.cell-main { padding-right: 44px; } }
+@media (max-width: 700px) { .ae-bar .btn { margin-left: 0; width: 100%; justify-content: center; } .ae-mail { margin: 0 12px; } }
 .fisa .acc-res { margin-top: 14px; }
 .fisa .acc-pwd { display: inline-block; font: 700 16px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .05em; padding: 4px 10px; border-radius: 8px; background: var(--beige-pal); border: 1px solid var(--line); user-select: all; overflow-wrap: anywhere; }
 .fisa .acc-msg { margin: 6px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--beige-pal); border: 1px solid var(--line); font: 13px/1.55 var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -2690,7 +2714,7 @@ const TABS={
  calendar:[['calendar','Calendar și Zoom'],['rezervari','Rezervări gratuite']],
  library:[['toate','Toate'],['articole','Articole'],['video','Video'],['pdf','PDF și documente'],['imagini','Imagini'],['plan','Plan de conținut']],
  payments:[['incasari','Încasări'],['abonamente','Abonamente'],['produse','Produse'],['cupoane','Cupoane'],['stripe','Stripe'],['ajuta','Ajută un copil']],
- messages:[['campanii','Campanii email'],['formular','Formular de contact'],['comentarii','Comentarii blog'],['contacte','Contacte Wix'],['sabloane','Texte pregătite'],['reguli','Notificări recomandate']]};
+ messages:[['campanii','Campanii email'],['acces','Acces în portal'],['formular','Formular de contact'],['comentarii','Comentarii blog'],['contacte','Contacte Wix'],['sabloane','Texte pregătite'],['reguli','Notificări recomandate']]};
 // cheile vechi de pagină → [pagina nouă, tab]; butoanele data-act="go" vechi merg mai departe
 const ROUTES={bookings:['calendar','rezervari'],programs:['courses','programe'],mastermind:['courses','mastermind'],content:['library','plan'],products:['payments','produse'],campaigns:['payments','ajuta']};
 const curTab=p=>ui.tab[p]||TABS[p]?.[0][0]||'';
@@ -3011,7 +3035,9 @@ function accessSection(m){
  if(!email)body=note('mustard','alert-triangle','Familia nu are email, deci nu se poate crea un cont de portal. Adaugă emailul cu „Editează familia”, apoi revino aici.');
  else if(!mailOk(email))body=note('mustard','alert-triangle',`Emailul <b>${esc(email)}</b> nu pare valid. Corectează-l cu „Editează familia”, apoi revino aici.`);
  else if(dup)body=note('mustard','alert-triangle','Același email apare la altă familie, așa că nu se poate crea contul. Corectează întâi emailul în fișe.');
- else body=`<p class="small muted">Părintele intră în portal cu emailul <b>${esc(email)}</b> și o parolă temporară pe care i-o trimiți tu. Nu se trimite niciun email din CRM.</p>
+ else body=`<p class="small muted">Părintele intră în portal cu emailul <b>${esc(email)}</b>. Cel mai simplu: îi trimiți accesul pe email, iar el își alege singur parola. Sau creezi o parolă temporară pe care i-o dai tu.</p>
+  <div class="acc-btns"><button type="button" class="btn primary sm" data-act="accMail" data-id="${esc(m.id)}"${busy?' disabled':''}>${icon('mail')}${busy==='mail'?'Se trimite…':'Trimite acces pe email'}</button></div>
+  ${a.mail?note(a.mail.tone,a.mail.ico,a.mail.html,'status'):''}
   <div class="acc-btns"><button type="button" class="btn btn-soft sm" data-act="accRun" data-id="${esc(m.id)}" data-v="create"${busy?' disabled':''}>${icon('user-plus')}${busy==='create'?'Se creează…':'Creează cont'}</button><button type="button" class="btn btn-soft sm" data-act="accRun" data-id="${esc(m.id)}" data-v="reset"${busy?' disabled':''}>${icon('key')}${busy==='reset'?'Se resetează…':'Resetează parola'}</button></div>
   <p class="xs muted mt-2">„Creează cont” la prima intrare. „Resetează parola” dacă părintele a uitat-o; sesiunile deschise cu parola veche se închid.</p>`;
  if(!CLOUD)body+=`<p class="xs muted mt-2">Mod demo: aici conturile nu se creează de-adevăratelea.</p>`;
@@ -3023,6 +3049,144 @@ function accessSection(m){
   <span class="lbl mt-3" style="display:block">Text pentru părinte</span><pre class="acc-msg" id="accMsg">${esc(accessText(r))}</pre>
   <div class="acc-btns"><button type="button" class="btn primary sm" data-act="accCopyText" data-id="${esc(m.id)}">${icon('copy')}Copiază textul</button><button type="button" class="btn btn-soft sm" data-act="accCopyPwd" data-id="${esc(m.id)}">${icon('copy')}Copiază parola</button><button type="button" class="btn sm" data-act="accHide" data-id="${esc(m.id)}">${icon('eye-off')}Ascunde parola</button></div></div>`;
  return `<section class="fs" id="accSec"><div class="fs-h"><h4>${icon('key')}Acces portal</h4></div>${body}</section>`}
+/* ============ Mesaje → Acces în portal: trimiterea pe email a linkului de acces (funcția send-access) ============
+   Emailul are un link personal cu care părintele își alege SINGUR parola (nicio parolă pe email). Familiile au deja cont
+   (create din CRM). Fără SMTP configurat (secretele SMTP_*), funcția doar simulează: arată cui s-ar trimite.
+   AE.ov = Map(member_id → {has_account, last_sign_in_at, last_sent_at, last_status, sends}) din crm_access_overview(). */
+const AE={ov:null,ovErr:'',loading:false,loaded:false,cfg:null,cfgErr:'',seg:'activ',sel:new Set(),hideSent:false,busy:false,stop:false,prog:null,res:null,pv:''};
+const AE_SEG=[['activ','Au acces acum'],['expirat','Au avut abonament, expirat'],['fara_abonament','N-au avut abonament'],['toti','Toți']];
+const AE_SEG_LBL={activ:'Acces activ',expirat:'Abonament expirat',fara_abonament:'Fără abonament'};
+const AE_FN_MSG='Funcția de trimitere a accesului nu e publicată încă (send-access). Până atunci, folosește „Creează cont” / „Resetează parola” din fișa familiei.';
+const AE_CONTACT='contact@parintisicopiide10.com',AE_BRAND='Părinți și Copii de 10';
+// aceleași reguli ca în funcție: activ = plan plătit cu acces până azi inclusiv; expirat = a avut abonament; fără = plan 'none'
+const aeSeg=m=>(m.plan||'none')==='none'?'fara_abonament':(m.expires&&String(m.expires).slice(0,10)>=iso(today())?'activ':'expirat');
+const aeEmail=m=>String(m.email||'').trim().toLowerCase();
+const aeDup=m=>{const e=aeEmail(m);return !!e&&S.members.some(x=>x.id!==m.id&&aeEmail(x)===e)};
+const aeInfo=m=>AE.ov?AE.ov.get(m.id)||{has_account:false}:null;
+// poate primi emailul: email valid, unic, cont de portal (necunoscut = lăsăm funcția să verifice)
+const aeOk=m=>mailOk(m.email)&&!aeDup(m)&&(aeInfo(m)?.has_account??true);
+const aeList=()=>S.members.filter(m=>AE.seg==='toti'||aeSeg(m)===AE.seg).sort((a,b)=>a.parent.localeCompare(b.parent,'ro'));
+const aeShown=()=>aeList().filter(m=>!(AE.hideSent&&aeInfo(m)?.last_sent_at));
+const RO_MONTHS=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+const aeRoDate=s=>{const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return x?`${+x[3]} ${RO_MONTHS[+x[2]-1]} ${x[1]}`:''};
+// paragrafele emailului: copie fidelă a supabase/functions/send-access/email.ts (testul send-access-ui le compară)
+function aeParas(m,portal){
+ const seg=aeSeg(m),until=aeRoDate(m.expires),email=aeEmail(m);
+ const first=seg==='activ'?`Abonamentul tău este activ${until?` până pe ${until}`:''}. Lecțiile, poveștile și materialele tale te așteaptă de acum în portalul nou.`
+  :seg==='expirat'?`Abonamentul tău a expirat${until?` pe ${until}`:''}, dar contul tău rămâne al tău: în portal vezi ce ai cumpărat, iar când vrei să reînnoiești abonamentul, găsești pașii în „Contul meu”.`
+  :'Ți-am pregătit un cont în portalul nou. Acolo găsești e-book-urile cumpărate, articolele noastre și informații despre abonamente, dacă vrei să ni te alături.';
+ return [first,`${AE_BRAND} are acum o casă nouă: un portal al familiei, mai simplu și mai sigur. Contul tău e deja făcut, cu adresa ${email}. Mai ai un singur pas: să-ți alegi parola.`,
+  `Din motive de siguranță, linkul de mai jos se poate folosi o singură dată și expiră după un timp. Dacă a expirat, intră pe ${portal} și apasă „Am uitat parola”: primești pe email un link nou.`]}
+const aePortal=()=>'https://www.parintisicopiide10.com/portal';
+function aePreview(m){
+ const name=String(m.parent||'').replace(/\s+/g,' ').trim(),p=aeParas(m,aePortal());
+ return `<div class="ae-mail" id="aeMail"><div class="ae-mail-h"><div><span class="lbl">Către</span> ${esc(aeEmail(m))}</div><div><span class="lbl">De la</span> ${esc(AE.cfg?.from||'Părinți și Copii de 10 <noreply@parintisicopiide10.com>')}</div><div><span class="lbl">Subiect</span> <b>Contul tău în noul portal ${AE_BRAND}</b></div></div>
+  <div class="ae-mail-b"><h3>${esc(name?`Bună, ${name}!`:'Bună!')}</h3><p>${esc(p[0])}</p><p>${esc(p[1])}</p><p><span class="ae-mail-btn">Intră în cont și alege-ți parola</span></p><p class="small muted">${esc(p[2])}</p><p>Ai întrebări? Scrie-ne la ${AE_CONTACT}.</p><p>Cu drag,<br>Romina Smeu<br><span class="muted">${AE_BRAND}</span></p></div></div>
+  <p class="xs muted mt-2">Linkul din buton e personal și se poate folosi o singură dată. În email nu apare nicio parolă.</p>`}
+async function aeInvoke(body){
+ try{const {data,error}=await sb.functions.invoke('send-access',{body});
+  if(!error&&data&&data.ok===true)return data;
+  let msg='';try{const j=await error?.context?.json?.();if(j&&typeof j.error==='string')msg=j.error.slice(0,240)}catch{}
+  return {error:msg||AE_FN_MSG}}
+ catch{return {error:AE_FN_MSG}}}
+async function aeCfg(){
+ if(AE.cfg)return AE.cfg;
+ if(!CLOUD||!sb){AE.cfg={email_configured:false,demo:true};return AE.cfg}
+ const r=await aeInvoke({action:'status'});
+ if(r.error){AE.cfgErr=r.error;return null}
+ AE.cfgErr='';AE.cfg={email_configured:r.email_configured===true,from:typeof r.from==='string'?r.from:'',reply_to:typeof r.reply_to==='string'?r.reply_to:''};return AE.cfg}
+async function aeLoad(){
+ if(AE.loading)return;AE.loading=true;
+ if(!CLOUD||!sb){AE.ov=new Map(S.members.filter(m=>mailOk(m.email)).map(m=>[m.id,{has_account:true,last_sent_at:null,last_sign_in_at:null,sends:0}]));AE.ovErr='';await aeCfg()}
+ else{
+  const [ov]=await Promise.all([(async()=>{try{const {data,error}=await sb.rpc('crm_access_overview');if(error)throw error;return Array.isArray(data)?data:[]}catch(e){return {err:e}}})(),aeCfg()]);
+  if(Array.isArray(ov)){AE.ov=new Map(ov.filter(x=>x&&typeof x.member_id==='string').map(x=>[x.member_id,x]));AE.ovErr=''}
+  else{AE.ov=null;AE.ovErr='Nu am putut citi conturile și istoricul trimiterilor (baza de date are nevoie de migrarea 20261218150000_access_emails.sql). Poți trimite oricum: funcția verifică singură cine are cont.'}}
+ AE.loading=false;AE.loaded=true;
+ if(view==='messages'&&curTab('messages')==='acces'&&!$('shell').hidden)render()}
+function aeRow(m){
+ const i=aeInfo(m),ok=aeOk(m),st=aeSeg(m),ck=AE.sel.has(m.id);
+ const acc=!mailOk(m.email)?badge('fără email valid','b-amber'):aeDup(m)?badge('email dublat','b-amber'):i==null?'<span class="cell-sub">—</span>':i.has_account?(i.last_sign_in_at?badge('a intrat în portal','badge-sage'):badge('are cont','badge-neutral')):badge('fără cont','b-amber');
+ const sent=i&&i.last_sent_at?`${fmt(String(i.last_sent_at).slice(0,10))}${i.sends>1?` · de ${i.sends} ori`:''}`:i&&i.last_status==='failed'?'eșuat':'—';
+ const sub=st==='activ'?'până la '+fmt(m.expires):st==='expirat'&&m.expires?'pe '+fmt(m.expires):'';
+ return `<tr><td class="ae-ck"><input type="checkbox" data-act="aeSel" data-id="${esc(m.id)}" aria-label="Alege ${esc(m.parent)}"${ck?' checked':''}${ok&&!AE.busy?'':' disabled'}></td>
+  <td class="cell-main"><button type="button" class="link-btn" data-act="fisa" data-id="${esc(m.id)}"><b>${esc(m.parent)}</b></button><small class="cell-sub">${esc(m.email||'fără email')}</small></td>
+  <td><div class="cv">${badge(AE_SEG_LBL[st],st==='activ'?'badge-sage':st==='expirat'?'b-amber':'badge-neutral')}${sub?`<span class="cell-sub">${sub}</span>`:''}</div></td>
+  <td>${acc}</td><td><span class="cell-sub">${sent}</span></td>
+  <td><button type="button" class="btn sm" data-act="aePv" data-id="${esc(m.id)}"${mailOk(m.email)?'':' disabled'}>${icon('eye')}Vezi emailul</button></td></tr>`}
+function aeResults(){
+ const R=AE.res;if(!R)return '';
+ if(R.error)return `<div class="notice danger mt-3" role="alert">${icon('alert-circle')}<div>${esc(R.error)}</div></div>`;
+ const n=k=>R.results.filter(x=>x.status===k),sent=n('sent'),ready=n('ready'),bad=R.results.filter(x=>x.status==='failed'||x.status==='skipped');
+ const head=R.dry?`<b>Simulare:</b> ${nr(ready.length,'familie ar primi','familii ar primi')} emailul.${R.demo?' (mod demo)':' Emailul nu e configurat încă, deci nu a plecat nimic.'}`:`<b>${nr(sent.length,'email trimis','emailuri trimise')}.</b>`;
+ return `<div class="ae-res mt-3" role="status">${aeNote(R.dry?'mustard':'sage',R.dry?'info':'check-circle',`${head}${bad.length?` ${nr(bad.length,'familie nu a primit','familii nu au primit')}, vezi mai jos.`:''}${R.stopped?' Trimiterea a fost oprită înainte de final.':''}`)}
+  ${bad.length?`<ul class="ae-bad">${bad.map(x=>`<li><b>${esc(x.parent||x.member_id)}</b>${x.email?` · ${esc(x.email)}`:''}: ${esc(x.reason_text||'nu s-a putut trimite')}</li>`).join('')}</ul>`:''}</div>`}
+const aeNote=(cls,ico,html)=>`<div class="notice ${cls}">${icon(ico)}<div>${html}</div></div>`;
+function paneAcces(){
+ if(!AE.loaded&&!AE.loading)setTimeout(aeLoad);
+ const L=aeList(),shown=aeShown(),selOk=shown.filter(aeOk),cnt=k=>S.members.filter(m=>k==='toti'||aeSeg(m)===k).length;
+ const nSel=AE.sel.size,allOn=selOk.length>0&&selOk.every(m=>AE.sel.has(m.id)),cfg=AE.cfg,dry=!cfg||!cfg.email_configured;
+ const pvM=S.members.find(m=>m.id===AE.pv)||shown.find(m=>mailOk(m.email));
+ const cfgNote=!CLOUD?aeNote('mustard','info','<b>Mod demo:</b> nu se trimite niciun email. Butonul doar arată cui s-ar trimite.')
+  :AE.cfgErr?aeNote('mustard','alert-triangle',esc(AE.cfgErr))
+  :!cfg?aeNote('','info','Verific dacă emailul e configurat…')
+  :cfg.email_configured?aeNote('sage','check-circle',`Emailurile pleacă de la <b>${esc(cfg.from)}</b>; răspunsurile ajung la <b>${esc(cfg.reply_to||AE_CONTACT)}</b>. Se trimit pe rând, câte unul la ~2 secunde.`)
+  :aeNote('mustard','info','<b>Emailul nu e configurat încă.</b> Până se pun datele căsuței noreply@ în Supabase (vezi docs/predare.md, pasul 5), butonul doar simulează: vezi cui s-ar trimite, fără să plece vreun email.');
+ const prog=AE.prog?`<div class="notice mt-3" role="status">${icon('refresh')}<div>${AE.prog.dry?'Se verifică':'Se trimite'}… <b>${AE.prog.done}</b> din ${AE.prog.total}. Nu închide pagina. <button type="button" class="link-btn" data-act="aeStop"${AE.stop?' disabled':''}>${AE.stop?'Se oprește după lotul curent…':'Oprește'}</button></div></div>`:'';
+ return `<section class="tabpane ae-pane"><div class="card card-flush"><div class="card-head"><div><h2 class="card-title">${icon('key')}Acces în portal</h2><div class="card-sub">Trimite familiilor pe email linkul cu care își aleg parola și intră în portal. Parolele nu se trimit niciodată pe email.</div></div></div>
+  <div class="ae-body">${cfgNote}${AE.ovErr?`<div class="mt-2">${aeNote('mustard','alert-triangle',esc(AE.ovErr))}</div>`:''}
+  <div class="wx-tools"><div class="chips" role="group" aria-label="Grup de familii">${AE_SEG.map(([k,l])=>`<button type="button" class="chip${AE.seg===k?' active':''}" aria-pressed="${AE.seg===k}" data-act="aeSeg" data-v="${k}"${AE.busy?' disabled':''}>${l} <span class="count-pill">${cnt(k)}</span></button>`).join('')}</div>
+   <label class="ae-hide"><input type="checkbox" data-act="aeHide"${AE.hideSent?' checked':''}> Ascunde familiile cărora le-am trimis deja</label></div>
+  <div class="ae-bar"><label class="ae-all"><input type="checkbox" data-act="aeAll"${allOn?' checked':''}${selOk.length&&!AE.busy?'':' disabled'}> Alege toate (${selOk.length})</label>
+   <span class="small muted" id="aeCount" role="status">${nr(nSel,'familie aleasă','familii alese')}</span>
+   <button type="button" class="btn primary" data-act="aeSend"${nSel&&!AE.busy&&!AE.cfgErr?'':' disabled'}>${icon(dry?'eye':'send')}${dry?`Simulează trimiterea (${nSel})`:`Trimite accesul (${nSel})`}</button></div>
+  ${prog}${aeResults()}</div>
+  <div class="tbl-wrap"><table class="fam-table ae-table"><thead><tr><th><span class="sr-only">Alege</span></th><th>Familie</th><th>Abonament</th><th>Cont în portal</th><th>Ultima trimitere</th><th><span class="sr-only">Email</span></th></tr></thead>
+   <tbody>${shown.map(aeRow).join('')||`<tr><td colspan="6" class="empty">${L.length?'Toate familiile din grupul acesta au primit deja accesul.':'Nicio familie în grupul acesta.'}</td></tr>`}</tbody></table></div></div>
+  ${pvM?`<div class="card mt-4" id="aePvCard"><div class="card-head"><div><h2 class="card-title">${icon('mail')}Cum arată emailul</h2><div class="card-sub">Pentru ${esc(pvM.parent)} · primul paragraf se schimbă după abonamentul familiei.</div></div></div>${aePreview(pvM)}</div>`:''}</section>`}
+async function aeRun(ids){
+ const dry=!CLOUD||!sb||!AE.cfg||!AE.cfg.email_configured;
+ const out={dry,demo:!CLOUD,results:[],error:'',stopped:false};
+ AE.busy=true;AE.stop=false;AE.res=null;AE.prog={done:0,total:ids.length,dry};render();
+ if(!CLOUD||!sb){
+  out.results=ids.map(id=>{const m=S.members.find(x=>x.id===id);return {member_id:id,parent:m?.parent||'',email:aeEmail(m||{}),status:'ready'}});
+  AE.prog=null;AE.busy=false;AE.res=out;render();return out}
+ let queue=[...ids];
+ while(queue.length){
+  const r=await aeInvoke({member_ids:queue.slice(0,200),dry_run:dry});
+  if(r.error){out.error=r.error;break}
+  out.results.push(...(Array.isArray(r.results)?r.results:[]));
+  queue=[...(Array.isArray(r.remaining_ids)?r.remaining_ids:[]),...queue.slice(200)];
+  AE.prog.done=ids.length-queue.length;render();
+  if(AE.stop&&queue.length){out.stopped=true;break}}
+ if(out.error&&out.results.length)out.error+=` (au fost procesate ${out.results.length} familii înainte de eroare)`;
+ AE.prog=null;AE.busy=false;AE.stop=false;
+ AE.res=out.error&&!out.results.length?{error:out.error}:out;
+ if(out.error&&out.results.length)toast('⚠ '+out.error);
+ for(const x of out.results)if(x.status==='sent')AE.sel.delete(x.member_id);
+ if(!dry){AE.loaded=false;await aeLoad()}
+ render();return out}
+// fișa familiei → „Trimite acces pe email”
+async function accMail(m){
+ const a=ACCESS[m.id]||(ACCESS[m.id]={});if(a.busy)return;
+ const cfg=await aeCfg();
+ if(!cfg){a.mail={tone:'mustard',ico:'alert-triangle',html:esc(AE.cfgErr||AE_FN_MSG)};refreshFisa();return}
+ const dry=!cfg.email_configured;
+ if(!dry&&!confirm(`Trimiți pe email accesul în portal pentru ${m.parent} (${aeEmail(m)})? Primește un link cu care își alege parola.`))return;
+ a.busy='mail';a.mail=null;refreshFisa();
+ let r;
+ if(!CLOUD||!sb)r={results:[{member_id:m.id,status:'ready',email:aeEmail(m)}]};
+ else r=await aeInvoke({member_ids:[m.id],dry_run:dry});
+ const cur=ACCESS[m.id];if(cur!==a)return;
+ a.busy='';
+ const x=r.results&&r.results[0];
+ a.mail=r.error?{tone:'danger',ico:'alert-circle',html:esc(r.error)}
+  :!x?{tone:'danger',ico:'alert-circle',html:'Răspuns neașteptat de la funcție. Încearcă din nou.'}
+  :x.status==='sent'?{tone:'sage',ico:'check-circle',html:`<b>Emailul a plecat</b> către ${esc(x.email)}. Părintele își alege parola din linkul primit.`}
+  :x.status==='ready'?{tone:'mustard',ico:'info',html:`<b>Simulare:</b> emailul ar pleca către ${esc(x.email)}.${CLOUD?' Emailul nu e configurat încă, deci nu a plecat nimic.':' În modul demo nu se trimite nimic.'}`}
+  :{tone:x.status==='failed'?'danger':'mustard',ico:'alert-triangle',html:esc(x.reason_text||'Emailul nu a putut fi trimis.')};
+ if(x&&x.status==='sent'&&AE.loaded){AE.loaded=false}
+ refreshFisa()}
 // fișa familiei: sertar lateral cu datele reale; editarea trece prin același memberForm
 function fisaParts(m){
  const st=status(m),k=kids(m),err=planRuleErr(m.plan,k.length),d=m.expires?daysTo(m.expires):null,pays=S.payments.filter(p=>p.memberId===m.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -4235,8 +4399,8 @@ pages.messages=()=>{const t=curTab('messages'),L=S.lib,T=today(),W=WX;
   ${kpi({icon:'refresh',tone:'beige',label:'Reînnoiri de anunțat',value:renew,sub:'abonamente care expiră în 14 zile sau au expirat'})}
   ${kpi({icon:'sparkles',tone:'mustard',label:'Părinți interesați de Mastermind',value:S.interest.length,sub:'lista de așteptare, pentru anunțuri'})}
  </div>
- <div class="notice mustard msg-note">${icon('info')}<div class="small"><b>Trimiterea automată: în curând.</b> Deocamdată CRM-ul nu trimite singur niciun mesaj. Textele se copiază și se trimit manual, pe email sau pe WhatsApp. Mesajele primite prin formularul vechi (Wix) sunt în „Formular de contact”, doar pentru citit.</div></div>
- ${tabsBar('messages',{campanii:L.campaigns.length,formular:W.msgs.length,comentarii:W.comments.length,contacte:W.contacts.length,reguli:MSG_RULES().length})}${t==='sabloane'?paneSabloane():t==='reguli'?paneReguli():t==='formular'?paneFormular():t==='comentarii'?paneComentarii():t==='contacte'?paneContacte():paneCampanii()}`};
+ <div class="notice mustard msg-note">${icon('info')}<div class="small"><b>Emailuri din CRM: deocamdată doar accesul în portal</b> (tab-ul „Acces în portal”). Remindere și reînnoirile se trimit încă manual: textele se copiază și se trimit pe email sau pe WhatsApp. Mesajele primite prin formularul vechi (Wix) sunt în „Formular de contact”, doar pentru citit.</div></div>
+ ${tabsBar('messages',{campanii:L.campaigns.length,formular:W.msgs.length,comentarii:W.comments.length,contacte:W.contacts.length,reguli:MSG_RULES().length})}${t==='acces'?paneAcces():t==='sabloane'?paneSabloane():t==='reguli'?paneReguli():t==='formular'?paneFormular():t==='comentarii'?paneComentarii():t==='contacte'?paneContacte():paneCampanii()}`};
 /* ---------- Mesaje → Formular de contact / Comentarii blog / Contacte Wix (WX, importate din Wix) ---------- */
 const WX_PAGE=30;
 const wxName=x=>[x.first_name,x.last_name].map(v=>String(v??'').trim()).filter(Boolean).join(' ');
@@ -4735,6 +4899,16 @@ const A={
   if(r.ok){a.res={action:act,email:r.email||m.email,password:r.password,message:r.message||'',sessions_revoked:r.sessions_revoked}}
   else{a.err=r.error;a.soft=!!r.soft}
   refreshFisa()},
+ accMail:d=>{const m=S.members.find(x=>x.id===d.id);if(m)accMail(m)},
+ aeSeg:d=>{if(AE.busy)return;AE.seg=d.v;AE.sel.clear();AE.res=null;AE.pv='';render()},
+ aePv:d=>{AE.pv=d.id;render();document.getElementById('aePvCard')?.scrollIntoView({block:'start'})},
+ aeStop:()=>{AE.stop=true;render()},
+ aeSend:async()=>{
+  if(AE.busy||!AE.sel.size)return;
+  const ids=aeShown().filter(m=>AE.sel.has(m.id)&&aeOk(m)).map(m=>m.id);if(!ids.length)return;
+  const dry=!CLOUD||!AE.cfg||!AE.cfg.email_configured;
+  if(!dry&&!confirm(`Trimiți accesul în portal pe email la ${nr(ids.length,'familie','familii')}? Fiecare primește un link personal ca să-și aleagă parola. Emailurile pleacă pe rând (~2 secunde fiecare).`))return;
+  await aeRun(ids)},
  accCopyPwd:d=>{const r=(ACCESS[d.id]||{}).res;if(r)copy(r.password,'Parola a fost copiată.')},
  accCopyText:d=>{const r=(ACCESS[d.id]||{}).res;if(r)copy(accessText(r),'Textul pentru părinte a fost copiat.')},
  accHide:d=>{const a=ACCESS[d.id];if(a){a.res=null;refreshFisa()}},
@@ -4933,6 +5107,12 @@ $app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[dat
 $app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.mat-card[data-act]')){e.preventDefault();A.matOpen(e.target.dataset)}});
 $app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cal-day[data-act]')){e.preventDefault();A.selDay(e.target.dataset)}});
 $app.addEventListener('change',e=>{if(e.target.id==='cvGroup'){ui.cvGroup=e.target.value;render()}});
+// Mesaje → Acces în portal: bifele
+$app.addEventListener('change',e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a||!a.startsWith('ae'))return;
+ if(a==='aeSel'){if(e.target.checked)AE.sel.add(e.target.dataset.id);else AE.sel.delete(e.target.dataset.id)}
+ if(a==='aeAll'){const ok=aeShown().filter(aeOk);ok.forEach(m=>e.target.checked?AE.sel.add(m.id):AE.sel.delete(m.id))}
+ if(a==='aeHide'){AE.hideSent=e.target.checked;AE.sel.clear()}
+ const y=window.scrollY;render();window.scrollTo(0,y);document.querySelector(`[data-act="${a}"]${a==='aeSel'?`[data-id="${CSS.escape(e.target.dataset.id)}"]`:''}`)?.focus()});
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  let j,raw;try{raw=JSON.parse(await f.text());j=normalize(raw)}catch{}
  if(!j){toast('Fișier invalid');return}

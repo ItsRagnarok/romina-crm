@@ -2072,6 +2072,20 @@ const DEMO=!CONFIGURED||QS.has('demo');
 // scenarii demo: ?demo (acces activ), ?demo=expira, ?demo=expirat, ?demo=materiale, ?demo=trial, ?demo=fara
 const DEMO_SCENARIOS=['activ','expira','expirat','materiale','trial','fara'];
 const DEMO_SCENARIO=DEMO?(DEMO_SCENARIOS.includes(QS.get('demo'))?QS.get('demo'):'activ'):'';
+/* linkurile din emailuri, citite ÎNAINTE să pornească supabase-js:
+   ?token_hash=…&type=recovery  = emailul „acces în portal” trimis din CRM (funcția send-access). Tokenul se verifică abia
+     când părintele apasă „Salvează parola” (verifyOtp), ca scanerele de email care deschid linkurile să nu-l consume.
+     Îl scoatem imediat din adresă (istoric, Referer), îl ținem doar în memorie.
+   #access_token=…&type=recovery = emailul „Am uitat parola” trimis de Supabase (sesiunea o pornește supabase-js).
+   #error=…&error_code=otp_expired… = link folosit deja sau expirat. */
+const AUTH_LINK=(()=>{
+ const h=new URLSearchParams(location.hash.replace(/^#/,'')),q=QS;
+ let r=null;
+ if(q.has('token_hash')){const t=q.get('token_hash')||'';r=q.get('type')==='recovery'&&/^[A-Za-z0-9_-]{8,200}$/.test(t)?{kind:'token',token:t}:{kind:'error'};
+  try{const u=new URLSearchParams(location.search);['token_hash','type'].forEach(k=>u.delete(k));const s=u.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}catch{}}
+ else if(h.get('type')==='recovery'&&h.has('access_token'))r={kind:'hash'};
+ else if(h.has('error_code')||h.has('error_description')||(q.has('error_code')&&q.has('error')))r={kind:'error'};
+ return DEMO?null:r})();
 let sb=null;
 try{if(!DEMO&&window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.warn('Supabase nu a pornit:',e&&e.message||e);sb=null}
 
@@ -2605,14 +2619,41 @@ function showLogin(err='',email=''){
     <div class="field"><label for="lgPass">Parolă</label><span class="input-icon pw-wrap">${ic('lock')}<input class="input" id="lgPass" name="password" type="password" autocomplete="current-password" placeholder="Parola ta" required><button class="icon-btn pw-eye" type="button" data-act="pwEye" data-v="lgPass" aria-label="Arată parola" aria-pressed="false">${icon('eye')}</button></span><span class="error-text" id="lgPassErr" hidden>Scrie parola ca să intri.</span></div>
     <div class="form-line"><button type="button" class="link-btn" data-act="forgot">Am uitat parola</button></div>
     <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginBtn"><span>Intră în cont</span>${icon('arrow-right')}</button></form>
-   <div class="af-foot"><p>Contul pentru portal ți-l face Romina, după înscriere. Parola temporară o schimbi apoi din „Contul meu”.</p><p>Ești din echipă? <a href="${PANEL_URL}">Intră în panoul de administrare</a></p></div></section>`,'Intră în cont');
+   <div class="af-foot"><p>Contul pentru portal ți-l face Romina, după înscriere. Ai primit pe email linkul de acces? Deschide-l și alege-ți parola.</p><p>Ești din echipă? <a href="${PANEL_URL}">Intră în panoul de administrare</a></p></div></section>`,'Intră în cont');
  const f=$('loginForm');(email?f.password:f.email).focus()}
-function showForgot(){
- const email=$('lgEmail')?.value||'';
- showAuth(`<section class="view"><button class="btn btn-ghost btn-sm back-btn" type="button" data-act="backLogin" data-v="${esc(email)}">${icon('arrow-left')}Înapoi</button>
-  <h1>Ai uitat parola?</h1><p class="sub">Scrie-i Rominei și îți resetează parola. Primești de la ea o parolă temporară, pe care o schimbi apoi din „Contul meu”.</p>
-  <div class="notice sage">${icon('info')}<div>Portalul nu trimite încă emailuri, așa că parola nu se poate reseta singură de aici.</div></div></section>`,'Am uitat parola');
- document.querySelector('.back-btn')?.focus()}
+const CONTACT_EMAIL='contact@parintisicopiide10.com';
+const MAIL_OK=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||'').trim());
+function showForgot(email){
+ email=email!=null?email:($('lgEmail')?.value||'');
+ showAuth(`<section class="view" id="forgotView"><button class="btn btn-ghost btn-sm back-btn" type="button" data-act="backLogin" data-v="${esc(email)}">${icon('arrow-left')}Înapoi</button>
+  <h1>Ai uitat parola?</h1><p class="sub">Scrie adresa de email a contului. Îți trimitem un link cu care îți alegi o parolă nouă.</p>
+  <div class="notice danger" id="fgErr" role="alert" hidden>${icon('alert-circle')}<div id="fgErrText"></div></div>
+  <form class="stack" id="forgotForm" data-form="forgot" novalidate>
+   <div class="field"><label for="fgEmail">Email</label><span class="input-icon">${ic('mail')}<input class="input" id="fgEmail" name="email" type="email" autocomplete="username" placeholder="nume@exemplu.ro" value="${esc(email)}" required></span><span class="error-text" id="fgEmailErr" hidden>Scrie o adresă de email validă.</span></div>
+   <button class="btn btn-primary btn-lg btn-block" type="submit" id="forgotBtn"><span>Trimite-mi linkul</span>${icon('arrow-right')}</button></form>
+  <div class="af-foot"><p>Nu primești emailul în câteva minute? Verifică și dosarele Spam sau Promoții, ori scrie-ne la <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p></div></section>`,'Am uitat parola');
+ $('fgEmail')?.focus()}
+function showForgotSent(email){
+ showMessage({ico:'mail',tone:'sage',title:'Verifică-ți emailul',who:email,
+  text:'Dacă adresa are un cont în portal, în câteva minute primești un email cu linkul pentru parola nouă. Linkul se poate folosi o singură dată. Verifică și dosarele Spam sau Promoții.',
+  actions:`<button type="button" class="btn btn-primary" data-act="backLogin" data-v="${esc(email)}">${icon('arrow-left')}Înapoi la intrare</button>`},'Verifică-ți emailul')}
+// linkul din email: părintele își alege parola. tok = token_hash din emailul trimis din CRM (verificat abia la salvare);
+// fără tok = sesiunea de recuperare e deja pornită de supabase-js (emailul „Am uitat parola”).
+function showSetPassword(tok){
+ P.setPw={tok:tok||'',verified:!tok};
+ showAuth(`<section class="view" id="setPwView"><h1>Alege-ți parola</h1><p class="sub">Bine ai venit în portalul familiei! Alege o parolă pe care o vei folosi de acum când intri în cont.</p>
+  <div class="notice danger" id="spErr" role="alert" hidden>${icon('alert-circle')}<div id="spErrText"></div></div>
+  <form class="stack" id="setPwForm" data-form="setPassword" novalidate>
+   <div class="field"><label for="spPass">Parola nouă</label><span class="input-icon pw-wrap">${ic('lock')}<input class="input" id="spPass" name="pw" type="password" autocomplete="new-password" placeholder="Cel puțin 8 caractere" required minlength="8"><button class="icon-btn pw-eye" type="button" data-act="pwEye" data-v="spPass" aria-label="Arată parola" aria-pressed="false">${icon('eye')}</button></span><span class="hint">Cel puțin 8 caractere. Poate fi o propoziție scurtă, ușor de ținut minte.</span></div>
+   <div class="field"><label for="spPass2">Scrie parola din nou</label><span class="input-icon pw-wrap">${ic('lock')}<input class="input" id="spPass2" name="pw2" type="password" autocomplete="new-password" required><button class="icon-btn pw-eye" type="button" data-act="pwEye" data-v="spPass2" aria-label="Arată parola" aria-pressed="false">${icon('eye')}</button></span></div>
+   <button class="btn btn-primary btn-lg btn-block" type="submit" id="setPwBtn"><span>Salvează parola și intră</span>${icon('arrow-right')}</button></form></section>`,'Alege-ți parola');
+ $('spPass')?.focus()}
+function showLinkExpired(){
+ P.setPw=null;
+ showMessage({ico:'clock',tone:'mustard',title:'Linkul nu mai e valabil',
+  text:'Linkurile de acces se pot folosi o singură dată și expiră după un timp. Cere unul nou: scrie emailul contului și îți trimitem altul în câteva minute.',
+  actions:`<button type="button" class="btn btn-primary" data-act="forgot">${icon('mail')}Cere un link nou</button><button type="button" class="btn" data-act="backLogin">${icon('log-in')}Intră cu parola</button>`},'Link expirat')}
+const OTP_DEAD=e=>/expired|invalid|not found|otp/i.test(String(e&&(e.code||'')+' '+(e.message||'')));
 function loginErrorText(e){
  const m=String(e&&e.message||'');
  if(/invalid login credentials|invalid grant|invalid email or password/i.test(m))return 'Email sau parolă greșită. Verifică datele și încearcă din nou.';
@@ -2654,10 +2695,17 @@ async function start(){
  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',refreshThemeBtns);
  if(DEMO){P.me=await API.me();P.email=P.me.email;enterPortal();return}
  if(!sb){showConnError(new PortalError('Nu s-a putut încărca legătura cu baza de date. Verifică internetul și reîncarcă pagina.','net'));return}
- try{sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&!P.signingOut&&(P.ready||P.booting)){P.bootGen=(P.bootGen||0)+1;P.booting=false;resetState();P.email='';showLogin('Ai fost deconectat. Intră din nou în cont.')}})}catch(e){warnErr('onAuthStateChange',e)}
+ try{sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')P.recoveryEv=true;
+  if(ev==='SIGNED_OUT'&&!P.signingOut&&(P.ready||P.booting)){P.bootGen=(P.bootGen||0)+1;P.booting=false;resetState();P.email='';showLogin('Ai fost deconectat. Intră din nou în cont.')}})}catch(e){warnErr('onAuthStateChange',e)}
+ // linkul „acces în portal” din CRM: nu atingem sesiunea până nu apasă părintele „Salvează parola”
+ if(AUTH_LINK&&AUTH_LINK.kind==='token'){showSetPassword(AUTH_LINK.token);return}
  let session=null;
- try{const {data,error}=await sb.auth.getSession();if(error)throw error;session=data&&data.session||null}
+ try{const {data,error}=await sb.auth.getSession();if(error&&!(AUTH_LINK&&AUTH_LINK.kind==='error'))throw error;session=data&&data.session||null}
  catch(e){showConnError(e);return}
+ // supabase-js a citit deja tokenul din adresă: îl scoatem (istoric, Referer)
+ if(AUTH_LINK&&AUTH_LINK.kind!=='token'){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+ if(session&&(P.recoveryEv||(AUTH_LINK&&AUTH_LINK.kind==='hash'))){P.email=session.user&&session.user.email||'';showSetPassword('');return}
+ if(AUTH_LINK&&AUTH_LINK.kind==='error'&&!session){showLinkExpired();return}
  if(session){P.email=session.user&&session.user.email||'';boot()}else showLogin()}
 
 /* ============ router (hash): #/acasa, #/cursuri, #/lectie/<id>, #/calendar, #/biblioteca, #/cont ============
@@ -3345,7 +3393,7 @@ function coPayments(Y){
 const coPwField=(id,name,label,hint='')=>`<div class="field"><label for="${id}">${label}</label><span class="pw-wrap"><input class="input" id="${id}" name="${name}" type="password" autocomplete="new-password" minlength="8"><button class="icon-btn pw-eye" type="button" data-act="pwEye" data-v="${id}" aria-label="Arată parola" aria-pressed="false">${icon('eye')}</button></span>${hint}</div>`;
 function coSecurity(){
  return `<section class="card card-lg" id="siguranta" tabindex="-1"><div class="card-head"><h2 class="card-title">${icon('shield')}Siguranța contului</h2></div>
-  <div class="co-sec"><span class="thumb thumb-sm">${icon('key')}</span><div class="li-body"><div class="li-title">Parola</div><div class="li-meta">Dacă ai uitat-o, scrie-i Rominei și ți-o resetează.</div></div></div>
+  <div class="co-sec"><span class="thumb thumb-sm">${icon('key')}</span><div class="li-body"><div class="li-title">Parola</div><div class="li-meta">Dacă ai uitat-o, la intrare apasă „Am uitat parola” și primești pe email un link pentru una nouă.</div></div></div>
   <form class="stack co-pw" data-form="password" novalidate>${coPwField('pwNew','pw','Parola nouă','<span class="hint">Cel puțin 8 caractere.</span>')}${coPwField('pwNew2','pw2','Scrie parola din nou')}
    <div class="error-text" id="pwErr" role="alert" hidden></div>
    <div><button class="btn" type="submit">${icon('key')}Schimbă parola</button></div></form>
@@ -3501,6 +3549,35 @@ const FORMS={
   if(pw!==pw2)return show('Parolele nu se potrivesc.');
   const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{await API.changePassword(pw);f.reset();toast('Parola a fost schimbată.')}catch(e){show(toPortalError(e).message)}finally{btn.disabled=false}},
+ forgot:async f=>{
+  const email=f.email.value.trim(),bad=!MAIL_OK(email),box=$('fgErr');
+  $('fgEmailErr').hidden=!bad;f.email.classList.toggle('invalid',bad);box.hidden=true;
+  if(bad){f.email.focus();return}
+  const b=$('forgotBtn');b.disabled=true;b.innerHTML=`<span class="spin" aria-hidden="true"></span><span>Se trimite…</span>`;
+  let res;try{res=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname})}catch(e){res={error:e}}
+  const e=res&&res.error;
+  if(!e){showForgotSent(email);return}
+  warnErr('Am uitat parola',e);
+  const m=String(e.message||''),pe=toPortalError(e);
+  $('fgErrText').textContent=/rate limit|too many|seconds/i.test(m)?'Ai cerut deja un link de curând. Așteaptă câteva minute și încearcă din nou.'
+   :pe.kind==='net'?pe.message:`Nu am putut trimite emailul acum. Încearcă din nou mai târziu sau scrie-ne la ${CONTACT_EMAIL}.`;
+  box.hidden=false;b.disabled=false;b.innerHTML=`<span>Trimite-mi linkul</span>${icon('arrow-right')}`},
+ setPassword:async f=>{
+  const st=P.setPw,box=$('spErr'),show=m=>{$('spErrText').textContent=m;box.hidden=false};box.hidden=true;
+  if(!st)return;
+  const pw=f.pw.value,pw2=f.pw2.value;
+  if(pw.length<8){show('Parola trebuie să aibă cel puțin 8 caractere.');f.pw.focus();return}
+  if(pw!==pw2){show('Parolele nu se potrivesc.');f.pw2.focus();return}
+  const b=$('setPwBtn');b.disabled=true;b.innerHTML=`<span class="spin" aria-hidden="true"></span><span>Se salvează…</span>`;
+  const done=()=>{b.disabled=false;b.innerHTML=`<span>Salvează parola și intră</span>${icon('arrow-right')}`};
+  if(!st.verified){
+   let r;try{r=await sb.auth.verifyOtp({token_hash:st.tok,type:'recovery'})}catch(e){r={error:e}}
+   if(r&&r.error){warnErr('Link de acces',r.error);if(OTP_DEAD(r.error)&&toPortalError(r.error).kind!=='net'){showLinkExpired();return}show(toPortalError(r.error).message);done();return}
+   st.verified=true;st.tok='';
+   P.email=r&&r.data&&r.data.user&&r.data.user.email||r&&r.data&&r.data.session&&r.data.session.user&&r.data.session.user.email||''}
+  try{await API.changePassword(pw)}catch(e){show(toPortalError(e).message);done();return}
+  if(!P.email){try{const {data}=await sb.auth.getSession();P.email=data&&data.session&&data.session.user&&data.session.user.email||''}catch{}}
+  P.setPw=null;P.recoveryEv=false;toast('Parola a fost salvată. Bine ai venit!');boot()},
  booking:async f=>{
   const err=$('bkErr'),me=P.me,btn=f.querySelector('[type=submit]');err.hidden=true;
   let all;try{all=await load('sessions')}catch(e){err.textContent=toPortalError(e).message;err.hidden=false;return}

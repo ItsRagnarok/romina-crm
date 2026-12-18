@@ -1,7 +1,7 @@
 # Ce mai e de făcut — ghid complet
 
 Starea la 17 decembrie 2026. Fiecare pas are: **unde intri**, **ce apeși**, **ce scrii**.
-Cheile secrete (care încep cu `sk_`, `whsec_`, `re_` sau cheile Bunny) le pui **doar tu**, direct în Supabase. Nu le trimite în chat.
+Cheile secrete (care încep cu `sk_`, `whsec_`, cheile Bunny sau parola căsuței de email) le pui **doar tu**, direct în Supabase. Nu le trimite în chat.
 
 ---
 
@@ -14,7 +14,7 @@ Cheile secrete (care încep cu `sk_`, `whsec_`, `re_` sau cheile Bunny) le pui *
 | Baza de date (Supabase) | Gata: date importate, portal pornit, înscrierea liberă oprită |
 | Funcțiile de plată (Stripe) | Publicate, dar **nu încasează** până pui cheile Stripe și webhook-ul (pasul 3) |
 | Butoanele de cumpărare de pe site | Duc pe pagina noastră de plată (`plata.html`), nu mai duc la Wix |
-| Conturi pentru familiile vechi (din CRM) | Create (84 de familii); trimiterea datelor de acces pe email cere Resend (pasul 5) |
+| Conturi pentru familiile vechi (din CRM) | Create (84 de familii). Accesul se trimite pe email din CRM → Mesaje → „Acces în portal” după pasul 5 (până atunci butonul doar simulează) |
 | Videourile lecțiilor | În Bunny Stream (76/76), redate protejat în CRM și în portal |
 | Articolele de blog | Publicate pe `/blog.html` (25 de articole, 3 comentarii); pozele se copiază din CRM → Setări → Integrări → Blog → „Copiază pozele blogului” |
 ---
@@ -103,21 +103,41 @@ site-ul tău) și importul celor 76 de videouri le face CRM-ul (vezi `docs/bunny
 
 ---
 
-## 5. Email (pentru „Am uitat parola”)
+## 5. Email (acces în portal, „Am uitat parola”)
 
-Fără pasul acesta, parola uitată o resetează Romina din CRM.
+Emailurile automate (accesul în portal, „Am uitat parola”) pleacă de la **noreply@parintisicopiide10.com**, cu numele
+„Părinți și Copii de 10”. Răspunsurile ajung la **contact@parintisicopiide10.com**, căsuța reală pe care o citește adminul.
+Totul merge prin găzduirea de la Hostico, fără alt serviciu.
 
-1. Intri pe **https://resend.com** → **Sign up**.
-2. **Domains** → **Add domain** → `parintisicopiide10.com`. Resend îți arată 3–4 rânduri DNS. Le adaugi acolo unde e administrat domeniul: Wix → Domains sau firma de unde e cumpărat. Apoi apeși **Verify**.
-3. **API Keys** → **Create API key** → Name: `supabase` → Permission: **Sending access** → copiezi cheia (`re_…`).
-4. Supabase → **Authentication** → **Emails** → **SMTP Settings** → **Enable custom SMTP**:
-   - Sender email: `contact@parintisicopiide10.com`
-   - Sender name: `Părinți și copii de 10`
-   - Host: `smtp.resend.com`
-   - Port: `465`
-   - Username: `resend`
-   - Password: cheia `re_…`
-   - **Save**
+1. **Căsuțele (Hostico → cPanel → Email Accounts → Create):**
+   - `noreply@parintisicopiide10.com`, cu o parolă lungă (o păstrezi, îți trebuie la pașii 2 și 3);
+   - `contact@parintisicopiide10.com`, căsuța pe care o citești.
+2. **Secretele în Supabase** (proiectul **Romina DB** → **Edge Functions** → **Secrets**). Serverul Hostico e
+   `glc58.hostico.ro` (SMTP pe portul 465 cu TLS, IMAP pe 993). Sunt deja puse:
+   - `SMTP_HOST` = `glc58.hostico.ro`
+   - `SMTP_PORT` = `465`
+   - `SMTP_USER` = `noreply@parintisicopiide10.com`
+   - `MAIL_FROM` = `Părinți și Copii de 10 <noreply@parintisicopiide10.com>`
+   - `MAIL_REPLY_TO` = `contact@parintisicopiide10.com`
+   - `IMAP_HOST`, `IMAP_PORT`, `CONTACT_USER` (pentru căsuța contact@ în CRM, pasul următor)
+
+   **Rămâne doar unul, pe care îl pui tu:** **Add new secret** → Name: `SMTP_PASS`, Value: parola căsuței noreply@.
+   Până există `SMTP_PASS`, butoanele de trimitere din CRM doar simulează.
+3. **„Am uitat parola” din portal** — Supabase → **Authentication** → **Emails** → **SMTP Settings** → **Enable custom SMTP**:
+   - Sender email: `noreply@parintisicopiide10.com`
+   - Sender name: `Părinți și Copii de 10`
+   - Host: `glc58.hostico.ro`, Port: `465`
+   - Username: `noreply@parintisicopiide10.com`, Password: parola căsuței noreply@
+   - **Save**. Tot aici, la **Email OTP Expiration**, recomand `86400` (linkurile țin 24 de ore, nu o oră).
+4. **Ca emailurile să nu ajungă în Spam:** cPanel → **Email Deliverability** → la domeniu apeși **Manage** și vezi rândurile
+   **SPF** și **DKIM** (și MX, dacă lipsește). Le adaugi acolo unde e administrat DNS-ul domeniului (după transfer: Hostico)
+   și aștepți până cPanel le arată cu bifă verde. Recomand și un rând **DMARC**: `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:contact@parintisicopiide10.com`.
+5. Îmi spui **„gata email”**: public funcția `send-access` și migrarea `20261218150000_access_emails.sql`, trimit un email de test
+   pe o adresă fictivă de-a noastră, apoi trimiți tu accesul familiilor din CRM → **Mesaje** → **Acces în portal**
+   (grupuri: „Au acces acum”, „Au avut abonament, expirat”, „N-au avut abonament”, „Toți”) sau din fișa familiei → „Trimite acces pe email”.
+   Emailurile pleacă pe rând, câte unul la ~2 secunde, cel mult 30 pe apăsare (CRM-ul continuă singur cu restul).
+
+În email nu apare nicio parolă: părintele primește un link personal, de unică folosință, și își alege singur parola.
 
 ---
 
@@ -150,6 +170,7 @@ Ghidul pe pași e în `docs/mutare-domeniu.md`. Pe scurt:
 ## 9. Ce fac eu (fără să ai tu ceva de făcut)
 
 - [ ] Public funcția pentru conturile familiilor vechi (butonul „Acces portal” din CRM) și setez adresele permise ale site-ului
+- [ ] După „gata email”: migrarea `20261218150000_access_emails.sql` + funcția `send-access`, apoi un email de test
 - [x] Pagină de **blog** pe site-ul nou (`blog.html`), cu cele 25 de articole și comentariile vizibile; `/post/<slug>` duce la același articol
 - [ ] Migrarea `20261217120000_public_blog.sql` + funcția `blog-images` (copiază pozele blogului de pe Wix în Supabase), înainte de închiderea Wix
 - [ ] După „gata Stripe”: plata de test de 1 leu, apoi butoanele site-ului trec pe Stripe
