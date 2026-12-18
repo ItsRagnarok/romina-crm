@@ -103,11 +103,11 @@ site-ul tău) și importul celor 76 de videouri le face CRM-ul (vezi `docs/bunny
 
 ---
 
-## 5. Email (acces în portal, „Am uitat parola”)
+## 5. Email (acces în portal, „Am uitat parola”, căsuța contact@ în CRM)
 
 Emailurile automate (accesul în portal, „Am uitat parola”) pleacă de la **noreply@parintisicopiide10.com**, cu numele
-„Părinți și Copii de 10”. Răspunsurile ajung la **contact@parintisicopiide10.com**, căsuța reală pe care o citește adminul.
-Totul merge prin găzduirea de la Hostico, fără alt serviciu.
+„Părinți și Copii de 10”. Răspunsurile ajung la **contact@parintisicopiide10.com**, căsuța reală pe care o citește adminul —
+acum și direct din CRM (**Mesaje** → **Căsuța contact@**). Totul merge prin găzduirea de la Hostico, fără alt serviciu.
 
 1. **Căsuțele (Hostico → cPanel → Email Accounts → Create):**
    - `noreply@parintisicopiide10.com`, cu o parolă lungă (o păstrezi, îți trebuie la pașii 2 și 3);
@@ -121,8 +121,10 @@ Totul merge prin găzduirea de la Hostico, fără alt serviciu.
    - `MAIL_REPLY_TO` = `contact@parintisicopiide10.com`
    - `IMAP_HOST`, `IMAP_PORT`, `CONTACT_USER` (pentru căsuța contact@ în CRM, pasul următor)
 
-   **Rămâne doar unul, pe care îl pui tu:** **Add new secret** → Name: `SMTP_PASS`, Value: parola căsuței noreply@.
-   Până există `SMTP_PASS`, butoanele de trimitere din CRM doar simulează.
+   **Rămân două, pe care le pui tu** (**Add new secret**):
+   - Name: `SMTP_PASS`, Value: parola căsuței noreply@. Până există, trimiterea accesului în portal doar simulează.
+   - Name: `CONTACT_PASS`, Value: parola căsuței contact@. Până există, căsuța contact@ din CRM arată „Căsuța nu e conectată
+     încă” și butoanele de răspuns doar simulează. Dacă schimbi vreodată parola căsuței în cPanel, o schimbi și aici.
 3. **„Am uitat parola” din portal** — Supabase → **Authentication** → **Emails** → **SMTP Settings** → **Enable custom SMTP**:
    - Sender email: `noreply@parintisicopiide10.com`
    - Sender name: `Părinți și Copii de 10`
@@ -136,6 +138,16 @@ Totul merge prin găzduirea de la Hostico, fără alt serviciu.
    pe o adresă fictivă de-a noastră, apoi trimiți tu accesul familiilor din CRM → **Mesaje** → **Acces în portal**
    (grupuri: „Au acces acum”, „Au avut abonament, expirat”, „N-au avut abonament”, „Toți”) sau din fișa familiei → „Trimite acces pe email”.
    Emailurile pleacă pe rând, câte unul la ~2 secunde, cel mult 30 pe apăsare (CRM-ul continuă singur cu restul).
+6. Îmi spui **„gata contact”** după ce ai pus `CONTACT_PASS`: public funcția `mail-inbox` (fără migrare: nu scrie nimic în baza
+   de date). Din acel moment, în CRM → **Mesaje** → **Căsuța contact@**:
+   - vezi emailurile primite (cele necitite îngroșate; numărul lor apare și lângă „Mesaje” în meniu) și pe cele din **Trimise**;
+   - deschizi un email (se marchează citit, ca în webmail); dacă expeditorul are același email ca o familie din CRM, apare
+     „Familia …”, iar un clic deschide fișa ei;
+   - **răspunzi** din casetă: răspunsul pleacă de la contact@, cu emailul original citat dedesubt, și se pune și în dosarul
+     Trimise, deci îl vezi și în webmail; **Mesaj nou** scrie oricui (cel mult 10 adrese);
+   - **Marchează necitit** și **Mută în Coș** (îl recuperezi din webmail, dosarul Coș / Trash).
+   Emailurile se arată doar ca text (fără imagini sau linkuri active), ca nimic din ele să nu poată rula în CRM. Atașamentele
+   apar cu nume și mărime; le deschizi din webmail. Totul rămâne și în webmail-ul Hostico, exact ca până acum.
 
 În email nu apare nicio parolă: părintele primește un link personal, de unică folosință, și își alege singur parola.
 
@@ -171,6 +183,7 @@ Ghidul pe pași e în `docs/mutare-domeniu.md`. Pe scurt:
 
 - [ ] Public funcția pentru conturile familiilor vechi (butonul „Acces portal” din CRM) și setez adresele permise ale site-ului
 - [ ] După „gata email”: migrarea `20261218150000_access_emails.sql` + funcția `send-access`, apoi un email de test
+- [ ] După „gata contact”: funcția `mail-inbox` (căsuța contact@ în CRM), apoi un răspuns de test către o adresă fictivă de-a noastră
 - [x] Pagină de **blog** pe site-ul nou (`blog.html`), cu cele 25 de articole și comentariile vizibile; `/post/<slug>` duce la același articol
 - [ ] Migrarea `20261217120000_public_blog.sql` + funcția `blog-images` (copiază pozele blogului de pe Wix în Supabase), înainte de închiderea Wix
 - [ ] După „gata Stripe”: plata de test de 1 leu, apoi butoanele site-ului trec pe Stripe

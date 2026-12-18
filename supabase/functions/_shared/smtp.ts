@@ -1,5 +1,5 @@
 // Client SMTP minimal (fără biblioteci), comun funcțiilor care trimit email prin găzduirea Hostico (cPanel):
-// send-access (căsuța noreply@) și, mai târziu, răspunsurile din căsuța contact@. Transportul (conexiunea) se injectează.
+// send-access (căsuța noreply@) și mail-inbox (răspunsurile din căsuța contact@, prin sendRaw). Transportul (conexiunea) se injectează.
 // Doar TLS implicit, pe portul 465: Supabase Edge blochează conexiunile ieșire pe porturile 25 și 587.
 // Fără nimic specific Deno aici: conexiunea vine din afară (index.ts dă Deno.connectTls; testele dau un server fals).
 //
@@ -143,15 +143,23 @@ export class SmtpClient {
   }
 
   async send(m: Mail, opts: { date: Date; messageId: string; boundary: string }): Promise<SendResult> {
+    return await this.sendRaw(m.from, [m.to], buildMime(m, opts), opts.messageId);
+  }
+
+  // un mesaj deja construit (antete + corp, cu CRLF), către unul sau mai mulți destinatari; folosit și de mail-inbox
+  // (răspunsurile din căsuța contact@, care au antetele lor: In-Reply-To, References)
+  async sendRaw(from: string, to: string[], raw: string, id?: string): Promise<SendResult> {
     try {
+      if (!to.length) throw new SmtpError(0, 'fără destinatar');
       await this.open();
-      await this.cmd(`MAIL FROM:<${cleanHeader(m.from)}>`, [250]);
-      await this.cmd(`RCPT TO:<${cleanHeader(m.to)}>`, [250, 251]);
+      await this.cmd(`MAIL FROM:<${cleanHeader(from)}>`, [250]);
+      for (const rcpt of to) await this.cmd(`RCPT TO:<${cleanHeader(rcpt)}>`, [250, 251]);
       await this.cmd('DATA', [354]);
-      await this.write(dotStuff(buildMime(m, opts)) + '.\r\n');
+      const body = raw.endsWith('\r\n') ? raw : raw + '\r\n';
+      await this.write(dotStuff(body) + '.\r\n');
       const r = await this.readReply();
       if (r.code !== 250) throw new SmtpError(r.code, `DATA: ${r.code} ${r.text}`.slice(0, 300));
-      return { ok: true, id: opts.messageId, code: 250 };
+      return { ok: true, id, code: 250 };
     } catch (e) {
       const code = e instanceof SmtpError ? e.code : 0;
       // după o eroare, conexiunea nu mai e într-o stare sigură: o redeschidem la emailul următor

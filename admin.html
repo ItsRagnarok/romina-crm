@@ -1511,6 +1511,71 @@ body:has(.drawer.fisa) .modal-bg { z-index: 100; }
 #aePvCard > .xs { padding: 0 18px 16px; }
 @media (max-width: 720px) { .tbl-wrap .ae-table tr { position: relative; } .tbl-wrap .ae-table td.ae-ck { position: absolute; top: 12px; right: 14px; width: auto; padding: 0; border: 0 !important; background: none; } .tbl-wrap .ae-table td.ae-ck::before { display: none; } .tbl-wrap .ae-table td.cell-main { padding-right: 44px; } }
 @media (max-width: 700px) { .ae-bar .btn { margin-left: 0; width: 100%; justify-content: center; } .ae-mail { margin: 0 12px; } }
+/* Mesaje → Căsuța contact@ (listă + panou de citire; pe telefon, o singură coloană) */
+.mb-note { margin-bottom: 14px; }
+.mb-card { overflow: hidden; }
+.mb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; padding: 18px 18px 14px; border-bottom: 1px solid var(--line); }
+.mb-top .card-title { overflow-wrap: anywhere; }
+.mb-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mb-grid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); min-height: 520px; }
+.mb-list { border-right: 1px solid var(--line); min-width: 0; max-height: 78vh; overflow-y: auto; overscroll-behavior: contain; }
+.mb-items { display: flex; flex-direction: column; }
+.mb-item { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 13px 16px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.mb-item:hover { background: var(--surface-2); }
+.mb-item:focus-visible { outline: 2px solid var(--terra); outline-offset: -2px; }
+.mb-item.active { background: var(--terra-pal); box-shadow: inset 3px 0 0 var(--terra); }
+.mb-it-body { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.mb-it-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.mb-who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; }
+.mb-when { flex: none; font-size: 12px; color: var(--muted); }
+.mb-subj { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-item.unread .mb-who, .mb-item.unread .mb-subj { font-weight: 800; }
+.mb-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--terra); margin-right: 3px; }
+.mb-clip, .mb-ans { flex: none; display: inline-flex; color: var(--muted); }
+.mb-clip .pc-icon, .mb-ans .pc-icon { width: 14px; height: 14px; }
+.mb-prev { font-size: 13px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.mb-fam-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--sage-pal); color: var(--sage-ink); font-size: 12px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-fam-tag .pc-icon, .mb-fam .pc-icon { width: 13px; height: 13px; flex: none; }
+.mb-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
+.mb-empty .empty { padding: 36px 16px; }
+.mb-read { min-width: 0; }
+.mb-read-in { padding: 20px 24px 24px; min-width: 0; }
+.mb-none { display: grid; place-items: center; min-height: 420px; }
+.mb-rh { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 16px; }
+.mb-rsubj { margin: 0 0 12px; font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+.mb-back { display: none; margin-bottom: 12px; }
+.mb-from { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.mb-from-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; overflow-wrap: anywhere; font-size: 14.5px; }
+.mb-fam { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin: 2px 0; padding: 3px 10px; border-radius: var(--r-pill); border: 1px solid transparent; background: var(--sage-pal); color: var(--sage-ink); font: 700 12.5px var(--font-body); cursor: pointer; max-width: 100%; }
+.mb-fam:hover { border-color: var(--sage); }
+.mb-fam:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.mb-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.mb-text { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-size: 15px; line-height: 1.65; color: var(--text); max-width: 75ch; }
+.mb-att { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--beige-pal); font-size: 14px; }
+.mb-att .lbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.mb-att .lbl .pc-icon { width: 15px; height: 15px; }
+.mb-att ul { margin: 6px 0; padding-left: 20px; overflow-wrap: anywhere; }
+.mb-att p { margin: 0; }
+.mb-reply { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.mb-reply > .lbl { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.mb-ta { min-height: 140px; font-size: 15px; }
+.mb-send { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.mb-send .btn.primary { margin-left: auto; }
+.mb-form { display: flex; flex-direction: column; gap: 14px; }
+.mb-form .notice { margin: 0; }
+@media (max-width: 899.98px) {
+  .mb-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .mb-list { border-right: 0; max-height: none; overflow: visible; }
+  .mb-grid.has-sel .mb-list { display: none; }
+  .mb-grid:not(.has-sel) .mb-read { display: none; }
+  .mb-back { display: inline-flex; }
+  .mb-read-in { padding: 16px 14px 20px; }
+  .mb-top { padding: 16px 14px 12px; }
+  .mb-tools { width: 100%; }
+  .mb-tools .btn.primary { margin-left: auto; }
+  .mb-item { padding: 12px 14px; }
+}
+@media (max-width: 420px) { .mb-send .btn.primary { width: 100%; justify-content: center; } .mb-rsubj { font-size: 18px; } }
 .fisa .acc-res { margin-top: 14px; }
 .fisa .acc-pwd { display: inline-block; font: 700 16px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .05em; padding: 4px 10px; border-radius: 8px; background: var(--beige-pal); border: 1px solid var(--line); user-select: all; overflow-wrap: anywhere; }
 .fisa .acc-msg { margin: 6px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--beige-pal); border: 1px solid var(--line); font: 13px/1.55 var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -2714,7 +2779,7 @@ const TABS={
  calendar:[['calendar','Calendar și Zoom'],['rezervari','Rezervări gratuite']],
  library:[['toate','Toate'],['articole','Articole'],['video','Video'],['pdf','PDF și documente'],['imagini','Imagini'],['plan','Plan de conținut']],
  payments:[['incasari','Încasări'],['abonamente','Abonamente'],['produse','Produse'],['cupoane','Cupoane'],['stripe','Stripe'],['ajuta','Ajută un copil']],
- messages:[['campanii','Campanii email'],['acces','Acces în portal'],['formular','Formular de contact'],['comentarii','Comentarii blog'],['contacte','Contacte Wix'],['sabloane','Texte pregătite'],['reguli','Notificări recomandate']]};
+ messages:[['campanii','Campanii email'],['inbox','Căsuța contact@'],['acces','Acces în portal'],['formular','Formular de contact'],['comentarii','Comentarii blog'],['contacte','Contacte Wix'],['sabloane','Texte pregătite'],['reguli','Notificări recomandate']]};
 // cheile vechi de pagină → [pagina nouă, tab]; butoanele data-act="go" vechi merg mai departe
 const ROUTES={bookings:['calendar','rezervari'],programs:['courses','programe'],mastermind:['courses','mastermind'],content:['library','plan'],products:['payments','produse'],campaigns:['payments','ajuta']};
 const curTab=p=>ui.tab[p]||TABS[p]?.[0][0]||'';
@@ -4399,8 +4464,221 @@ pages.messages=()=>{const t=curTab('messages'),L=S.lib,T=today(),W=WX;
   ${kpi({icon:'refresh',tone:'beige',label:'Reînnoiri de anunțat',value:renew,sub:'abonamente care expiră în 14 zile sau au expirat'})}
   ${kpi({icon:'sparkles',tone:'mustard',label:'Părinți interesați de Mastermind',value:S.interest.length,sub:'lista de așteptare, pentru anunțuri'})}
  </div>
- <div class="notice mustard msg-note">${icon('info')}<div class="small"><b>Emailuri din CRM: deocamdată doar accesul în portal</b> (tab-ul „Acces în portal”). Remindere și reînnoirile se trimit încă manual: textele se copiază și se trimit pe email sau pe WhatsApp. Mesajele primite prin formularul vechi (Wix) sunt în „Formular de contact”, doar pentru citit.</div></div>
- ${tabsBar('messages',{campanii:L.campaigns.length,formular:W.msgs.length,comentarii:W.comments.length,contacte:W.contacts.length,reguli:MSG_RULES().length})}${t==='acces'?paneAcces():t==='sabloane'?paneSabloane():t==='reguli'?paneReguli():t==='formular'?paneFormular():t==='comentarii'?paneComentarii():t==='contacte'?paneContacte():paneCampanii()}`};
+ <div class="notice mustard msg-note">${icon('info')}<div class="small"><b>Emailuri din CRM:</b> căsuța contact@ (citești și răspunzi părinților, tab-ul „Căsuța contact@”) și accesul în portal (tab-ul „Acces în portal”). Reminderele și reînnoirile se trimit încă manual: textele se copiază și se trimit pe email sau pe WhatsApp. Mesajele primite prin formularul vechi (Wix) sunt în „Formular de contact”, doar pentru citit.</div></div>
+ ${tabsBar('messages',{inbox:mbUnreadN(),campanii:L.campaigns.length,formular:W.msgs.length,comentarii:W.comments.length,contacte:W.contacts.length,reguli:MSG_RULES().length})}${t==='inbox'?paneInbox():t==='acces'?paneAcces():t==='sabloane'?paneSabloane():t==='reguli'?paneReguli():t==='formular'?paneFormular():t==='comentarii'?paneComentarii():t==='contacte'?paneContacte():paneCampanii()}`};
+/* ============ Mesaje → Căsuța contact@ (funcția mail-inbox: căsuța reală contact@parintisicopiide10.com, prin IMAP + SMTP) ============
+   Adminul citește emailurile părinților și răspunde din CRM; răspunsurile pleacă de la contact@ și apar și în webmail (Trimise).
+   Totul din emailuri se afișează ca TEXT (escapat), niciodată ca HTML. Expeditorul se leagă de familia cu același email.
+   Fără CONTACT_PASS în Supabase funcția nu se conectează nicăieri (configured:false); în modul demo, exemple fictive, fără rețea.
+   Contorul din meniu: un singur „status” la încărcare și apoi cel mult o dată la ~3 minute, doar după ce căsuța a fost deschisă
+   o dată cu succes pe acest calculator (până atunci funcția poate să nu fie publicată, deci nu o chemăm degeaba). */
+const MB={st:null,stAt:0,listAt:0,folder:'INBOX',page:1,unreadOnly:false,list:null,loading:false,loaded:false,err:'',errCode:'',sel:null,msg:null,msgLoading:false,msgErr:'',draft:'',busy:'',res:null,compose:null,demo:null,seq:0};
+const MB_ADDR='contact@parintisicopiide10.com',MB_KEY='crm.mb.on',MB_POLL=180000;
+const MB_FN_MSG='Funcția căsuței (mail-inbox) nu e publicată încă. După publicare, emailurile din contact@ apar aici.';
+const mbFlag=v=>{try{if(v===undefined)return localStorage.getItem(MB_KEY)==='1';if(v)localStorage.setItem(MB_KEY,'1');else localStorage.removeItem(MB_KEY)}catch{}return false};
+const mbMember=e=>{e=String(e||'').trim().toLowerCase();return e?S.members.find(m=>aeEmail(m)===e)||null:null};
+const mbWho=x=>MB.folder==='Sent'?(x.to&&x.to[0])||{name:'',email:''}:x.from||{name:'',email:''};
+const mbName=a=>(a&&(a.name||a.email))||'Fără nume';
+const mbSize=n=>n<1024?`${n} B`:n<1048576?`${Math.round(n/1024)} KB`:`${(n/1048576).toFixed(1).replace('.',',')} MB`;
+function mbWhen(s,full){if(!s)return '';const d=new Date(s);if(isNaN(d))return '';
+ if(full)return d.toLocaleString('ro-RO',{weekday:'short',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const t=new Date();if(d.toDateString()===t.toDateString())return d.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+ return d.toLocaleDateString('ro-RO',d.getFullYear()===t.getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'})}
+// apel la funcție: {ok:true,…} sau {error, code, missing:true dacă funcția nu există}
+async function mbInvoke(body){
+ try{const {data,error}=await sb.functions.invoke('mail-inbox',{body});
+  if(!error&&data&&data.ok===true)return data;
+  let j=null;try{j=await error?.context?.json?.()}catch{}
+  if(j&&typeof j.error==='string')return {error:j.error.slice(0,300),code:String(j.code||'')};
+  const st=error?.context?.status;
+  if(st&&st!==404)return {error:st===401?'Sesiunea nu a fost acceptată de funcția căsuței. Reîncarcă pagina și autentifică-te din nou.':`Funcția căsuței a răspuns cu o eroare (${+st}). Încearcă din nou peste puțin timp.`,code:'http'};
+  return {error:MB_FN_MSG,code:'missing',missing:true}}
+ catch{return {error:MB_FN_MSG,code:'missing',missing:true}}}
+// ---------- modul demo: exemple fictive (adresele .test), legate de familiile demo când emailul se potrivește ----------
+function mbDemo(){
+ const fam=S.members.filter(m=>mailOk(m.email)),h=n=>new Date(Date.now()-n*3600000).toISOString(),a=(m,fb)=>m?{name:m.parent,email:aeEmail(m)}:fb;
+ const inbox=[
+  {uid:105,from:a(fam[0],{name:'Ioana Popescu',email:'ioana.p@exemplu.test'}),subject:'Întrebare despre grupa de joi',date:h(2),seen:false,text:'Bună ziua!\n\nMatei ar vrea să treacă la grupa de joi, de la 18:30. Se mai poate?\n\nMulțumesc frumos,\nIoana'},
+  {uid:104,from:{name:'Andrei Pop',email:'andrei.pop@exemplu.test'},subject:'Abonament pentru doi copii',date:h(20),seen:false,text:'Salut! Avem doi copii, de 6 și 9 ani. Ce abonament ne recomandați?\n\nAndrei',attachments:[{name:'fisa-inscriere.pdf',size:84211,type:'application/pdf'}]},
+  {uid:103,from:a(fam[2],{name:'Cristina Dumitru',email:'cristina.d@exemplu.test'}),subject:'Re: Sesiunea de vineri',date:h(50),seen:true,answered:true,text:'Mulțumim pentru înregistrare! Luca a fost foarte încântat.\n\n> Linkul de Zoom e același ca data trecută.'},
+  {uid:102,from:{name:'Școala Gimnazială Exemplu',email:'secretariat@scoala-exemplu.test'},subject:'Propunere de atelier pentru părinți',date:h(120),seen:true,text:'Bună ziua,\n\nAm dori un atelier pentru părinții elevilor din clasele primare, în februarie.\nCe date aveți libere?\n\nCu stimă,\nSecretariatul'}];
+ const sent=[{uid:51,from:{name:'Părinți și Copii de 10',email:MB_ADDR},to:[a(fam[2],{name:'Cristina Dumitru',email:'cristina.d@exemplu.test'})],subject:'Sesiunea de vineri',date:h(60),seen:true,text:'Bună, Cristina!\n\nLinkul de Zoom e același ca data trecută. Vă așteptăm!\n\nCu drag,\nRomina'}];
+ for(const x of [...inbox,...sent]){x.to=x.to||[{name:'',email:MB_ADDR}];x.preview=x.text.split('\n').filter(l=>!/^\s*>/.test(l)).join(' ').replace(/\s+/g,' ').trim().slice(0,160);x.attachments=x.attachments||[];x.has_attachments=x.attachments.length>0}
+ return {INBOX:inbox,Sent:sent}}
+const mbDemoBox=()=>(MB.demo||(MB.demo=mbDemo()))[MB.folder];
+const mbUnreadN=()=>!CLOUD?(MB.demo||(MB.demo=mbDemo())).INBOX.filter(x=>!x.seen).length:MB.st&&MB.st.configured?(+MB.st.unread||0):0;
+// contorul din meniu, fără să redesenăm toată pagina
+function mbNavBadge(){const b=document.querySelector('#nav [data-act=go][data-v=messages]');if(!b)return;
+ const n=mbUnreadN();let c=b.querySelector('.count');
+ if(!n){c?.remove();return}
+ if(!c){c=document.createElement('span');c.className='count';b.append(c)}
+ c.title='Emailuri necitite în contact@';c.textContent=n>99?'99+':String(n)}
+async function mbStatus(){
+ if(!CLOUD||!sb)return;MB.stAt=Date.now();
+ const r=await mbInvoke({action:'status'});
+ if(r.error){if(r.missing)mbFlag(false);return}
+ MB.st={configured:r.configured===true,unread:+r.unread||0,address:r.address||MB_ADDR};mbNavBadge()}
+function mbBoot(){
+ if(!CLOUD||!sb||!mbFlag())return;
+ mbStatus();
+ setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-MB.stAt>=MB_POLL-5000)mbStatus()},60000)}
+// ---------- încărcare listă / mesaj ----------
+async function mbLoad(){
+ const seq=++MB.seq;MB.loading=true;MB.err='';MB.errCode='';
+ if(!CLOUD||!sb){
+  const all=mbDemoBox().filter(x=>!MB.unreadOnly||!x.seen);
+  MB.list={configured:false,demo:true,messages:all,total:all.length,pages:1,page:1,unread:mbUnreadN()};MB.loading=false;MB.loaded=true;mbRerender();return}
+ if(MB.list&&MB.list.folder!==MB.folder)MB.list=null;
+ mbRerender();
+ const r=await mbInvoke({action:'list',folder:MB.folder,page:MB.page,unread_only:MB.unreadOnly});
+ if(seq!==MB.seq)return;
+ MB.loading=false;MB.loaded=true;MB.listAt=Date.now();
+ if(r.error){MB.err=r.error;MB.errCode=r.code;if(r.missing)mbFlag(false);mbRerender();return}
+ mbFlag(true);
+ MB.list={...r,messages:Array.isArray(r.messages)?r.messages:[]};
+ MB.st={configured:r.configured===true,unread:+r.unread||0,address:r.address||MB_ADDR};MB.stAt=Date.now();
+ if(MB.sel&&!MB.compose&&!MB.list.messages.some(x=>x.uid===MB.sel)&&!MB.msg){MB.sel=null}
+ mbNavBadge();mbRerender()}
+// redesenare după o încărcare: dacă adminul scrie (răspuns / mesaj nou), schimbăm doar lista, ca să nu-i pierdem cursorul
+function mbRerender(){if(view!=='messages'||curTab('messages')!=='inbox'||$('shell').hidden)return;
+ const a=document.activeElement;
+ if($app.contains(a)&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='checkbox'))){const l=document.querySelector('.mb-list');if(l){l.innerHTML=mbListHtml();return}}
+ render()}
+async function mbOpen(uid){
+ uid=+uid;if(!uid)return;
+ MB.sel=uid;MB.compose=null;MB.res=null;MB.msgErr='';MB.draft='';
+ const item=MB.list?.messages.find(x=>x.uid===uid);
+ if(!CLOUD||!sb){const x=mbDemoBox().find(y=>y.uid===uid);if(!x){MB.sel=null;render();return}
+  x.seen=true;MB.msg={...x,folder:MB.folder,reply_to:[],cc:[],message_id:'',text_from_html:false,truncated:false};mbNavBadge();render();mbTop();return}
+ MB.msg=null;MB.msgLoading=true;render();mbTop();
+ const r=await mbInvoke({action:'get',folder:MB.folder,uid,uidvalidity:MB.list?.uidvalidity||undefined});
+ if(MB.sel!==uid)return;
+ MB.msgLoading=false;
+ if(r.error){MB.msgErr=r.error;if(r.code==='stale'||r.code==='not_found'){MB.sel=null;MB.msgErr='';toast('⚠ '+r.error);render();mbLoad();return}render();return}
+ MB.msg=r.message||null;
+ if(item&&!item.seen){item.seen=true;if(MB.folder==='INBOX'&&MB.st)MB.st.unread=Math.max(0,(+MB.st.unread||0)-1)}
+ mbNavBadge();render()}
+// pe telefon panoul de citire înlocuiește lista: urcăm la începutul lui
+function mbTop(){if(innerWidth<900)document.querySelector('.mb-pane')?.scrollIntoView({block:'start'})}
+// ---------- acțiuni ----------
+async function mbSendReply(){
+ const m=MB.msg;if(!m||MB.busy)return;
+ const text=String(MB.draft||'').trim();
+ if(!text){MB.res={tone:'mustard',ico:'info',html:'Scrie întâi răspunsul.'};render();document.getElementById('mbReply')?.focus();return}
+ const to=MB.folder==='Sent'?m.to?.[0]:(m.reply_to?.[0]||m.from);
+ if(CLOUD&&MB.st?.configured&&!confirm(`Trimiți răspunsul către ${to?.email||'expeditor'}? Pleacă de la ${MB.st.address||MB_ADDR}.`))return;
+ MB.busy='reply';MB.res=null;render();
+ let r;
+ if(!CLOUD||!sb)r={demo:true};
+ else r=await mbInvoke({action:'reply',folder:MB.folder,uid:m.uid,uidvalidity:MB.list?.uidvalidity||undefined,body:text});
+ MB.busy='';
+ if(r.error){MB.res={tone:'danger',ico:'alert-circle',html:esc(r.error)};render();return}
+ if(r.demo||r.dry_run){MB.res={tone:'mustard',ico:'info',html:`<b>Simulare:</b> răspunsul ar pleca către ${esc(to?.email||'')}. ${r.demo?'În modul demo nu se trimite nimic.':'Căsuța nu e conectată încă, deci nu a plecat nimic.'}`};render();return}
+ MB.draft='';m.answered=true;const it=MB.list?.messages.find(x=>x.uid===m.uid);if(it)it.answered=true;
+ MB.res={tone:'sage',ico:'check-circle',html:`<b>Răspunsul a plecat</b> către ${esc((r.to||[]).join(', '))}.${r.saved_to_sent?' O copie e în Trimise (o vezi și în webmail).':' Nu am putut pune o copie în Trimise.'}`};
+ render()}
+async function mbSendNew(){
+ const c=MB.compose;if(!c||MB.busy)return;
+ const to=String(c.to||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean),subject=String(c.subject||'').trim(),body=String(c.body||'').trim();
+ const bad=to.find(x=>!mailOk(x));
+ const err=!to.length?'Scrie adresa de email a destinatarului.':bad?`Adresa nu e validă: ${bad}`:to.length>10?'Cel mult 10 destinatari pe un mesaj.':!subject?'Scrie un subiect.':!body?'Scrie mesajul.':'';
+ if(err){c.res={tone:'mustard',ico:'info',html:esc(err)};render();return}
+ if(CLOUD&&MB.st?.configured&&!confirm(`Trimiți mesajul către ${to.join(', ')}? Pleacă de la ${MB.st.address||MB_ADDR}.`))return;
+ MB.busy='new';c.res=null;render();
+ let r;
+ if(!CLOUD||!sb)r={demo:true};
+ else r=await mbInvoke({action:'compose',to:to.join(', '),subject,body});
+ MB.busy='';
+ if(r.error){c.res={tone:'danger',ico:'alert-circle',html:esc(r.error)};render();return}
+ if(r.demo||r.dry_run){c.res={tone:'mustard',ico:'info',html:`<b>Simulare:</b> mesajul ar pleca către ${esc(to.join(', '))}. ${r.demo?'În modul demo nu se trimite nimic.':'Căsuța nu e conectată încă, deci nu a plecat nimic.'}`};render();return}
+ MB.compose=null;MB.sel=null;
+ toast(`Mesajul a plecat către ${(r.to||to).join(', ')}`+(r.saved_to_sent?'':' (fără copie în Trimise)'));
+ if(MB.folder==='Sent')mbLoad();else render()}
+async function mbMark(){
+ const m=MB.msg;if(!m||MB.busy)return;
+ MB.busy='mark';render();
+ const r=!CLOUD||!sb?{}:await mbInvoke({action:'mark_unread',folder:MB.folder,uid:m.uid,uidvalidity:MB.list?.uidvalidity||undefined});
+ MB.busy='';
+ if(r.error){MB.res={tone:'danger',ico:'alert-circle',html:esc(r.error)};render();return}
+ const it=(!CLOUD?mbDemoBox():MB.list?.messages||[]).find(x=>x.uid===m.uid);
+ if(it&&it.seen){it.seen=false;if(CLOUD&&MB.folder==='INBOX'&&MB.st)MB.st.unread=(+MB.st.unread||0)+1}
+ MB.sel=null;MB.msg=null;mbNavBadge();render()}
+async function mbDelete(){
+ const m=MB.msg;if(!m||MB.busy)return;
+ if(!confirm(`Muți în Coș mesajul „${m.subject||'(fără subiect)'}”? Îl poți recupera din webmail, din dosarul Coș (Trash).`))return;
+ MB.busy='del';render();
+ const r=!CLOUD||!sb?{}:await mbInvoke({action:'delete',folder:MB.folder,uid:m.uid,uidvalidity:MB.list?.uidvalidity||undefined});
+ MB.busy='';
+ if(r.error){MB.res={tone:'danger',ico:'alert-circle',html:esc(r.error)};render();return}
+ if(!CLOUD){const box=(MB.demo||(MB.demo=mbDemo()));box[MB.folder]=box[MB.folder].filter(x=>x.uid!==m.uid)}
+ if(MB.list){const it=MB.list.messages.find(x=>x.uid===m.uid);MB.list.messages=MB.list.messages.filter(x=>x.uid!==m.uid);MB.list.total=Math.max(0,(MB.list.total||1)-1);if(it&&!it.seen&&MB.st&&MB.folder==='INBOX')MB.st.unread=Math.max(0,(+MB.st.unread||0)-1)}
+ MB.sel=null;MB.msg=null;mbNavBadge();toast('Mesajul a fost mutat în Coș.');render()}
+// ---------- desen ----------
+function mbItem(x){
+ const who=mbWho(x),fam=mbMember(who.email),name=mbName(who),act=MB.sel===x.uid&&!MB.compose;
+ return `<button type="button" class="mb-item${x.seen?'':' unread'}${act?' active':''}" data-act="mbOpen" data-uid="${+x.uid}"${act?' aria-current="true"':''}>
+  <span class="avatar avatar-sm ${avCls(who.email||name)}" aria-hidden="true">${esc(initials(name))}</span>
+  <span class="mb-it-body"><span class="mb-it-top"><span class="mb-who">${MB.folder==='Sent'?'<span class="muted">către </span>':''}${esc(name)}</span><span class="mb-when">${esc(mbWhen(x.date))}</span></span>
+   <span class="mb-subj">${x.seen?'':'<span class="mb-dot" aria-hidden="true"></span><span class="sr-only">Necitit: </span>'}${esc(x.subject||'(fără subiect)')}${x.has_attachments?`<span class="mb-clip" title="Are atașamente">${icon('paperclip')}</span>`:''}${x.answered?'<span class="mb-ans" title="Ai răspuns">'+icon('repeat')+'</span>':''}</span>
+   ${x.preview?`<span class="mb-prev">${esc(x.preview)}</span>`:''}
+   ${fam?`<span class="mb-fam-tag">${icon('users')}Familia ${esc(fam.parent)}</span>`:''}</span></button>`}
+function mbNote(){
+ if(!CLOUD)return aeNote('mustard','info','<b>Mod demo:</b> exemple fictive. Nu se citește și nu se trimite niciun email.');
+ if(MB.err)return aeNote(MB.errCode==='missing'?'mustard':'danger',MB.errCode==='missing'?'info':'alert-triangle',esc(MB.err));
+ if(MB.list&&MB.list.configured===false)return aeNote('mustard','info',`<b>Căsuța nu e conectată încă.</b> Lipsește parola căsuței ${esc(MB.list.address||MB_ADDR)} în Supabase (secretul <b>CONTACT_PASS</b>, vezi docs/predare.md, pasul 5). Până atunci, butoanele de trimitere doar simulează.`);
+ return ''}
+function mbListHtml(){
+ const L=MB.list;
+ if(!L&&(MB.loading||!MB.loaded))return `<div class="mb-empty">${emptyState('inbox','Se încarcă emailurile…','')}</div>`;
+ if(!L)return `<div class="mb-empty">${emptyState('inbox','Nu am putut încărca emailurile','Apasă „Reîmprospătează” peste puțin timp.')}</div>`;
+ if(L.folder_missing)return `<div class="mb-empty">${emptyState('send','Nu am găsit dosarul Trimise','Căsuța nu are un dosar Trimise (Sent). Răspunsurile pleacă oricum; le vezi în webmail.')}</div>`;
+ if(!L.messages.length)return `<div class="mb-empty">${emptyState('inbox',MB.unreadOnly?'Niciun email necitit':MB.folder==='Sent'?'Niciun email trimis':'Niciun email',L.configured===false&&!L.demo?'Când căsuța e conectată, emailurile apar aici.':'')}</div>`;
+ const pg=L.pages>1?`<div class="mb-pager"><button type="button" class="btn sm" data-act="mbPage" data-v="-1"${L.page>1&&!MB.loading?'':' disabled'}>${icon('chevron-left')}Mai noi</button><span class="xs muted" role="status">Pagina ${L.page} din ${L.pages} · ${nr(L.total,'email','emailuri')}</span><button type="button" class="btn sm" data-act="mbPage" data-v="1"${L.page<L.pages&&!MB.loading?'':' disabled'}>Mai vechi${icon('chevron-right')}</button></div>`:'';
+ return `<div class="mb-items">${L.messages.map(mbItem).join('')}</div>${pg}`}
+function mbReadHtml(){
+ const c=MB.compose;
+ if(c)return `<div class="mb-read-in"><div class="mb-rh"><button type="button" class="btn sm mb-back" data-act="mbBack">${icon('arrow-left')}Înapoi la listă</button><h2 class="mb-rsubj">Mesaj nou</h2><p class="xs muted">Pleacă de la ${esc(MB.st?.address||MB_ADDR)}, cu numele „Părinți și Copii de 10”. O copie rămâne în Trimise.</p></div>
+  <div class="mb-form"><div class="field"><label for="mbTo">Către</label><input class="input" type="text" inputmode="email" id="mbTo" autocomplete="off" spellcheck="false" placeholder="adresa@exemplu.ro (mai multe: separate prin virgulă)" value="${esc(c.to||'')}"></div>
+   <div class="field"><label for="mbSubj">Subiect</label><input class="input" type="text" id="mbSubj" maxlength="200" value="${esc(c.subject||'')}"></div>
+   <div class="field"><label for="mbBody">Mesaj</label><textarea class="textarea mb-ta" id="mbBody" rows="10" maxlength="20000">${esc(c.body||'')}</textarea></div>
+   ${c.res?`<div role="status">${aeNote(c.res.tone,c.res.ico,c.res.html)}</div>`:''}
+   <div class="mb-send"><button type="button" class="btn" data-act="mbBack">Renunță</button><button type="button" class="btn primary" data-act="mbSendNew"${MB.busy?' disabled':''}>${icon('send')}${MB.busy==='new'?'Se trimite…':'Trimite'}</button></div></div></div>`;
+ if(!MB.sel)return `<div class="mb-read-in mb-none">${emptyState('mail','Alege un email din listă','Îl citești aici și îi răspunzi direct din CRM.')}</div>`;
+ const back=`<button type="button" class="btn sm mb-back" data-act="mbBack">${icon('arrow-left')}Înapoi la listă</button>`;
+ if(MB.msgLoading)return `<div class="mb-read-in">${back}${emptyState('mail','Se deschide emailul…','')}</div>`;
+ if(MB.msgErr||!MB.msg)return `<div class="mb-read-in">${back}<div class="mt-3">${aeNote('danger','alert-circle',esc(MB.msgErr||'Emailul nu a putut fi deschis.'))}</div></div>`;
+ const m=MB.msg,who=MB.folder==='Sent'?(m.to?.[0]||{name:'',email:''}):(m.from||{name:'',email:''}),fam=mbMember(who.email),name=mbName(who);
+ const to=MB.folder==='Sent'?m.to?.[0]:(m.reply_to?.[0]||m.from);
+ const list=a=>(a||[]).map(x=>esc(x.name?`${x.name} <${x.email}>`:x.email)).join(', ');
+ return `<div class="mb-read-in"><div class="mb-rh">${back}
+  <h2 class="mb-rsubj">${esc(m.subject||'(fără subiect)')}</h2>
+  <div class="mb-from"><span class="avatar ${avCls(who.email||name)}" aria-hidden="true">${esc(initials(name))}</span><div class="mb-from-t">
+   <div><b>${MB.folder==='Sent'?'Către ':''}${esc(who.name||who.email)}</b>${who.name?` <span class="muted">&lt;${esc(who.email)}&gt;</span>`:''}</div>
+   ${fam?`<button type="button" class="mb-fam" data-act="fisa" data-id="${esc(fam.id)}">${icon('users')}Familia ${esc(fam.parent)}</button>`:''}
+   <div class="xs muted">${MB.folder==='Sent'?`de la ${esc(m.from?.email||MB_ADDR)}`:`către ${list(m.to)||esc(MB_ADDR)}`}${m.cc&&m.cc.length?` · cc ${list(m.cc)}`:''}${m.reply_to&&m.reply_to.length&&m.reply_to[0].email!==m.from?.email?` · răspunsul merge la ${esc(m.reply_to[0].email)}`:''}</div>
+   <div class="xs muted">${esc(mbWhen(m.date,true))}</div></div></div>
+  <div class="mb-acts">${MB.folder==='INBOX'?`<button type="button" class="btn sm" data-act="mbMark"${MB.busy?' disabled':''}>${icon('eye-off')}Marchează necitit</button>`:''}<button type="button" class="btn sm" data-act="mbDel"${MB.busy?' disabled':''}>${icon('trash')}Mută în Coș</button></div></div>
+  <div class="mb-text">${esc(m.text||'(email fără text)')}</div>
+  ${m.text_from_html?'<p class="xs muted mt-2">Emailul avea doar varianta „frumoasă” (HTML); aici vezi textul lui, fără imagini, linkuri sau formatare.</p>':''}
+  ${m.truncated?`<div class="mt-3">${aeNote('mustard','info','Emailul e foarte mare; aici vezi doar începutul. Îl citești întreg în webmail.')}</div>`:''}
+  ${m.attachments&&m.attachments.length?`<div class="mb-att"><span class="lbl">${icon('paperclip')}${nr(m.attachments.length,'atașament','atașamente')}</span><ul>${m.attachments.map(x=>`<li>${esc(x.name)} <span class="muted">· ${mbSize(+x.size||0)}</span></li>`).join('')}</ul><p class="xs muted">Atașamentele se deschid din webmail; aici vezi doar ce conține emailul.</p></div>`:''}
+  ${to&&to.email&&to.email!==(MB.st?.address||MB_ADDR)?`<div class="mb-reply"><label class="lbl" for="mbReply">Răspunde lui ${esc(to.name||to.email)}${to.name?` <span class="muted">(${esc(to.email)})</span>`:''}</label>
+   <textarea class="textarea mb-ta" id="mbReply" rows="6" maxlength="20000" placeholder="Scrie răspunsul…">${esc(MB.draft)}</textarea>
+   ${MB.res?`<div role="status" class="mt-2">${aeNote(MB.res.tone,MB.res.ico,MB.res.html)}</div>`:''}
+   <div class="mb-send"><span class="xs muted">Pleacă de la ${esc(MB.st?.address||MB_ADDR)}; emailul primit se adaugă citat dedesubt.</span><button type="button" class="btn primary" data-act="mbReply"${MB.busy?' disabled':''}>${icon('send')}${MB.busy==='reply'?'Se trimite…':'Trimite răspunsul'}</button></div></div>`:MB.res?`<div role="status" class="mt-3">${aeNote(MB.res.tone,MB.res.ico,MB.res.html)}</div>`:''}
+ </div>`}
+function paneInbox(){
+ // prima deschidere; apoi, la revenirea pe tab, o listă mai veche de 2 minute se reîncarcă singură (o singură dată, nu în buclă)
+ if((!MB.loaded&&!MB.loading)||(CLOUD&&MB.list&&!MB.err&&!MB.loading&&!MB.busy&&Date.now()-MB.listAt>120000)){MB.listAt=Date.now();setTimeout(mbLoad)}
+ const L=MB.list,unread=mbUnreadN(),addr=(L&&L.address)||MB.st?.address||MB_ADDR,open=!!(MB.sel||MB.compose);
+ const chip=(k,l,n)=>`<button type="button" class="chip${MB.folder===k?' active':''}" aria-pressed="${MB.folder===k}" data-act="mbFolder" data-v="${k}">${l}${n?` <span class="count-pill">${n}</span>`:''}</button>`;
+ return `<section class="tabpane mb-pane">${mbNote()?`<div class="mb-note">${mbNote()}</div>`:''}
+ <div class="card card-flush mb-card"><div class="mb-top"><div><h2 class="card-title">${icon('inbox')}Căsuța ${esc(addr)}</h2><div class="card-sub">Emailurile părinților, citite și primite direct aici. Răspunsurile pleacă de la ${esc(addr)} și apar și în webmail.</div></div>
+  <div class="mb-tools"><div class="chips" role="group" aria-label="Dosar">${chip('INBOX','Primite',unread)}${chip('Sent','Trimise',0)}</div>
+   ${MB.folder==='INBOX'?`<label class="ae-hide"><input type="checkbox" data-act="mbUnread"${MB.unreadOnly?' checked':''}> Doar necitite</label>`:''}
+   <button type="button" class="btn sm" data-act="mbRefresh"${MB.loading?' disabled':''}>${icon('refresh')}${MB.loading?'Se încarcă…':'Reîmprospătează'}</button>
+   <button type="button" class="btn primary sm" data-act="mbNew">${icon('edit')}Mesaj nou</button></div></div>
+  <div class="mb-grid${open?' has-sel':''}"><div class="mb-list" aria-label="${MB.folder==='Sent'?'Emailuri trimise':'Emailuri primite'}">${mbListHtml()}</div><div class="mb-read">${mbReadHtml()}</div></div></div></section>`}
 /* ---------- Mesaje → Formular de contact / Comentarii blog / Contacte Wix (WX, importate din Wix) ---------- */
 const WX_PAGE=30;
 const wxName=x=>[x.first_name,x.last_name].map(v=>String(v??'').trim()).filter(Boolean).join(' ');
@@ -4794,7 +5072,7 @@ function render(){
  $('auth').hidden=true;$('auth').innerHTML='';$('shell').hidden=false;
  if(!pages[view])view='dashboard';
  const newB=S.bookings.filter(b=>b.status==='nou').length;
- $nav.innerHTML=NAV.map(([k,i,l])=>`<button type="button" class="side-link${view===k?' active':''}" data-act="go" data-v="${k}"${view===k?' aria-current="page"':''}>${ic(i)}<span>${l}</span>${k==='calendar'&&newB?`<span class="count" title="Rezervări noi">${newB}</span>`:''}</button>`).join('');
+ $nav.innerHTML=NAV.map(([k,i,l])=>`<button type="button" class="side-link${view===k?' active':''}" data-act="go" data-v="${k}"${view===k?' aria-current="page"':''}>${ic(i)}<span>${l}</span>${k==='calendar'&&newB?`<span class="count" title="Rezervări noi">${newB}</span>`:''}${k==='messages'&&mbUnreadN()?`<span class="count" title="Emailuri necitite în contact@">${mbUnreadN()>99?'99+':mbUnreadN()}</span>`:''}</button>`).join('');
  $app.innerHTML=pages[view]();
  if(view==='members')refreshMembers();
  if(view==='courses')applyOnline();
@@ -4835,7 +5113,12 @@ $app.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;refr
  if(e.target.id==='cpq'){ui.cpnq=e.target.value;refreshCpn()}
  if(e.target.id==='fmq'){ui.fmq=e.target.value;ui.fmLim=WX_PAGE;refreshWx('fm')}
  if(e.target.id==='bcq'){ui.bcq=e.target.value;ui.bcLim=WX_PAGE;refreshWx('bc')}
- if(e.target.id==='wcq'){ui.wcq=e.target.value;ui.wcLim=WC_PAGE;refreshWx('wc')}});
+ if(e.target.id==='wcq'){ui.wcq=e.target.value;ui.wcLim=WC_PAGE;refreshWx('wc')}
+ // căsuța contact@: ciornele rămân în memorie (nu se pierd la redesenare); nu se salvează nicăieri altundeva
+ if(e.target.id==='mbReply')MB.draft=e.target.value;
+ if(MB.compose&&e.target.id==='mbTo')MB.compose.to=e.target.value;
+ if(MB.compose&&e.target.id==='mbSubj')MB.compose.subject=e.target.value;
+ if(MB.compose&&e.target.id==='mbBody')MB.compose.body=e.target.value});
 $app.addEventListener('change',e=>{
  if(e.target.id==='fg'){ui.group=e.target.value;refreshMembers()}
  if(e.target.id==='fp'){ui.prog=e.target.value;refreshMembers()}
@@ -4909,6 +5192,16 @@ const A={
   const dry=!CLOUD||!AE.cfg||!AE.cfg.email_configured;
   if(!dry&&!confirm(`Trimiți accesul în portal pe email la ${nr(ids.length,'familie','familii')}? Fiecare primește un link personal ca să-și aleagă parola. Emailurile pleacă pe rând (~2 secunde fiecare).`))return;
   await aeRun(ids)},
+ mbOpen:d=>mbOpen(d.uid),
+ mbBack:()=>{MB.sel=null;MB.msg=null;MB.compose=null;MB.res=null;render()},
+ mbFolder:d=>{if(MB.folder===d.v&&MB.list)return;MB.folder=d.v==='Sent'?'Sent':'INBOX';if(MB.folder==='Sent')MB.unreadOnly=false;MB.page=1;MB.sel=null;MB.msg=null;MB.compose=null;MB.res=null;MB.list=null;mbLoad()},
+ mbPage:d=>{const L=MB.list;if(!L||MB.loading)return;const p=Math.min(Math.max(1,(L.page||1)+(+d.v||0)),L.pages||1);if(p===L.page)return;MB.page=p;mbLoad();document.querySelector('.mb-list')?.scrollTo?.(0,0)},
+ mbRefresh:()=>{if(!MB.loading)mbLoad()},
+ mbNew:()=>{MB.compose={to:'',subject:'',body:''};MB.sel=null;MB.msg=null;MB.res=null;render();mbTop();document.getElementById('mbTo')?.focus()},
+ mbReply:()=>mbSendReply(),
+ mbSendNew:()=>mbSendNew(),
+ mbMark:()=>mbMark(),
+ mbDel:()=>mbDelete(),
  accCopyPwd:d=>{const r=(ACCESS[d.id]||{}).res;if(r)copy(r.password,'Parola a fost copiată.')},
  accCopyText:d=>{const r=(ACCESS[d.id]||{}).res;if(r)copy(accessText(r),'Textul pentru părinte a fost copiat.')},
  accHide:d=>{const a=ACCESS[d.id];if(a){a.res=null;refreshFisa()}},
@@ -5107,6 +5400,8 @@ $app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[dat
 $app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.mat-card[data-act]')){e.preventDefault();A.matOpen(e.target.dataset)}});
 $app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cal-day[data-act]')){e.preventDefault();A.selDay(e.target.dataset)}});
 $app.addEventListener('change',e=>{if(e.target.id==='cvGroup'){ui.cvGroup=e.target.value;render()}});
+// Mesaje → Căsuța contact@: „Doar necitite”
+$app.addEventListener('change',e=>{if(e.target.dataset?.act!=='mbUnread')return;MB.unreadOnly=e.target.checked;MB.page=1;mbLoad()});
 // Mesaje → Acces în portal: bifele
 $app.addEventListener('change',e=>{const a=e.target.dataset&&e.target.dataset.act;if(!a||!a.startsWith('ae'))return;
  if(a==='aeSel'){if(e.target.checked)AE.sel.add(e.target.dataset.id);else AE.sel.delete(e.target.dataset.id)}
@@ -5180,7 +5475,7 @@ async function boot(fromSession){
    showMessage(`<h2>Fără acces</h2><p>Contul acesta nu e în lista de administratori ai CRM-ului.</p><button class="btn" data-act="logout">${icon('log-out')}Ieșire</button>`);return}
   try{const {data}=await sb.auth.getSession();ADMIN_EMAIL=data?.session?.user?.email||''}catch{}
   // cupoanele (tabelul coupons) vin odată cu datele CRM: încasările le folosesc imediat; loadCoupons nu aruncă erori
-  await Promise.all([cloudLoad(),loadCoupons()]);render();
+  await Promise.all([cloudLoad(),loadCoupons()]);render();mbBoot();
   // conținutul importat (doar citire) și oamenii din Wix (mesaje, contacte, comentarii) vin separat;
   // paginile care îi folosesc se redesenează când sosesc
   Promise.all([loadLib(),loadWix(),loadStripe()]).then(()=>{if(['courses','library','messages','settings','payments'].includes(view)&&!$('shell').hidden&&!($app.contains(document.activeElement)&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render();refreshFisa()})}
